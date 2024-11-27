@@ -24,6 +24,9 @@ public class MainCtrl {
 
     private Stage primaryStage;
 
+    private NoteOverviewCtrl noteOverviewCtrl;
+    private Scene noteOverview;
+
     private QuoteOverviewCtrl overviewCtrl;
     private Scene overview;
 
@@ -31,7 +34,7 @@ public class MainCtrl {
     private Scene add;
 
     public void initialize(Stage primaryStage, Pair<QuoteOverviewCtrl, Parent> overview,
-            Pair<AddQuoteCtrl, Parent> add) {
+            Pair<AddQuoteCtrl, Parent> add, Pair<NoteOverviewCtrl, Parent> noteOverview) {
         this.primaryStage = primaryStage;
         this.overviewCtrl = overview.getKey();
         this.overview = new Scene(overview.getValue());
@@ -39,8 +42,17 @@ public class MainCtrl {
         this.addCtrl = add.getKey();
         this.add = new Scene(add.getValue());
 
-        showOverview();
+        this.noteOverviewCtrl = noteOverview.getKey();
+        this.noteOverview = new Scene(noteOverview.getValue());
+
+        showNoteOverview();
         primaryStage.show();
+    }
+
+    public void showNoteOverview(){
+        primaryStage.setTitle("NetNote");
+        primaryStage.setScene(noteOverview);
+        noteOverviewCtrl.refresh();
     }
 
     public void showOverview() {
