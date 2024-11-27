@@ -24,6 +24,7 @@ Agenda Items :
     - Look through and discuss project requirements, everyone's strength and weaknesses, and if needed - decide on roles within the group. (15 mins)
     - Brainstorm and decide upon a rough layout for the software, get everyone to have a common vision. (15 mins)
 - Summarize action points (by minute taker): Who, what, when? (3 mins)
+- Decide work to be done before wednesday. (10 mins)
 
 
 - Feedback round: What went well and what can be improved next time? (3 mins)
