@@ -30,12 +30,6 @@ public class NoteOverviewCtrl implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // TODO add values that need to be loaded on startup
-
-    }
-
-    public void refresh() {
-        // TODO read server refresh
-        System.out.println("refresh");
         engine = webView.getEngine();
         engine.load("https://streamable.com/zxxayc");
 
@@ -44,6 +38,11 @@ public class NoteOverviewCtrl implements Initializable {
         );
 
         noteListView.setItems(items);
+    }
+
+    public void refresh() {
+        // TODO read server refresh listview
+        System.out.println("refresh");
     }
 
     public void addNote(){
@@ -55,6 +54,6 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void edit(){
-
+        System.out.println("Edit note title");
     }
 }
