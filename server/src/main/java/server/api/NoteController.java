@@ -49,7 +49,12 @@ public class NoteController {
 
         return "Note with id: " + id + " was deleted";
     }
-
+    @GetMapping("/title_and_id")
+    public List<NoteSummary> getAllNoteTitleAndID(){
+        return repo.findAll().stream()
+                .map(note -> new NoteSummary(note.getId(), note.getTitle()))
+                .collect(Collectors.toList());
+    }
     //This class exists to avoid sending the content of the notes where only the title and id is requested
     public static class NoteSummary {
         private long id;
