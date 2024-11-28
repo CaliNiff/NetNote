@@ -15,6 +15,7 @@
  */
 package client.scenes;
 
+import commons.Note;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -34,11 +35,22 @@ public class MainCtrl {
 
         showNoteOverview();
         primaryStage.show();
+
+        Note hardCodedTestNote = new Note("hardCodedNote", "this is the first test note");
+        loadNoteContent(hardCodedTestNote.getContent());
+        loadNoteTitle(hardCodedTestNote.getTitle());
     }
 
     public void showNoteOverview(){
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(noteOverview);
         noteOverviewCtrl.refresh();
+    }
+
+    public void loadNoteContent(String content) {
+        noteOverviewCtrl.displayNoteContent(content);
+    }
+    public void loadNoteTitle(String title) {
+        noteOverviewCtrl.displayNoteTitle(title);
     }
 }

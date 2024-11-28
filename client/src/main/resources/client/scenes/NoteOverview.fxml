@@ -81,7 +81,7 @@
          <children>
             <HBox prefHeight="41.0" prefWidth="392.0">
                <children>
-                  <Label text="MY HARDCODED NOTE">
+                  <Label fx:id="noteTitleField" text=" ">
                      <font>
                         <Font size="25.0" />
                      </font>
@@ -99,7 +99,7 @@
                </VBox.margin>
             </HBox>
             <Separator prefHeight="5.0" prefWidth="200.0" />
-            <TextArea prefHeight="508.0" prefWidth="392.0" text="# my note">
+            <TextArea fx:id="noteContentField" prefHeight="508.0" prefWidth="392.0" >
                <font>
                   <Font size="24.0" />
                </font>
