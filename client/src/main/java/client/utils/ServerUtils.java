@@ -18,10 +18,13 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
+import java.util.Arrays;
 import java.util.List;
 
 import commons.Note;
 import commons.NoteCollection;
+import commons.NoteSummary;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 import jakarta.ws.rs.ProcessingException;
@@ -67,6 +70,15 @@ public class ServerUtils {
 				.delete();
 
 		return response.getStatus() == 200; // 200 OK means successful deletion
+	}
+	public List<NoteSummary> getNoteSummaries() {
+		return Arrays.asList(
+				ClientBuilder.newClient(new ClientConfig())
+						.target(SERVER)
+						.path("api/notes/title-and-id")
+						.request(MediaType.APPLICATION_JSON)
+						.get(NoteSummary[].class)
+		);
 	}
 
 	public List<NoteCollection> searchCollections(String query) {
