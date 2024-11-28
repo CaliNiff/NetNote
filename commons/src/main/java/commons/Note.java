@@ -14,10 +14,10 @@ import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 public class Note {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    public long id;
+    private long id;
 
-    public String title;
-    public String content;
+    private String title;
+    private String content;
 
     @SuppressWarnings("unused")
     private Note() {
@@ -27,6 +27,30 @@ public class Note {
     public Note(String title, String content) {
         this.title = title;
         this.content = content;
+    }
+
+    public void setTitle(String title){
+        this.title = title;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setContent(String content){
+        this.content = content;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setId(long id){
+        this.id = id;
+    }
+
+    public long getId() {
+        return id;
     }
 
     @Override
