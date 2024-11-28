@@ -17,6 +17,9 @@ public class ServerUtilsTest {
 
     @Test
     public void testCreateReadUpdateDeleteNote() {
+        if (!serverUtils.isServerAvailable()) {
+            return;
+        }
         // add note
         Note testNote = new Note("test note", "this is a test note");
         testNote = serverUtils.addNote(testNote);
