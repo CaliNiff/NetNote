@@ -25,6 +25,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
+import commons.Note;
+import commons.NoteCollection;
+import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 
 import commons.Quote;
@@ -37,28 +40,58 @@ public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
 
-	public void getQuotesTheHardWay() throws IOException, URISyntaxException {
-		var url = new URI("http://localhost:8080/api/quotes").toURL();
-		var is = url.openConnection().getInputStream();
-		var br = new BufferedReader(new InputStreamReader(is));
-		String line;
-		while ((line = br.readLine()) != null) {
-			System.out.println(line);
-		}
+	public Note getNote(long id){
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/{id}")
+				.resolveTemplate("id", id)
+				.request(APPLICATION_JSON)
+				.get(Note.class);
 	}
 
-	public List<Quote> getQuotes() {
-		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/quotes") //
-				.request(APPLICATION_JSON) //
-				.get(new GenericType<List<Quote>>() {});
+	public Note addNote(Note note){
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER).path("api/notes")
+				.request(APPLICATION_JSON)
+				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
 
-	public Quote addQuote(Quote quote) {
-		return ClientBuilder.newClient(new ClientConfig()) //
-				.target(SERVER).path("api/quotes") //
-				.request(APPLICATION_JSON) //
-				.post(Entity.entity(quote, APPLICATION_JSON), Quote.class);
+	public Note updateNote(long id, Note note){
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/{id}")
+				.resolveTemplate("id", id)
+				.request(APPLICATION_JSON)
+				.put(Entity.entity(note, APPLICATION_JSON), Note.class);
+	}
+
+	public boolean deleteNote(long id) {
+		Response response = ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/{id}")
+				.resolveTemplate("id", id)
+				.request(APPLICATION_JSON)
+				.delete();
+
+		return response.getStatus() == 200; // 200 OK means successful deletion
+	}
+
+	public List<NoteCollection> searchCollections(String query) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{query}")
+				.resolveTemplate("query", query)
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteCollection>>() {});
+	}
+
+	// TODO change for multiple collections -> non basic
+	public NoteCollection getCollection() {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection")
+				.request(APPLICATION_JSON)
+				.get(NoteCollection.class);
 	}
 
 	public boolean isServerAvailable() {
