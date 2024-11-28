@@ -16,13 +16,13 @@ public class NoteCollectionController {
         this.repo = repo;
     }
 
-    @GetMapping("/get")
+    @GetMapping("")
     public NoteCollection getAll(){
         // todo for now all the notes arnt in a collection!
         return new NoteCollection("Base collection", repo.findAll());
     }
 
-    @GetMapping("/get/{query}")
+    @GetMapping("/{query}")
     public NoteCollection getSearch(@PathVariable String query){
         System.out.println(query);
         return null;

@@ -1,6 +1,7 @@
 package server.api;
 
 import commons.Note;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.NoteRepository;
 
@@ -13,28 +14,29 @@ public class NoteController {
         this.repo = repo;
     }
 
-    @GetMapping("/get/{id}")
+    @GetMapping("/{id}")
     public Note getNoteById(@PathVariable long id){
         return repo.findById(id).orElse(null);
     }
 
-    @PostMapping("/create")
+    @PostMapping("")
     public Note createNote(@RequestBody Note note){
         return repo.save(note);
     }
 
-    @PutMapping("/put/{id}")
-    public Note updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
-        Note existingNote = repo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Note not found with id: " + id));
-
-        existingNote.setTitle(updatedNote.getTitle());
-        existingNote.setContent(updatedNote.getContent());
-
-        return repo.save(existingNote);
+    @PutMapping("/{id}")
+    public ResponseEntity<Note> updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
+        return repo.findById(id)
+                .map(existingNote -> {
+                    existingNote.setTitle(updatedNote.getTitle());
+                    existingNote.setContent(updatedNote.getContent());
+                    Note savedNote = repo.save(existingNote);
+                    return ResponseEntity.ok(savedNote);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}")
     public String deleteNoteById(@PathVariable long id){
         if (!repo.existsById(id)) {
             throw new RuntimeException("Note not found with id: " + id);
