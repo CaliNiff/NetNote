@@ -35,17 +35,9 @@ public class NoteOverviewCtrl implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // TODO add values that need to be loaded on startup,
-        //  Remove the adding and deleting of notes here
-        //  after completing the add and remove button functionalities, it is bugged
 
         engine = webView.getEngine();
         engine.load("https://streamable.com/zxxayc");
-        for (int i = 0; i <200 ; i++) {
-            utils.deleteNote(i);
-        }
-        utils.addNote(new Note("Hey","lalala"));
-        utils.addNote(new Note("This","lalala"));
-        utils.addNote(new Note("Works","lalala"));
         noteListView.setItems(null);
     }
 
