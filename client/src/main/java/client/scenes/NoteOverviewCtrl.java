@@ -6,6 +6,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.ListView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 
@@ -38,6 +39,12 @@ public class NoteOverviewCtrl implements Initializable {
         );
 
         noteListView.setItems(items);
+    }
+    public void handleListClick(MouseEvent event) {
+        String selectedNote = noteListView.getSelectionModel().getSelectedItem();
+        if (selectedNote != null) {
+            System.out.println("selected: "+selectedNote);
+        }
     }
 
     public void refresh() {

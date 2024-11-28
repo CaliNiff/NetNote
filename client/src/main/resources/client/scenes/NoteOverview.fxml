@@ -13,7 +13,6 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
 
-
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="635.0" prefWidth="939.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
    <top>
       <VBox alignment="BOTTOM_CENTER" prefHeight="58.0" prefWidth="639.0" style="-fx-background-color: gray;" BorderPane.alignment="CENTER">
@@ -55,7 +54,7 @@
    <left>
       <VBox prefHeight="562.0" prefWidth="274.0" style="-fx-background-color: LightGray;" BorderPane.alignment="CENTER">
          <children>
-            <ListView fx:id="noteListView" prefHeight="517.0" prefWidth="274.0" style="-fx-background-color: lightGray;" />
+            <ListView fx:id="noteListView" onMouseClicked="#handleListClick" prefHeight="517.0" prefWidth="274.0" style="-fx-background-color: lightGray;" />
             <HBox alignment="CENTER" prefHeight="55.0" prefWidth="274.0">
                <children>
                   <Button mnemonicParsing="false" onAction="#addNote" text="Add note" />
