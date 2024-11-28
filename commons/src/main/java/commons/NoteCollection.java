@@ -16,14 +16,38 @@ import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 public class NoteCollection {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    public long id;
+    private long id;
 
-    public String collectionName;
-    public ArrayList<Note> notes;
+    private String collectionName;
+    private ArrayList<Note> notes;
 
     public NoteCollection(String collectionName, ArrayList<Note> notes) {
         this.collectionName = collectionName;
         this.notes = notes;
+    }
+
+    public void setCollectionName(String collectionName){
+        this.collectionName = collectionName;
+    }
+
+    public String getCollectionName() {
+        return collectionName;
+    }
+
+    public void setNotes(ArrayList <Note> notes){
+        this.notes = notes;
+    }
+
+    public ArrayList <Note> getNotes() {
+        return notes;
+    }
+
+    public void setId(long id){
+        this.id = id;
+    }
+
+    public long getId() {
+        return id;
     }
 
     @Override
