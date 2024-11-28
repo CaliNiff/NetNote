@@ -14,7 +14,7 @@ public class NoteSummary {
 
     @Override
     public String toString() {
-        return title + ", " + id;
+        return title;
     }
 }
 
