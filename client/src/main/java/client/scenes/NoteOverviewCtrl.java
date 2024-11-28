@@ -33,12 +33,7 @@ public class NoteOverviewCtrl implements Initializable {
         // TODO add values that need to be loaded on startup
         engine = webView.getEngine();
         engine.load("https://streamable.com/zxxayc");
-
-        ObservableList<String> items = FXCollections.observableArrayList(
-                "Note 1", "Note 2", "Note 3", "Note 4", "Note 5"
-        );
-
-        noteListView.setItems(items);
+        noteListView.setItems(null);
     }
     public void handleListClick(MouseEvent event) {
         String selectedNote = noteListView.getSelectionModel().getSelectedItem();
@@ -49,6 +44,8 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void refresh() {
         // TODO read server refresh listview
+        ObservableList<NoteSummary> items = FXCollections.observableArrayList(utils.getNoteSummaries());
+        noteListView.setItems(items);
         System.out.println("refresh");
     }
 
