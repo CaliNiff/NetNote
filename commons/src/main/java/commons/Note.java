@@ -1,9 +1,6 @@
 package commons;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -18,6 +15,9 @@ public class Note {
 
     private String title;
     private String content;
+    @ManyToOne
+    @JoinColumn(name = "note_collection_id")
+    private NoteCollection noteCollection;
 
     @SuppressWarnings("unused")
     private Note() {
