@@ -72,13 +72,11 @@ public class ServerUtils {
 		return response.getStatus() == 200; // 200 OK means successful deletion
 	}
 	public List<NoteSummary> getNoteSummaries() {
-		return Arrays.asList(
-				ClientBuilder.newClient(new ClientConfig())
-						.target(SERVER)
-						.path("api/notes/title-and-id")
-						.request(MediaType.APPLICATION_JSON)
-						.get(NoteSummary[].class)
-		);
+		return ClientBuilder.newClient()
+				.target(SERVER)
+				.path("api/notes/titles_and_ids")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteSummary>>() {});
 	}
 
 	public List<NoteCollection> searchCollections(String query) {

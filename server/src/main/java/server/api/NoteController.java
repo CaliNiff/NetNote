@@ -50,7 +50,7 @@ public class NoteController {
 
         return "Note with id: " + id + " was deleted";
     }
-    @GetMapping("/title_and_id")
+    @GetMapping("/titles_and_ids")
     public List<NoteSummary> getAllNoteTitleAndID(){
         return repo.findAll().stream()
                 .map(note -> new NoteSummary(note.getId(), note.getTitle()))

@@ -2,8 +2,9 @@ package commons;
 
 //This class exists to avoid sending the content of the notes where only the title and id is requested
 public class NoteSummary {
-    private final long id;
-    private final String title;
+    private long id;
+    private String title;
+    public NoteSummary(){};
     public NoteSummary(long id, String title) {
         this.id = id;
         this.title = title;
