@@ -5,7 +5,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 
@@ -20,6 +22,11 @@ public class NoteOverviewCtrl implements Initializable {
     private WebEngine engine;
     @FXML
     private ListView<String> noteListView;
+    @FXML
+    private TextArea noteContentField;
+    @FXML
+    private Label noteTitleField;
+
 
     @Inject
     public NoteOverviewCtrl(MainCtrl mainCtrl) {
@@ -55,5 +62,12 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void edit(){
         System.out.println("Edit note title");
+    }
+
+    public void displayNoteContent(String content) {
+        noteContentField.setText(content);
+    }
+    public void displayNoteTitle(String title) {
+        noteTitleField.setText(title);
     }
 }
