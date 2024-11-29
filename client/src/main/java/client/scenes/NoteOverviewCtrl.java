@@ -2,14 +2,15 @@ package client.scenes;
 
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-import commons.Note;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.control.TextArea;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 
@@ -25,6 +26,11 @@ public class NoteOverviewCtrl implements Initializable {
     private WebEngine engine;
     @FXML
     private ListView<NoteSummary> noteListView;
+    @FXML
+    private TextArea noteContentField;
+    @FXML
+    private Label noteTitleField;
+
 
     @Inject
     public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils utils) {
@@ -34,17 +40,15 @@ public class NoteOverviewCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // TODO add values that need to be loaded on startup,
-
+        // TODO add values that need to be loaded on startup
         engine = webView.getEngine();
         engine.load("https://streamable.com/zxxayc");
-        noteListView.setItems(null);
     }
 
     public void handleListClick(MouseEvent event) {
         NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
         System.out.println(selectedNote);
-        System.out.println("Now you have access to the id: " + selectedNote.getId()+" it should be useful");
+        System.out.println("Now you have access to the id: " + selectedNote.getId() + " it should be useful");
     }
 
     public void refresh() {
@@ -54,15 +58,24 @@ public class NoteOverviewCtrl implements Initializable {
         System.out.println("refresh");
     }
 
-    public void addNote(){
+    public void addNote() {
         System.out.println("addNote");
     }
 
-    public void removeNote(){
+    public void removeNote() {
         System.out.println("removeNote");
     }
 
-    public void edit(){
+    public void edit() {
         System.out.println("Edit note title");
     }
+
+    public void displayNoteContent(String content) {
+        noteContentField.setText(content);
+    }
+
+    public void displayNoteTitle(String title) {
+        noteTitleField.setText(title);
+    }
 }
+
