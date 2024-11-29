@@ -10,6 +10,7 @@
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<commonmark.version>0.21.0</commonmark.version>
 		<version.junit>5.10.1</version.junit>
 		<version.mockito>5.8.0</version.mockito>
 	</properties>
@@ -25,7 +26,11 @@
 			<artifactId>jakarta.persistence-api</artifactId>
 			<version>3.1.0</version>
 		</dependency>
-
+		<dependency>
+			<groupId>org.commonmark</groupId>
+			<artifactId>commonmark</artifactId>
+			<version>${commonmark.version}</version>
+		</dependency>
 		<!-- test -->
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
