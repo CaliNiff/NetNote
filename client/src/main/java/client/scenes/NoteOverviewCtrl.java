@@ -43,18 +43,26 @@ public class NoteOverviewCtrl implements Initializable {
         // TODO add values that need to be loaded on startup
         engine = webView.getEngine();
         engine.load("https://streamable.com/zxxayc");
+        ObservableList<NoteSummary> items = FXCollections.observableArrayList(new NoteSummary(1, "test"),
+                new NoteSummary(2, "test"));
+        noteListView.setItems(items);
     }
 
     public void handleListClick(MouseEvent event) {
         NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
+        if (selectedNote == null) {
+            return;
+        }
         System.out.println(selectedNote);
         System.out.println("Now you have access to the id: " + selectedNote.getId() + " it should be useful");
     }
 
     public void refresh() {
         // TODO read server refresh listview
-        ObservableList<NoteSummary> items = FXCollections.observableArrayList(utils.getNoteSummaries());
-        noteListView.setItems(items);
+
+        //you can uncomment these, but it will delete the hardcoded notes
+        //ObservableList<NoteSummary> items = FXCollections.observableArrayList(utils.getNoteSummaries());
+        //noteListView.setItems(items);
         System.out.println("refresh");
     }
 
