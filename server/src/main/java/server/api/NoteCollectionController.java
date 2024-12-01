@@ -22,7 +22,7 @@ public class NoteCollectionController {
         this.repo = repo;
     }
 
-    @GetMapping("/{id")
+    @GetMapping("/{id}")
     public NoteCollection getNoteCollectionById(@PathVariable long id){
         return repo.findById(id).orElse(null);
     }
@@ -45,7 +45,7 @@ public class NoteCollectionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/{id")
+    @DeleteMapping("/{id}")
     public String deleteNoteCollectionById(@PathVariable long id){
         if (!repo.existsById(id)) {
             throw new RuntimeException("Note Collection with id " + id + " not found");
