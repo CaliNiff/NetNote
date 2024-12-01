@@ -102,7 +102,7 @@ public class NoteOverviewCtrl implements Initializable {
             contentFieldPoints.add(MiscUtil.search(noteContentField.getText(),searchBar.getCharacters(),
                     matchCase.isSelected(),matchWholeWord.isSelected()));
         }
-
+        //...
         //The search matches are in the 3 arraylists, they are to be visualized once the other implementations are done
         //for now, trust that it works, the arraylists contain the points where a match start
         System.out.println("\n========================================================\n");
