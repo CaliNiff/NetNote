@@ -1,8 +1,6 @@
 package commons;
 
 import jakarta.persistence.*;
-import org.commonmark.parser.Parser;
-import org.commonmark.renderer.html.HtmlRenderer;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -16,8 +14,7 @@ public class Note {
     private long id;
 
     private String title;
-    private String markdownContent;
-    private String rawContent;
+    private String content;
     @ManyToOne
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
@@ -27,17 +24,9 @@ public class Note {
         // for object mapper
     }
 
-    public Note(String title, String rawContent) {
+    public Note(String title, String content) {
         this.title = title;
-        this.rawContent = rawContent;
-        this.markdownContent = parseInput(rawContent);
-    }
-
-    private String parseInput(String s){
-        /// Code written with the help of the commonmark documentation - https://github.com/commonmark/commonmark-java/blob/main/commonmark/src/main/java/org/commonmark/parser/Parser.java
-        Parser parser = Parser.builder().build();
-        HtmlRenderer renderer = HtmlRenderer.builder().build();
-        return renderer.render(parser.parse(s));
+        this.content = content;
     }
 
     public void setTitle(String title){
@@ -48,13 +37,12 @@ public class Note {
         return title;
     }
 
-    public void setContent(String rawContent){
-        this.rawContent = rawContent;
-        this.markdownContent = parseInput(rawContent);
+    public void setContent(String content){
+        this.content = content;
     }
 
     public String getContent() {
-        return rawContent; /// To be changed and extended after Mees' branch is merged
+        return content; /// To be changed and extended after Mees' branch is merged
     }
 
     public void setId(long id){
