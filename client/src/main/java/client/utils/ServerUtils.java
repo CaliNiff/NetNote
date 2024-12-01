@@ -22,6 +22,7 @@ import java.util.List;
 
 import commons.Note;
 import commons.NoteCollection;
+import commons.NoteSummary;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 import jakarta.ws.rs.ProcessingException;
@@ -67,6 +68,13 @@ public class ServerUtils {
 				.delete();
 
 		return response.getStatus() == 200; // 200 OK means successful deletion
+	}
+	public List<NoteSummary> getNoteSummaries() {
+		return ClientBuilder.newClient()
+				.target(SERVER)
+				.path("api/notes/titles_and_ids")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteSummary>>() {});
 	}
 
 	public List<NoteCollection> searchCollections(String query) {

@@ -19,7 +19,7 @@ public class NoteCollection {
     private List<Note> notes;
 
     @SuppressWarnings("unused")
-    private NoteCollection() {
+    public NoteCollection() {
         // for object mapper
     }
 

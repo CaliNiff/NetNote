@@ -23,7 +23,7 @@ public class Note {
     private NoteCollection noteCollection;
 
     @SuppressWarnings("unused")
-    private Note() {
+    public Note() {
         // for object mapper
     }
 
@@ -54,7 +54,7 @@ public class Note {
     }
 
     public String getContent() {
-        return rawContent; /// To be changed and extended after Mees' branch is merged
+        return rawContent; // TODO To be changed and extended after Mees' branch is merged
     }
 
     public void setId(long id){

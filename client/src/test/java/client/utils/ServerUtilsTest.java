@@ -5,15 +5,14 @@ import commons.NoteCollection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ServerUtilsTest {
     private ServerUtils serverUtils;
 
     @BeforeEach
-    public void setup() {
-        serverUtils = new ServerUtils();
-    }
+    public void setup() {serverUtils = new ServerUtils();}
 
     @Test
     public void testCreateReadUpdateDeleteNote() {
@@ -50,4 +49,17 @@ public class ServerUtilsTest {
         Note deletedNote = serverUtils.getNote(testNote.getId());
         assertNull(deletedNote);
     }
+    @Test
+    public void testGetNoteSummaries() {
+        if (!serverUtils.isServerAvailable()) {
+            return;
+        }
+        Note testNote = new Note("test note", "this is a test note");
+        testNote = serverUtils.addNote(testNote);
+        assertNotNull(serverUtils.getNoteSummaries(), "Note summaries should not be null");
+        assertEquals(serverUtils.getNoteSummaries().getFirst().getId(), testNote.getId());
+        assertEquals(serverUtils.getNoteSummaries().getFirst().getTitle(), testNote.getTitle());
+        serverUtils.deleteNote(testNote.getId());
+    }
+
 }
