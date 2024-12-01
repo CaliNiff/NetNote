@@ -70,4 +70,34 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
     }
+    public void startSearch() {
+        /*if (searchBar.getCharacters().isEmpty())
+            return;
+        ObservableList<String> noteList = noteListView.getItems();
+
+
+        ArrayList<ArrayList<Integer>> notePoints = new ArrayList<>();
+        ArrayList<ArrayList<Integer>> titleFieldPoints = new ArrayList<>();
+        ArrayList<ArrayList<Integer>> contentFieldPoints = new ArrayList<>();
+        for (String note : noteList) {
+            // to change once the notes are no longer hard-coded
+            notePoints.add(MiscUtil.search(note,searchBar.getCharacters(),
+                    matchCase.isSelected(),matchWholeWord.isSelected()));
+
+            titleFieldPoints.add(MiscUtil.search(noteTitleField.getText(),searchBar.getCharacters(),
+                    matchCase.isSelected(),matchWholeWord.isSelected()));
+
+            contentFieldPoints.add(MiscUtil.search(noteContentField.getText(),searchBar.getCharacters(),
+                    matchCase.isSelected(),matchWholeWord.isSelected()));
+        }
+        //...
+        //The search matches are in the 3 arraylists, they are to be visualized once the other implementations are done
+        //for now, trust that it works, the arraylists contain the points where a match start
+        System.out.println("\n========================================================\n");*/
+    }
+
+    public void handleListClick()
+    {
+
+    }
 }

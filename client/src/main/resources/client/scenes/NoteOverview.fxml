@@ -36,17 +36,17 @@
                         <Insets right="10.0" />
                      </HBox.margin>
                   </Label>
-                  <TextField fx:id="searchBar" alignment="BOTTOM_CENTER" onKeyTyped="#startSearch" prefHeight="25.0" prefWidth="628.0">
+                  <TextField alignment="BOTTOM_CENTER" prefHeight="25.0" prefWidth="628.0">
                      <opaqueInsets>
                         <Insets />
                      </opaqueInsets>
                   </TextField>
-                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="17.0" prefWidth="97.0" text="Match Case">
+                  <CheckBox mnemonicParsing="false" prefHeight="17.0" prefWidth="97.0" text="Match Case">
                      <font>
                         <Font size="13.0" />
                      </font>
                   </CheckBox>
-                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="17.0" prefWidth="137.0" text="Match Whole Word">
+                  <CheckBox mnemonicParsing="false" prefHeight="17.0" prefWidth="137.0" text="Match Whole Word">
                      <font>
                         <Font size="13.0" />
                      </font>
