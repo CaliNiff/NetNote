@@ -15,11 +15,15 @@
  */
 package client.scenes;
 
+import client.MiscUtil;
 import commons.Note;
+import javafx.collections.ObservableList;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
+
+import java.util.ArrayList;
 
 public class MainCtrl {
 
@@ -53,4 +57,5 @@ public class MainCtrl {
     public void loadNoteTitle(String title) {
         noteOverviewCtrl.displayNoteTitle(title);
     }
+
 }
