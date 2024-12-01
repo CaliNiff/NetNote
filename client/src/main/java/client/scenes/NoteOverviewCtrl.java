@@ -43,8 +43,8 @@ public class NoteOverviewCtrl implements Initializable {
         // TODO add values that need to be loaded on startup
         engine = webView.getEngine();
         engine.load("https://streamable.com/zxxayc");
-        ObservableList<NoteSummary> items = FXCollections.observableArrayList(new NoteSummary(1, "test"),
-                new NoteSummary(2, "test"));
+        ObservableList<NoteSummary> items = FXCollections.observableArrayList(new NoteSummary(1, "test note 1"),
+                new NoteSummary(2, "test note 2"));
         noteListView.setItems(items);
     }
 
