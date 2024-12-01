@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Separator?>
@@ -15,7 +16,7 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="635.0" prefWidth="939.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
    <top>
-      <VBox alignment="BOTTOM_CENTER" prefHeight="58.0" prefWidth="639.0" style="-fx-background-color: gray;" BorderPane.alignment="CENTER">
+      <VBox alignment="BOTTOM_CENTER" onKeyTyped="#startSearch" prefHeight="58.0" prefWidth="639.0" style="-fx-background-color: gray;" BorderPane.alignment="CENTER">
          <children>
             <Label text="NetNote">
                <font>
@@ -35,11 +36,21 @@
                         <Insets right="10.0" />
                      </HBox.margin>
                   </Label>
-                  <TextField alignment="BOTTOM_CENTER" prefHeight="25.0" prefWidth="867.0">
+                  <TextField fx:id="searchBar" alignment="BOTTOM_CENTER" onKeyTyped="#startSearch" prefHeight="25.0" prefWidth="628.0">
                      <opaqueInsets>
                         <Insets />
                      </opaqueInsets>
                   </TextField>
+                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="17.0" prefWidth="97.0" text="Match Case">
+                     <font>
+                        <Font size="13.0" />
+                     </font>
+                  </CheckBox>
+                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="17.0" prefWidth="137.0" text="Match Whole Word">
+                     <font>
+                        <Font size="13.0" />
+                     </font>
+                  </CheckBox>
                </children>
                <opaqueInsets>
                   <Insets />
@@ -98,7 +109,7 @@
                </VBox.margin>
             </HBox>
             <Separator prefHeight="5.0" prefWidth="200.0" />
-            <TextArea fx:id="noteContentField" prefHeight="508.0" prefWidth="392.0" >
+            <TextArea fx:id="noteContentField" prefHeight="508.0" prefWidth="392.0">
                <font>
                   <Font size="24.0" />
                </font>
