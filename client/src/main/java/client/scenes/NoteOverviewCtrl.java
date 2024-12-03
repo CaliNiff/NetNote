@@ -16,6 +16,7 @@ import java.util.*;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
@@ -34,6 +35,8 @@ public class NoteOverviewCtrl implements Initializable {
     private WebEngine engine;
     @FXML
     private ListView<String> noteListView;
+    // A list of note id's as they are currently displayed in the listview -> order
+    private List<Long> noteIds;
     @FXML
     private TextArea noteContentField;
     @FXML
@@ -59,9 +62,12 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void refresh() {
         List<NoteCollection> noteCols = serverUtils.getAllCollections();
+        List<Note> notes  = noteCols.stream().flatMap(col -> col.getNotes().stream()).toList();
+
+        noteIds = notes.stream().map(Note::getId).toList();
+
         ObservableList<String> items = FXCollections.observableArrayList(
-                noteCols.stream()
-                        .flatMap(col -> col.getNotes().stream())
+                notes.stream()
                         .map(Note::getTitle)
                         .toList()
         );
@@ -73,9 +79,18 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void removeNote(){
-        System.out.println("removeNote");
+        int index = noteListView.getSelectionModel().getSelectedIndex();
+        String title = noteListView.getSelectionModel().getSelectedItem();
 
-        refresh();
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm Deletion");
+        alert.setHeaderText("Are you sure you want to delete: " + title);
+        alert.setContentText("This action cannot be undone.");
+        alert.showAndWait().ifPresent(response -> {
+            if (response != ButtonType.OK) return;
+            serverUtils.deleteNote(noteIds.get(index));
+            refresh();
+        });
     }
 
     public void edit(){
