@@ -45,7 +45,7 @@ public class ServerUtilsTest {
         assertEquals("Updated Title", updatedNote.getTitle(), "Note title should be updated");
 
         // Step 5: Get the note collection and ensure it's not empty
-        List<NoteCollection> collections = serverUtils.getCollection();
+        List<NoteCollection> collections = serverUtils.getAllCollections();
         assertNotNull(collections, "Note collections should not be null");
         assertFalse(collections.isEmpty(), "Collections list should not be empty");
 

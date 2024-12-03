@@ -24,14 +24,22 @@ import javafx.util.Pair;
 public class MainCtrl {
 
     private Stage primaryStage;
+    private Stage addNoteStage;
 
     private NoteOverviewCtrl noteOverviewCtrl;
     private Scene noteOverview;
 
-    public void initialize(Stage primaryStage, Pair<NoteOverviewCtrl, Parent> noteOverview) {
+    private AddNoteCtrl addNoteCtrl;
+    private Scene addNote;
+
+    public void initialize(Stage primaryStage,
+                           Pair<NoteOverviewCtrl, Parent> noteOverview,
+                           Pair<AddNoteCtrl, Parent> addNote) {
         this.primaryStage = primaryStage;
         this.noteOverviewCtrl = noteOverview.getKey();
         this.noteOverview = new Scene(noteOverview.getValue());
+        this.addNoteCtrl = addNote.getKey();
+        this.addNote = new Scene(addNote.getValue());
 
         showNoteOverview();
         primaryStage.show();
@@ -44,6 +52,23 @@ public class MainCtrl {
     public void showNoteOverview(){
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(noteOverview);
+        noteOverviewCtrl.refresh();
+    }
+
+    public void showAddNote(String collectionTitle, long collectionId){
+        addNoteStage = new Stage();
+        addNoteStage.setTitle("Add New Note");
+        addNoteStage.setScene(addNote);
+        addNoteCtrl.setCollectionTitle(collectionTitle, collectionId);
+        addNoteStage.show();
+    }
+
+    public void closeAddNote(){
+        addNoteStage.close();
+        addNoteStage = null;
+    }
+
+    public void refreshOverview(){
         noteOverviewCtrl.refresh();
     }
 
