@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import server.database.NoteCollectionRepository;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/collection")
 public class NoteCollectionController {
@@ -22,14 +24,28 @@ public class NoteCollectionController {
         this.repo = repo;
     }
 
+    @GetMapping()
+    public List<NoteCollection> getAllCollections(){
+        return repo.findAll();
+    }
+
+
     @GetMapping("/{id}")
     public NoteCollection getNoteCollectionById(@PathVariable long id){
         return repo.findById(id).orElse(null);
     }
 
-    @PostMapping("")
-    public NoteCollection createNoteCollection(@RequestBody NoteCollection noteCollection){
-        return repo.save(noteCollection);
+    /**
+     * Create collection makes a collection using the name.
+     * Only the collection name is passed here because the collection's items
+     * or other properties are expected to be added/updated separately after creation.
+     * This simplifies the API and ensures that creating a collection is a distinct operation.
+     * - jerzy
+     * @return long the new collection id
+     */
+    @PostMapping("/{collectionName}")
+    public long createNoteCollection(@PathVariable String collectionName) {
+        return repo.save(new NoteCollection(collectionName)).getId();
     }
 
     @PutMapping("/{id}")
@@ -45,6 +61,7 @@ public class NoteCollectionController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    //TODO add a is empty check for the collection!
     @DeleteMapping("/{id}")
     public String deleteNoteCollectionById(@PathVariable long id){
         if (!repo.existsById(id)) {
