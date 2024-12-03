@@ -16,7 +16,6 @@ import java.util.*;
 
 import java.net.URL;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
