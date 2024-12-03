@@ -1,16 +1,15 @@
 package client.scenes;
 
+import client.MiscUtil;
 import com.google.inject.Inject;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextArea;
+import javafx.scene.control.*;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
-
+import java.util.*;
 
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -19,6 +18,13 @@ public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
     @FXML
     private WebView webView;
+
+    @FXML
+    private TextField searchBar;
+
+    @FXML
+    private CheckBox matchCase;
+    private CheckBox matchWholeWord;
     private WebEngine engine;
     @FXML
     private ListView<String> noteListView;
@@ -71,7 +77,7 @@ public class NoteOverviewCtrl implements Initializable {
         noteTitleField.setText(title);
     }
     public void startSearch() {
-        /*if (searchBar.getCharacters().isEmpty())
+        if (searchBar.getCharacters().isEmpty())
             return;
         ObservableList<String> noteList = noteListView.getItems();
 
@@ -93,7 +99,7 @@ public class NoteOverviewCtrl implements Initializable {
         //...
         //The search matches are in the 3 arraylists, they are to be visualized once the other implementations are done
         //for now, trust that it works, the arraylists contain the points where a match start
-        System.out.println("\n========================================================\n");*/
+        System.out.println("\n========================================================\n");
     }
 
     public void handleListClick()
