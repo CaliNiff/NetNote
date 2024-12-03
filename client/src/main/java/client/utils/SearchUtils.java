@@ -1,8 +1,8 @@
-package client;
+package client.utils;
 import java.util.*;
 
 //Should be used for adding Miscellaneous methods in order to not overcrowd other classes
-public class MiscUtil {
+public class SearchUtils {
     //just a random list of white spaces ig, might be useful later
     private static final String whiteSpaces = " \t\n\r\f";
 
