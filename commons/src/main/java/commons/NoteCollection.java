@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
@@ -21,6 +23,11 @@ public class NoteCollection {
     @SuppressWarnings("unused")
     public NoteCollection() {
         // for object mapper
+    }
+
+    public NoteCollection(String collectionName) {
+        this.collectionName = collectionName;
+        this.notes = new ArrayList<>();
     }
 
     public NoteCollection(String collectionName, List<Note> notes) {

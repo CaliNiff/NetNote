@@ -1,6 +1,6 @@
 package client.scenes;
 
-import client.MiscUtil;
+import client.utils.SearchUtils;
 import com.google.inject.Inject;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -87,13 +87,13 @@ public class NoteOverviewCtrl implements Initializable {
         ArrayList<ArrayList<Integer>> contentFieldPoints = new ArrayList<>();
         for (String note : noteList) {
             // to change once the notes are no longer hard-coded
-            notePoints.add(MiscUtil.search(note,searchBar.getCharacters(),
+            notePoints.add(SearchUtils.search(note,searchBar.getCharacters(),
                     matchCase.isSelected(),matchWholeWord.isSelected()));
 
-            titleFieldPoints.add(MiscUtil.search(noteTitleField.getText(),searchBar.getCharacters(),
+            titleFieldPoints.add(SearchUtils.search(noteTitleField.getText(),searchBar.getCharacters(),
                     matchCase.isSelected(),matchWholeWord.isSelected()));
 
-            contentFieldPoints.add(MiscUtil.search(noteContentField.getText(),searchBar.getCharacters(),
+            contentFieldPoints.add(SearchUtils.search(noteContentField.getText(),searchBar.getCharacters(),
                     matchCase.isSelected(),matchWholeWord.isSelected()));
         }
         //...

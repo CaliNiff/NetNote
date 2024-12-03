@@ -1,5 +1,7 @@
 package commons;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
@@ -15,8 +17,11 @@ public class Note {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
 
+    @JsonProperty("title")
     private String title;
+    @JsonIgnore
     private String markdownContent;
+    @JsonProperty("content")
     private String rawContent;
     @ManyToOne
     @JoinColumn(name = "note_collection_id")
@@ -63,6 +68,10 @@ public class Note {
 
     public long getId() {
         return id;
+    }
+
+    public void setNoteCollection(NoteCollection noteCollection) {
+        this.noteCollection = noteCollection;
     }
 
     @Override
