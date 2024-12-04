@@ -1,7 +1,10 @@
 package client.scenes;
 
 import client.utils.SearchUtils;
+import client.utils.ServerUtils;
 import com.google.inject.Inject;
+import commons.Note;
+import commons.NoteCollection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -16,6 +19,9 @@ import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
+    private final ServerUtils serverUtils;
+    // TODO remove this when collection behavior is implemented
+    private long mainCollectionId;
     @FXML
     private WebView webView;
 
@@ -28,6 +34,8 @@ public class NoteOverviewCtrl implements Initializable {
     private WebEngine engine;
     @FXML
     private ListView<String> noteListView;
+    // A list of note id's as they are currently displayed in the listview -> order
+    private List<Long> noteIds;
     @FXML
     private TextArea noteContentField;
     @FXML
@@ -35,39 +43,59 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     @Inject
-    public NoteOverviewCtrl(MainCtrl mainCtrl) {
+    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
         this.mainCtrl = mainCtrl;
-
+        this.serverUtils = serverUtils;
     }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // TODO add values that need to be loaded on startup
-        engine = webView.getEngine();
-        engine.load("https://streamable.com/zxxayc");
+//          rickroll left in for refrence remove after md preview has been implemented
+//        engine = webView.getEngine();
+//        engine.load("https://streamable.com/zxxayc");
 
-        ObservableList<String> items = FXCollections.observableArrayList(
-                "Note 1", "Note 2", "Note 3", "Note 4", "Note 5"
-        );
-
-        noteListView.setItems(items);
+        // TODO add actual collection behavior -> non basic requirement
+        this. mainCollectionId = serverUtils.createCollection("MainCollection");
+        refresh();
     }
 
     public void refresh() {
-        // TODO read server refresh listview
-        System.out.println("refresh");
+        List<NoteCollection> noteCols = serverUtils.getAllCollections();
+        List<Note> notes  = noteCols.stream().flatMap(col -> col.getNotes().stream()).toList();
+
+        noteIds = notes.stream().map(Note::getId).toList();
+
+        ObservableList<String> items = FXCollections.observableArrayList(
+                notes.stream()
+                        .map(Note::getTitle)
+                        .toList()
+        );
+        noteListView.setItems(items);
     }
 
     public void addNote(){
-        System.out.println("addNote");
+        mainCtrl.showAddNote("Test collection", this.mainCollectionId);
     }
 
     public void removeNote(){
-        System.out.println("removeNote");
+        int index = noteListView.getSelectionModel().getSelectedIndex();
+        String title = noteListView.getSelectionModel().getSelectedItem();
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm Deletion");
+        alert.setHeaderText("Are you sure you want to delete: " + title);
+        alert.setContentText("This action cannot be undone.");
+        alert.showAndWait().ifPresent(response -> {
+            if (response != ButtonType.OK) return;
+            serverUtils.deleteNote(noteIds.get(index));
+            refresh();
+        });
     }
 
     public void edit(){
         System.out.println("Edit note title");
+
+        refresh();
     }
 
     public void displayNoteContent(String content) {

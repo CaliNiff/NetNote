@@ -79,7 +79,7 @@ public class ServerUtils {
 				.get(new GenericType<List<NoteSummary>>() {});
 	}
 
-	public List<NoteCollection> getCollection() {
+	public List<NoteCollection> getAllCollections() {
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
 				.path("api/collection")
