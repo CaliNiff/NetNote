@@ -104,6 +104,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
     }
+
     public void startSearch() {
         if (searchBar.getCharacters().isEmpty())
             return;
@@ -130,8 +131,17 @@ public class NoteOverviewCtrl implements Initializable {
         System.out.println("\n========================================================\n");
     }
 
-    public void handleListClick()
-    {
-
+    public void handleListClick() {
+        String selectedNote = noteListView.getSelectionModel().getSelectedItem();
+        int indexSelectedNote = noteListView.getSelectionModel().getSelectedIndex();
+        if (selectedNote != null) {
+            showNoteClicked(indexSelectedNote);
+        }
+    }
+    public void showNoteClicked(int indexSelectedNote){
+        String noteTitle = serverUtils.getNote(noteIds.get(indexSelectedNote)).getTitle();
+        String noteContent = serverUtils.getNote(noteIds.get(indexSelectedNote)).getContent();
+        displayNoteContent(noteContent);
+        displayNoteTitle(noteTitle);
     }
 }
