@@ -71,6 +71,12 @@ public class NoteController {
 
         return "Note with id: " + id + " was deleted";
     }
+
+    @GetMapping("/collectionExists/{collectionId}")
+    public boolean collectionExists(@PathVariable long collectionId) {
+        return colRepo.existsById(collectionId);
+    }
+
     @GetMapping("/titles_and_ids")
     public List<NoteSummary> getAllNoteTitleAndID(){
         return repo.findAll().stream()

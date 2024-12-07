@@ -1,7 +1,7 @@
 package commons;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -19,6 +19,7 @@ public class Note {
     private String title;
     @JsonProperty("content")
     private String content;
+    @JsonBackReference
     @ManyToOne
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;

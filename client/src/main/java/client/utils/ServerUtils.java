@@ -44,6 +44,9 @@ public class ServerUtils {
 	}
 
 	public Note addNote(Note note, long collectionId) {
+		if (!collectionExists(collectionId)) {
+			throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
+		}
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
 				.path("api/notes/{collectionId}")
@@ -114,6 +117,23 @@ public class ServerUtils {
 				.delete(String.class);
 	}
 
+	public boolean collectionExists(long collectionId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/collectionExists/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
+				.request(APPLICATION_JSON)
+				.get(Boolean.class);
+	}
+
+	public NoteCollection getNoteCollectionById(long collectionId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
+				.request(APPLICATION_JSON)
+				.get(NoteCollection.class);
+	}
 
 	public boolean isServerAvailable() {
 		try {
