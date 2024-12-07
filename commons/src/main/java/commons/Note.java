@@ -1,5 +1,7 @@
 package commons;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -13,14 +15,16 @@ public class Note {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
 
+    @JsonProperty("title")
     private String title;
+    @JsonProperty("content")
     private String content;
     @ManyToOne
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
 
     @SuppressWarnings("unused")
-    private Note() {
+    public Note() {
         // for object mapper
     }
 
@@ -51,6 +55,10 @@ public class Note {
 
     public long getId() {
         return id;
+    }
+
+    public void setNoteCollection(NoteCollection noteCollection) {
+        this.noteCollection = noteCollection;
     }
 
     @Override

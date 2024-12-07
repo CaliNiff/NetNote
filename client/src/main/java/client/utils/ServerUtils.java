@@ -22,6 +22,7 @@ import java.util.List;
 
 import commons.Note;
 import commons.NoteCollection;
+import commons.NoteSummary;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 import jakarta.ws.rs.ProcessingException;
@@ -42,9 +43,11 @@ public class ServerUtils {
 				.get(Note.class);
 	}
 
-	public Note addNote(Note note){
+	public Note addNote(Note note, long collectionId) {
 		return ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER).path("api/notes")
+				.target(SERVER)
+				.path("api/notes/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
@@ -68,6 +71,21 @@ public class ServerUtils {
 
 		return response.getStatus() == 200; // 200 OK means successful deletion
 	}
+	public List<NoteSummary> getNoteSummaries() {
+		return ClientBuilder.newClient()
+				.target(SERVER)
+				.path("api/notes/titles_and_ids")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteSummary>>() {});
+	}
+
+	public List<NoteCollection> getAllCollections() {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteCollection>>() {});
+	}
 
 	public List<NoteCollection> searchCollections(String query) {
 		return ClientBuilder.newClient(new ClientConfig())
@@ -78,14 +96,24 @@ public class ServerUtils {
 				.get(new GenericType<List<NoteCollection>>() {});
 	}
 
-	// TODO change for multiple collections -> non basic
-	public NoteCollection getCollection() {
+	public long createCollection(String collectionTitle) {
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
-				.path("api/collection")
+				.path("api/collection/{title}")
+				.resolveTemplate("title", collectionTitle)
 				.request(APPLICATION_JSON)
-				.get(NoteCollection.class);
+				.post(Entity.text(""), Long.class);
 	}
+
+	public String deleteNoteCollection(long id) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{id}")
+				.resolveTemplate("id", id)
+				.request(APPLICATION_JSON)
+				.delete(String.class);
+	}
+
 
 	public boolean isServerAvailable() {
 		try {
