@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import server.database.NoteCollectionRepository;
+import server.database.INoteCollectionRepository;
 
 import java.util.List;
 
@@ -18,9 +18,9 @@ import java.util.List;
 @RequestMapping("/api/collection")
 public class NoteCollectionController {
 
-    private final NoteCollectionRepository repo;
+    private final INoteCollectionRepository repo;
 
-    public NoteCollectionController(NoteCollectionRepository repo) {
+    public NoteCollectionController(INoteCollectionRepository repo) {
         this.repo = repo;
     }
 

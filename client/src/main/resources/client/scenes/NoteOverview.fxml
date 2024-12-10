@@ -36,7 +36,7 @@
                         <Insets right="10.0" />
                      </HBox.margin>
                   </Label>
-                  <TextField alignment="BOTTOM_CENTER" prefHeight="25.0" prefWidth="628.0">
+                  <TextField fx:id="searchBar" alignment="BOTTOM_CENTER" onKeyTyped="#startSearch" prefHeight="25.0" prefWidth="628.0">
                      <opaqueInsets>
                         <Insets />
                      </opaqueInsets>

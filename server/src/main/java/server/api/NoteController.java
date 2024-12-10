@@ -5,8 +5,8 @@ import commons.NoteCollection;
 import commons.NoteSummary;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import server.database.NoteCollectionRepository;
-import server.database.NoteRepository;
+import server.database.INoteCollectionRepository;
+import server.database.INoteRepository;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -14,10 +14,10 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/notes")
 public class NoteController {
-    private final NoteRepository repo;
-    private final NoteCollectionRepository colRepo;
+    private final INoteRepository repo;
+    private final INoteCollectionRepository colRepo;
 
-    public NoteController(NoteRepository repo, NoteCollectionRepository collectionRepository) {
+    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository) {
         this.repo = repo;
         this.colRepo = collectionRepository;
     }
