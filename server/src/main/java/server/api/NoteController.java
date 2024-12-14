@@ -39,14 +39,14 @@ public class NoteController {
      * @throws RuntimeException if the collection with the specified ID does not exist
      */
     @PostMapping("/{collectionId}")
-    public Note createNote(@RequestBody Note note, @PathVariable long collectionId){
-        if(!colRepo.existsById(collectionId)) {
-            throw new RuntimeException("NoteCollection not found with id: " + collectionId);
+    public ResponseEntity<Note> createNote(@RequestBody Note note, @PathVariable long collectionId) {
+        if (!colRepo.existsById(collectionId)) {
+            return ResponseEntity.notFound().build();
         }
-
         NoteCollection col = colRepo.findById(collectionId).orElse(null);
         note.setNoteCollection(col);
-        return repo.save(note);
+        Note savedNote = repo.save(note);
+        return ResponseEntity.created(null).body(savedNote);
     }
 
     @PutMapping("/{id}")
@@ -62,14 +62,12 @@ public class NoteController {
     }
 
     @DeleteMapping("/{id}")
-    public String deleteNoteById(@PathVariable long id){
+    public ResponseEntity<String> deleteNoteById(@PathVariable long id) {
         if (!repo.existsById(id)) {
-            throw new RuntimeException("Note not found with id: " + id);
+            return ResponseEntity.notFound().build();
         }
-
         repo.deleteById(id);
-
-        return "Note with id: " + id + " was deleted";
+        return ResponseEntity.ok("Note with id: " + id + " was deleted");
     }
 
     @GetMapping("/collectionExists/{collectionId}")
@@ -78,11 +76,13 @@ public class NoteController {
     }
 
     @GetMapping("/titles_and_ids")
-    public List<NoteSummary> getAllNoteTitleAndID(){
-        return repo.findAll().stream()
+    public ResponseEntity<List<NoteSummary>> getAllNoteTitleAndID() {
+        List<NoteSummary> summaries = repo.findAll().stream()
                 .map(note -> new NoteSummary(note.getId(), note.getTitle()))
                 .collect(Collectors.toList());
+        if (summaries.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(summaries);
     }
-
-
 }
