@@ -90,11 +90,11 @@ public class ServerUtils {
 				.get(new GenericType<List<NoteCollection>>() {});
 	}
 
-	public List<NoteCollection> getAllCollectionsByName(String query) {
+	public List<NoteCollection> searchCollections(String query) {
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
-				.path("api/collection/search")
-				.queryParam("query", query)
+				.path("api/collection/{query}")
+				.resolveTemplate("query", query)
 				.request(APPLICATION_JSON)
 				.get(new GenericType<List<NoteCollection>>() {});
 	}
