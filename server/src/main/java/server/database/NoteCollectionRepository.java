@@ -79,6 +79,11 @@ public class NoteCollectionRepository implements INoteCollectionRepository{
     }
 
     @Override
+    public List<NoteCollection> findAllByCollectionName(String query) {
+        return List.of();
+    }
+
+    @Override
     public <S extends NoteCollection> long count(Example<S> example) {
         return 0;
     }

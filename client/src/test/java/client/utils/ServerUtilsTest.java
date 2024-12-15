@@ -132,7 +132,7 @@ public class ServerUtilsTest {
     public void testCreateCollection() {
 
         if (skipTesting) return;
-        
+
         String collectionName = "New Test Collection";
         long collectionId = serverUtils.createCollection(collectionName);
         assertTrue(collectionId > 0, "Collection should be created successfully");
@@ -140,6 +140,27 @@ public class ServerUtilsTest {
         NoteCollection collection = serverUtils.getNoteCollectionById(collectionId);
         assertNotNull(collection, "Collection should be retrieved successfully");
         assertEquals(collectionName, collection.getCollectionName(), "Collection title should match");
+
+        String isCollectionDeleted = serverUtils.deleteNoteCollection(collectionId);
+        assertEquals(isCollectionDeleted, "Note Collection with id " + collectionId + " deleted");
+    }
+
+    @Test
+    public void testSearchCollections() {
+
+        if (skipTesting) return;
+
+        String collectionName = "Test Collection to Search";
+        long collectionId = serverUtils.createCollection(collectionName);
+        assertTrue(collectionId > 0, "Collection should be created successfully");
+
+        List<NoteCollection> searchResults = serverUtils.getAllCollectionsByName(collectionName);
+        assertNotNull(searchResults, "Search results should not be null");
+        assertFalse(searchResults.isEmpty(), "Search results should not be empty");
+
+        boolean collectionFound = searchResults.stream()
+                .anyMatch(collection -> collection.getId() == collectionId && collection.getCollectionName().equals(collectionName));
+        assertTrue(collectionFound, "The created collection should be found in search results");
 
         String isCollectionDeleted = serverUtils.deleteNoteCollection(collectionId);
         assertEquals(isCollectionDeleted, "Note Collection with id " + collectionId + " deleted");
