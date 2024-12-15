@@ -41,7 +41,6 @@ public class NoteOverviewCtrl implements Initializable {
     @FXML
     private Label noteTitleField;
 
-
     @Inject
     public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
         this.mainCtrl = mainCtrl;
@@ -94,7 +93,7 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void edit(){
         System.out.println("Edit note title");
-
+        mainCtrl.showEditTitle();
         refresh();
     }
 
@@ -117,6 +116,8 @@ public class NoteOverviewCtrl implements Initializable {
         int indexSelectedNote = noteListView.getSelectionModel().getSelectedIndex();
         if (selectedNote != null) {
             showNoteClicked(indexSelectedNote);
+            mainCtrl.setCurrentNote(serverUtils.getNote(noteIds.get(indexSelectedNote)));
+
         }
     }
     public void showNoteClicked(int indexSelectedNote){
@@ -124,5 +125,13 @@ public class NoteOverviewCtrl implements Initializable {
         String noteContent = serverUtils.getNote(noteIds.get(indexSelectedNote)).getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
+    }
+    public String getCurrentNoteTitle() {
+        String selectedNote = noteListView.getSelectionModel().getSelectedItem();
+        int indexSelectedNote = noteListView.getSelectionModel().getSelectedIndex();
+        if (selectedNote != null) {
+            return serverUtils.getNote(noteIds.get(indexSelectedNote)).getTitle();
+        }
+        return null;
     }
 }
