@@ -28,7 +28,7 @@
 
 - Feedback round: What went well and what can be improved next time? 
 - Planned meeting duration != actual duration? (2 min)
-    + was the agenda representative of our meeting?
+    + was the agenda representative of our meeting/needs?
  - Question round: Does anyone have anything to add before the meeting closes? (3 mins)
 - Closure (1 min)  
 
