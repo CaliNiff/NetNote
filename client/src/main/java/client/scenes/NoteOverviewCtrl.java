@@ -1,6 +1,5 @@
 package client.scenes;
 
-import client.utils.SearchUtils;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Note;

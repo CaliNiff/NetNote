@@ -6,12 +6,12 @@ public class SearchUtils {
     //just a random list of white spaces ig, might be useful later
     private static final String whiteSpaces = " \t\n\r\f";
 
-    public static ArrayList<Integer> search(String note, CharSequence searchBar, boolean Case, boolean wholeWord) {
+    public static ArrayList<Integer> search(String note, CharSequence searchBar, boolean matchCase, boolean wholeWord) {
 
         String newNote = note;
         String newSearchBar = searchBar.toString();
 
-        if (!Case) {
+        if (!matchCase) {
             newNote = newNote.toLowerCase();
             newSearchBar = newSearchBar.toLowerCase();
         }
