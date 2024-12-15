@@ -117,7 +117,6 @@ public class NoteOverviewCtrl implements Initializable {
         if (selectedNote != null) {
             showNoteClicked(indexSelectedNote);
             mainCtrl.setCurrentNote(serverUtils.getNote(noteIds.get(indexSelectedNote)));
-
         }
     }
     public void showNoteClicked(int indexSelectedNote){

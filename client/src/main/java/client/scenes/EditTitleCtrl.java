@@ -12,10 +12,13 @@ import javafx.scene.control.TextField;
 public class EditTitleCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
-    private long collectionId;
 
     @FXML
     private TextField noteTitle;
+
+    public void setNoteTitle(TextField noteTitle) {
+        this.noteTitle = noteTitle;
+    }
 
     @Inject
     public EditTitleCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
@@ -45,7 +48,7 @@ public class EditTitleCtrl {
         if(mainCtrl.getCurrentNote() != null) {
             System.out.println("test");
             Note currentNote = mainCtrl.getCurrentNote();
-            currentNote.setTitle(title);
+            serverUtils.getNote(currentNote.getId()).setTitle(title);
         }
         mainCtrl.closeEditTitle();
         mainCtrl.refreshOverview();
