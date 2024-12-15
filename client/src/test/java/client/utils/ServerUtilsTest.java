@@ -2,6 +2,8 @@ package client.utils;
 
 import commons.Note;
 import commons.NoteCollection;
+import commons.NoteSummary;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -12,9 +14,40 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ServerUtilsTest {
     private ServerUtils serverUtils;
+    private Note testNote;
+    private long collectionId;
+
+    // Flag to skip cleanup in cases where note and/or collection is being deleted within the test itself
+    private boolean skipCleanup = false;
 
     @BeforeEach
-    public void setup() {serverUtils = new ServerUtils();}
+    public void setup() {
+        serverUtils = new ServerUtils();
+
+        //check if the server is running, skip testing if not
+        if (!serverUtils.isServerAvailable()) {
+            throw new IllegalStateException("Server is not available. Skipping test.");
+        }
+    }
+
+    @AfterEach
+    public void databaseCleanup() {
+        if (skipCleanup) {
+            skipCleanup = false;
+        }else {
+            if (testNote != null && testNote.getId() != 0) {
+                Note existingNote = serverUtils.getNote(testNote.getId());
+                assertNotNull(existingNote, "Note should exist before deletion");
+                boolean isDeleted = serverUtils.deleteNote(testNote.getId());
+                assertTrue(isDeleted, "Note should be deleted successfully");
+            }
+            if (collectionId > 0) {
+                String deleteMessage = serverUtils.deleteNoteCollection(collectionId);
+                assertEquals(deleteMessage, "Note Collection with id " + collectionId + " deleted");
+            }
+
+        }
+    }
 
     // generated with the help of chatgpt for writing comments
     @Test
