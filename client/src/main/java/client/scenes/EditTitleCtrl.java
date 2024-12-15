@@ -9,6 +9,11 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextField;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class EditTitleCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
@@ -56,9 +61,41 @@ public class EditTitleCtrl {
     }
 
     public String getTitle() {
+        syncNoteMetadataWithServer();
         if(mainCtrl.getCurrentNote() != null) {
             return mainCtrl.getCurrentNote().getTitle();
         }
         return null;
+    }
+    public void syncNoteMetadataWithServer() {
+        List<Note> notes = serverUtils.getAllNotes();
+
+        List<Map<String, String>> notesMetadata = new ArrayList<>();
+        for (Note note : notes) {
+            Map<String, String> metadata = new HashMap<>();
+            metadata.put("noteId", String.valueOf(note.getId()));
+            metadata.put("noteTitle", note.getTitle());
+            metadata.put("noteTimestamp", String.valueOf(System.currentTimeMillis()));  // Fake timestamp
+            notesMetadata.add(metadata);
+        }
+
+
+        boolean syncSuccessful = serverUtils.syncNotesMetadata(notesMetadata);
+
+        if (syncSuccessful) {
+            System.out.println("Note metadata successfully synced.");
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Sync Successful");
+            alert.setHeaderText("Metadata Sync Complete");
+            alert.setContentText("The note metadata has been successfully synchronized with the server.");
+            alert.showAndWait();
+        } else {
+            System.out.println("Note metadata sync failed.");
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Sync Failed");
+            alert.setHeaderText("Metadata Sync Failed");
+            alert.setContentText("There was an issue syncing the note metadata.");
+            alert.showAndWait();
+        }
     }
 }

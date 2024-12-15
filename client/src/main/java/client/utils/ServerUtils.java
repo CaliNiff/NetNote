@@ -18,7 +18,9 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import commons.Note;
 import commons.NoteCollection;
@@ -147,5 +149,13 @@ public class ServerUtils {
 			}
 		}
 		return true;
+	}
+
+	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {
+		return true;
+	}
+
+	public List<Note> getAllNotes() {
+		return new ArrayList<>();
 	}
 }
