@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import server.database.INoteCollectionRepository;
 
@@ -34,6 +35,12 @@ public class NoteCollectionController {
     public NoteCollection getNoteCollectionById(@PathVariable long id){
         return repo.findById(id).orElse(null);
     }
+
+    @GetMapping("/search")
+    public List<NoteCollection> getNoteCollectionsByName(@RequestParam String query) {
+        return repo.findAllByCollectionName(query);
+    }
+
 
     /**
      * Create collection makes a collection using the name.
