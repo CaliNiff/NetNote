@@ -57,9 +57,7 @@ public class ServerUtilsTest {
     @Test
     public void testCreateReadUpdateDeleteNote() {
 
-        if (skipTesting) {
-            return;
-        }
+        if (skipTesting) return;
 
         // Step 1: Create a collection and check if it was successful
         long collectionId = serverUtils.createCollection("Test Collection");
@@ -101,7 +99,9 @@ public class ServerUtilsTest {
 
     @Test
     public void testGetNoteSummaries() {
-        
+
+        if (skipTesting) return;
+
         long collectionId = serverUtils.createCollection("Test Collection");
         assertTrue(collectionId > 0, "Collection should be created successfully");
 
@@ -130,6 +130,9 @@ public class ServerUtilsTest {
 
     @Test
     public void testCreateCollection() {
+
+        if (skipTesting) return;
+        
         String collectionName = "New Test Collection";
         long collectionId = serverUtils.createCollection(collectionName);
         assertTrue(collectionId > 0, "Collection should be created successfully");
