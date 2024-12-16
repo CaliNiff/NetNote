@@ -1,6 +1,6 @@
 package client.scenes;
 
-import client.utils.SearchUtils;
+import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Note;
@@ -22,6 +22,10 @@ public class NoteOverviewCtrl implements Initializable {
     private final ServerUtils serverUtils;
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
+
+    @FXML
+    private WebView markdownPreview;
+
     @FXML
     private WebView webView;
 
@@ -104,6 +108,11 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
     }
+    public void displayMarkdownPreview(String text) {
+        String htmlText = MarkdownParser.parse(text);
+        markdownPreview.getEngine().loadContent(htmlText, "text/html");
+    }
+
 
     public void startSearch() {
 
@@ -124,5 +133,6 @@ public class NoteOverviewCtrl implements Initializable {
         String noteContent = serverUtils.getNote(noteIds.get(indexSelectedNote)).getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
+        displayMarkdownPreview(noteContent);
     }
 }
