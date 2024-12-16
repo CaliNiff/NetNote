@@ -60,6 +60,9 @@ public class NoteOverviewCtrl implements Initializable {
 
         // TODO add actual collection behavior -> non basic requirement
         this. mainCollectionId = serverUtils.createCollection("MainCollection");
+        noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
+            displayMarkdownPreview(currentText);
+        });
         refresh();
     }
 
