@@ -54,6 +54,7 @@ public class MainCtrl {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(noteOverview);
         noteOverviewCtrl.refresh();
+
     }
 
     public void showAddNote(String collectionTitle, long collectionId){

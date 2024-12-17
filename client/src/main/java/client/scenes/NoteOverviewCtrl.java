@@ -34,8 +34,9 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private CheckBox matchCase;
+
+    @FXML
     private CheckBox matchWholeWord;
-    private WebEngine engine;
     @FXML
     private ListView<String> noteListView;
     // A list of note id's as they are currently displayed in the listview -> order
@@ -54,10 +55,6 @@ public class NoteOverviewCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-//          rickroll left in for refrence remove after md preview has been implemented
-//        engine = webView.getEngine();
-//        engine.load("https://streamable.com/zxxayc");
-
         // TODO add actual collection behavior -> non basic requirement
         this. mainCollectionId = serverUtils.createCollection("MainCollection");
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
@@ -118,10 +115,14 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     public void startSearch() {
+        mainCtrl.refreshOverview();
+        if (searchBar.getCharacters().toString().isEmpty()) {
+            return;
+        }
 
-        SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils);
-        List<NoteCollection> noteList = searchCtrl.search(searchBar.getCharacters().toString());
-        System.out.println("Test");
+        SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils,noteListView,noteIds);
+        searchCtrl.search(searchBar.getCharacters().toString(),matchCase.isSelected(),matchWholeWord.isSelected());
+        System.out.println("Searching... ");
     }
 
     public void handleListClick() {
