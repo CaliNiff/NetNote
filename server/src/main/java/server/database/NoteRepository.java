@@ -88,7 +88,8 @@ public class NoteRepository implements INoteRepository{
     }
 
     @Override
-    public <S extends Note, R> R findBy(Example<S> example, Function<FluentQuery.FetchableFluentQuery<S>, R> queryFunction) {
+    public <S extends Note, R> R findBy(Example<S> example,
+                                        Function<FluentQuery.FetchableFluentQuery<S>, R> queryFunction) {
         return null;
     }
 
