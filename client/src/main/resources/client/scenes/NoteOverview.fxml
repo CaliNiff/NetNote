@@ -84,7 +84,7 @@
       </VBox>
    </left>
    <right>
-      <WebView fx:id="webView" prefHeight="562.0" prefWidth="273.0" BorderPane.alignment="CENTER" />
+      <WebView fx:id="markdownPreview" prefHeight="562.0" prefWidth="273.0" BorderPane.alignment="CENTER" />
    </right>
    <center>
       <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
