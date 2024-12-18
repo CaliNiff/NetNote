@@ -29,7 +29,9 @@ public class SearchUtils {
             newNote = newNote.toLowerCase();
             newSearchBar = newSearchBar.toLowerCase();
         }
-        return wholeWord ? searchWholeWord(newNote,newSearchBar) : normalSearch(newNote,newSearchBar);
+        if (wholeWord)
+            return searchWholeWord(newNote,newSearchBar);
+        return normalSearch(newNote,newSearchBar);
     }
 
     /**
