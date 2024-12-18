@@ -75,8 +75,8 @@ public class NoteController {
     }
 
     @GetMapping("/titles_and_ids")
-    public ResponseEntity<List<NoteSummary>> getAllNoteTitleAndID() {
-        List<NoteSummary> summaries = repo.getAllNoteSummaries();
+    public ResponseEntity<List<NoteSummary>> getNoteSummaries(Long collectionId) {
+        List<NoteSummary> summaries = repo.getNoteSummariesOfCollection(collectionId);
         if (summaries.isEmpty()) {
             return ResponseEntity.noContent().build();
         }

@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.query.FluentQuery;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -165,7 +166,7 @@ public class NoteRepository implements INoteRepository{
     }
 
     @Override
-    public List<NoteSummary> getAllNoteSummaries() {
+    public List<NoteSummary> getNoteSummariesOfCollection(@Param("collectionId") Long collectionId) {
         return List.of();
     }
 }
