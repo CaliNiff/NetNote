@@ -165,7 +165,7 @@ public class NoteRepository implements INoteRepository{
     }
 
     @Override
-    public List<NoteSummary> getAllNoteSummary() {
+    public List<NoteSummary> getAllNoteSummaries() {
         return List.of();
     }
 }
