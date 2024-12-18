@@ -39,13 +39,12 @@ public class SearchCtrl {
      * @param Case whether letter case matters
      * @param Whole whether it should find whole word rather than any occurrence
      */
-    void search(String query, boolean Case, boolean Whole)
-    {
+    void search(String query, boolean Case, boolean Whole) {
         List<NoteCollection> noteList = serverUtils.getAllCollections();
         List<NoteCollection> searchList = new ArrayList<>();
         for (NoteCollection noteCollection : noteList) {
-            List <Note> searchNotes = new ArrayList<>();
-            List <Note> notes = noteCollection.getNotes();
+            List<Note> searchNotes = new ArrayList<>();
+            List<Note> notes = noteCollection.getNotes();
             for (Note note : notes) {
                 List<Integer> resultTitle = SearchUtils.search(note.getTitle(), query, Case, Whole);
                 List<Integer> resultContent = SearchUtils.search(note.getContent(), query, Case, Whole);
@@ -57,19 +56,19 @@ public class SearchCtrl {
             NoteCollection searchCollection = new NoteCollection();
             searchCollection.setNotes(searchNotes);
             searchList.add(searchCollection);
-        }
 
-        //For now this just takes the first NoteCollection it finds (i.e. Main Collection)
-        //TODO: modify the code below to work for multiple note collections once they're implemented
-        List<Note> notes = searchList.getFirst().getNotes();
-        noteListView.setItems(FXCollections.observableArrayList(notes
-                .stream()
-                .map(c->c.getTitle())
-                .toList()));
-
-        noteIds = notes
+            noteListView.setItems(FXCollections.observableArrayList(searchNotes
                     .stream()
-                    .map(c->c.getId())
+                    .map(c -> c.getTitle())
+                    .toList()));
+
+            noteIds = searchNotes
+                    .stream()
+                    .map(c -> c.getId())
                     .toList();
+            break;
+            //For now this just takes the first NoteCollection it finds (i.e. Main Collection)
+            //TODO: modify the code below to work for multiple note collections once they're implemented
+        }
     }
 }

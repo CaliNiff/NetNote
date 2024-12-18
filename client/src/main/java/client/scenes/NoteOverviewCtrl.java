@@ -115,7 +115,7 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     public void startSearch() {
-        mainCtrl.refreshOverview();
+        refresh();
         if (searchBar.getCharacters().toString().isEmpty()) {
             return;
         }
@@ -123,6 +123,7 @@ public class NoteOverviewCtrl implements Initializable {
         SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils,noteListView,noteIds);
         searchCtrl.search(searchBar.getCharacters().toString(),matchCase.isSelected(),matchWholeWord.isSelected());
         System.out.println("Searching... ");
+
     }
 
     public void handleListClick() {
