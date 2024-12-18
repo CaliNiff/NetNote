@@ -108,15 +108,8 @@ public class NoteOverviewCtrl implements Initializable {
         if (searchBar.getCharacters().toString().isEmpty()) {
             return;
         }
-
-        SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils,
-                (ListView<String>) noteListView.getItems().
-                        stream().map(NoteSummary::getTitle).toList(),
-                noteListView.getItems().stream().map(NoteSummary::getId).toList());
-        //this looks horrible, but I thought I shouldn't change your implementation of the class
-        //it would be better to pass the list of note summaries then make methods to get ids and titles inside the class
+        SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils,noteListView);
         searchCtrl.search(searchBar.getCharacters().toString(),matchCase.isSelected(),matchWholeWord.isSelected());
-
     }
 
     public void handleListClick() {
