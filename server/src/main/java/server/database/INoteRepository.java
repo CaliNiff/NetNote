@@ -9,5 +9,5 @@ import java.util.List;
 
 public interface INoteRepository extends JpaRepository<Note, Long> {
     @Query("SELECT new commons.NoteSummary(n.id, n.title) FROM Note n")
-    List<NoteSummary> getAllNoteSummary();
+    List<NoteSummary> getAllNoteSummaries();
 }

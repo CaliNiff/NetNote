@@ -9,7 +9,6 @@ import server.database.INoteCollectionRepository;
 import server.database.INoteRepository;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/notes")
@@ -77,9 +76,7 @@ public class NoteController {
 
     @GetMapping("/titles_and_ids")
     public ResponseEntity<List<NoteSummary>> getAllNoteTitleAndID() {
-        List<NoteSummary> summaries = repo.findAll().stream()
-                .map(note -> new NoteSummary(note.getId(), note.getTitle()))
-                .collect(Collectors.toList());
+        List<NoteSummary> summaries = repo.getAllNoteSummaries();
         if (summaries.isEmpty()) {
             return ResponseEntity.noContent().build();
         }

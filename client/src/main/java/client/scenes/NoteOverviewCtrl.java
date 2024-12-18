@@ -5,6 +5,7 @@ import client.utils.ServerUtils;
 import com.google.inject.Inject;
 import commons.Note;
 import commons.NoteCollection;
+import commons.NoteSummary;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -37,10 +38,9 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private CheckBox matchWholeWord;
+
     @FXML
-    private ListView<String> noteListView;
-    // A list of note id's as they are currently displayed in the listview -> order
-    private List<Long> noteIds;
+    private ListView<NoteSummary> noteListView;
     @FXML
     private TextArea noteContentField;
     @FXML
@@ -67,7 +67,6 @@ public class NoteOverviewCtrl implements Initializable {
         List<NoteCollection> noteCols = serverUtils.getAllCollections();
         List<Note> notes  = noteCols.stream().flatMap(col -> col.getNotes().stream()).toList();
 
-        noteIds = notes.stream().map(Note::getId).toList();
 
         ObservableList<String> items = FXCollections.observableArrayList(
                 notes.stream()
