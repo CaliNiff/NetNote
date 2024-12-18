@@ -1,6 +1,7 @@
 package server.database;
 
 import commons.Note;
+import commons.NoteSummary;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -161,5 +162,10 @@ public class NoteRepository implements INoteRepository{
     @Override
     public Page<Note> findAll(Pageable pageable) {
         return null;
+    }
+
+    @Override
+    public List<NoteSummary> getAllNoteSummary() {
+        return List.of();
     }
 }
