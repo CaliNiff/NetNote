@@ -41,12 +41,12 @@
                         <Insets />
                      </opaqueInsets>
                   </TextField>
-                  <CheckBox mnemonicParsing="false" prefHeight="17.0" prefWidth="97.0" text="Match Case">
+                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="17.0" prefWidth="97.0" text="Match Case">
                      <font>
                         <Font size="13.0" />
                      </font>
                   </CheckBox>
-                  <CheckBox mnemonicParsing="false" prefHeight="17.0" prefWidth="137.0" text="Match Whole Word">
+                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="17.0" prefWidth="137.0" text="Match Whole Word">
                      <font>
                         <Font size="13.0" />
                      </font>

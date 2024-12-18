@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-//@Bean
+//Same here like in NoteCollectionRepository
 public class NoteRepository implements INoteRepository{
     @Override
     public void flush() {
