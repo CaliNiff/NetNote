@@ -102,28 +102,36 @@ public class ServerUtilsTest {
 
         if (skipTesting) return;
 
-        long collectionId = serverUtils.createCollection("Test Collection");
-        assertTrue(collectionId > 0, "Collection should be created successfully");
+        long collectionId1 = serverUtils.createCollection("Test Collection");
+        long collectionId2 = serverUtils.createCollection("Test Collection");
+        assertTrue(collectionId1 > 0, "Collection should be created successfully");
+        assertTrue(collectionId2 > 0, "Collection should be created successfully");
 
         testNote = new Note("test note", "this is a test note");
-        testNote = serverUtils.addNote(testNote, collectionId);
+        testNote = serverUtils.addNote(testNote, collectionId1);
 
         assertNotNull(testNote, "Note should be added successfully");
         assertNotNull(testNote.getId(), "Note ID should be assigned after creation");
 
-        List<NoteSummary> noteSummaries = serverUtils.getNoteSummaries();
+        List<NoteSummary> noteSummaries = serverUtils.getNoteSummaries(collectionId1);
         assertNotNull(noteSummaries, "Note summaries should not be null");
         assertFalse(noteSummaries.isEmpty(), "Note summaries list should not be empty");
 
         boolean noteFound = noteSummaries.stream()
                 .anyMatch(summary -> summary.getId() == testNote.getId() && summary.getTitle().equals(testNote.getTitle()));
         assertTrue(noteFound, "The added note should be present in the note summaries");
+        noteSummaries = serverUtils.getNoteSummaries(collectionId2);
+        boolean noteFoundInOtherCollection = noteSummaries.stream()
+                .anyMatch(noteSummary -> noteSummary.getId() == testNote.getId());
+        assertFalse(noteFoundInOtherCollection,
+                "There shouldn't be a summary of a note added to a collection " +
+                        "other than the one declared in the method call.");
 
         boolean isDeleted = serverUtils.deleteNote(testNote.getId());
         assertTrue(isDeleted, "Note should be deleted successfully");
         skipCleanup = true;
 
-        noteSummaries = serverUtils.getNoteSummaries();
+        noteSummaries = serverUtils.getNoteSummaries(collectionId1);
         assertFalse(noteSummaries.stream()
                 .anyMatch(summary -> summary.getId() == testNote.getId()), "The deleted note should not be in the summaries");
     }

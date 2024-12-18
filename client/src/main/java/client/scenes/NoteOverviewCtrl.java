@@ -63,8 +63,8 @@ public class NoteOverviewCtrl implements Initializable {
     public void refresh() {
         List<NoteCollection> noteCols = serverUtils.getAllCollections();
         ObservableList<NoteSummary> items = FXCollections.observableArrayList(
-                //0 for now as we don't have other collections
-                serverUtils.getNoteSummaries(0));
+                // TODO add functionality that gets the id of the collection selected and pass that as a param
+                serverUtils.getNoteSummaries(this.mainCollectionId));
         noteListView.setItems(items);
     }
 
@@ -121,10 +121,10 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void handleListClick() {
         if (noteListView.getSelectionModel().getSelectedItem() != null) {
-            showNoteClicked(noteListView.getSelectionModel().getSelectedIndex());
+            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
     }
-    public void showNoteClicked(int noteId){
+    public void showNoteClicked(long noteId){
         String noteTitle = serverUtils.getNote(noteId).getTitle();
         String noteContent = serverUtils.getNote(noteId).getContent();
         displayNoteContent(noteContent);

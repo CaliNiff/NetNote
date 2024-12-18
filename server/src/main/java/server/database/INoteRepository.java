@@ -11,7 +11,7 @@ import java.util.List;
 public interface INoteRepository extends JpaRepository<Note, Long> {
     @Query("SELECT new commons.NoteSummary(n.id, n.title) " +
             "FROM Note n " +
-            "WHERE n.noteCollection.id = :collectionID")
+            "WHERE n.noteCollection.id = :collectionId")
     List<NoteSummary> getNoteSummariesOfCollection(@Param("collectionId") Long collectionId);
     //made with the help of generative AI
 }
