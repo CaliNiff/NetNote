@@ -39,11 +39,13 @@ public class SearchCtrl {
      * @param Case whether letter case matters
      * @param Whole whether it should find whole word rather than any occurrence
      */
-    void search(String query, boolean Case, boolean Whole) {
+
+    List<Long> search(String query, boolean Case, boolean Whole) {
         List<NoteCollection> noteList = serverUtils.getAllCollections();
         List<NoteCollection> searchList = new ArrayList<>();
+        List<Note> searchNotes = new ArrayList<>();
+
         for (NoteCollection noteCollection : noteList) {
-            List<Note> searchNotes = new ArrayList<>();
             List<Note> notes = noteCollection.getNotes();
             for (Note note : notes) {
                 List<Integer> resultTitle = SearchUtils.search(note.getTitle(), query, Case, Whole);
@@ -53,22 +55,21 @@ public class SearchCtrl {
                     searchNotes.add(note);
                 }
             }
-            NoteCollection searchCollection = new NoteCollection();
-            searchCollection.setNotes(searchNotes);
-            searchList.add(searchCollection);
+            //NoteCollection searchCollection = new NoteCollection();
+            //searchCollection.setNotes(searchNotes);
+            //searchList.add(searchCollection);
 
-            noteListView.setItems(FXCollections.observableArrayList(searchNotes
-                    .stream()
-                    .map(c -> c.getTitle())
-                    .toList()));
 
-            noteIds = searchNotes
-                    .stream()
-                    .map(c -> c.getId())
-                    .toList();
-            break;
             //For now this just takes the first NoteCollection it finds (i.e. Main Collection)
             //TODO: modify the code below to work for multiple note collections once they're implemented
         }
+        noteListView.setItems(FXCollections.observableArrayList(searchNotes
+                .stream()
+                .map(c -> c.getTitle())
+                .toList()));
+        return searchNotes
+                .stream()
+                .map(c -> c.getId())
+                .toList();
     }
 }

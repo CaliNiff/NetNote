@@ -10,7 +10,6 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import java.util.*;
 
@@ -25,9 +24,6 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private WebView markdownPreview;
-
-    @FXML
-    private WebView webView;
 
     @FXML
     private TextField searchBar;
@@ -113,16 +109,14 @@ public class NoteOverviewCtrl implements Initializable {
         markdownPreview.getEngine().loadContent(htmlText, "text/html");
     }
 
-
     public void startSearch() {
         refresh();
         if (searchBar.getCharacters().toString().isEmpty()) {
             return;
         }
-
         SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils,noteListView,noteIds);
-        searchCtrl.search(searchBar.getCharacters().toString(),matchCase.isSelected(),matchWholeWord.isSelected());
-
+        noteIds = searchCtrl.search(searchBar.getCharacters().toString(),
+                matchCase.isSelected(),matchWholeWord.isSelected());
     }
 
     public void handleListClick() {
