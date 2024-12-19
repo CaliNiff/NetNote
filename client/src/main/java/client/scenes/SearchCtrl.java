@@ -4,6 +4,7 @@ import client.utils.SearchUtils;
 import client.utils.ServerUtils;
 import commons.Note;
 import commons.NoteCollection;
+import commons.NoteSummary;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
 import javafx.scene.control.ListView;
@@ -14,23 +15,20 @@ import java.util.List;
 public class SearchCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
-    private ListView<String> noteListView;
-    private List<Long> noteIds;
+    private ListView<NoteSummary> noteListView;
 
     /**
      * remake the scene to match what the search wants
      * @param mainCtrl the main scene
      * @param serverUtils the server-client contact
      * @param noteListView the notes that the user will see
-     * @param noteIds the notes that the user will access in sync with the list view
      */
     @Inject
     public SearchCtrl(MainCtrl mainCtrl, ServerUtils serverUtils,
-                      ListView<String> noteListView, List<Long> noteIds) {
+                      ListView<NoteSummary> noteListView) {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
         this.noteListView = noteListView;
-        this.noteIds = noteIds;
     }
 
     /**
@@ -56,16 +54,11 @@ public class SearchCtrl {
             NoteCollection searchCollection = new NoteCollection();
             searchCollection.setNotes(searchNotes);
             searchList.add(searchCollection);
+            List<Long> ids = searchNotes.stream().map(Note::getId).toList();
 
-            noteListView.setItems(FXCollections.observableArrayList(searchNotes
-                    .stream()
-                    .map(c -> c.getTitle())
-                    .toList()));
+            noteListView.setItems(FXCollections.observableArrayList(
+                    noteListView.getItems().stream().filter(ns -> ids.contains(ns.getId())).toList()));
 
-            noteIds = searchNotes
-                    .stream()
-                    .map(c -> c.getId())
-                    .toList();
             break;
             //For now this just takes the first NoteCollection it finds (i.e. Main Collection)
             //TODO: modify the code below to work for multiple note collections once they're implemented

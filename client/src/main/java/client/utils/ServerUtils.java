@@ -18,6 +18,7 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
+import java.util.ArrayList;
 import java.util.List;
 
 import commons.Note;
@@ -74,12 +75,17 @@ public class ServerUtils {
 
 		return response.getStatus() == 200; // 200 OK means successful deletion
 	}
-	public List<NoteSummary> getNoteSummaries() {
-		return ClientBuilder.newClient()
+	public List<NoteSummary> getNoteSummaries(long collectionId) {
+		List<NoteSummary> summaries = ClientBuilder.newClient()
 				.target(SERVER)
-				.path("api/notes/titles_and_ids")
+				.path("api/notes/titles_and_ids/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.get(new GenericType<List<NoteSummary>>() {});
+		if (summaries == null) {
+			return new ArrayList<>();
+		}
+		return summaries;
 	}
 
 	public List<NoteCollection> getAllCollections() {
