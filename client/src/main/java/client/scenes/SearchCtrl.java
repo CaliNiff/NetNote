@@ -5,30 +5,31 @@ import client.utils.ServerUtils;
 import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
+
 import jakarta.inject.Inject;
-import javafx.collections.FXCollections;
-import javafx.scene.control.ListView;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class SearchCtrl {
-    private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
-    private ListView<NoteSummary> noteListView;
-
+    private List<NoteSummary> searchList;
     /**
-     * remake the scene to match what the search wants
-     * @param mainCtrl the main scene
+     * strictly use searchCtrl with an object to remain loyal to the other ctrl schemes
      * @param serverUtils the server-client contact
-     * @param noteListView the notes that the user will see
      */
     @Inject
-    public SearchCtrl(MainCtrl mainCtrl, ServerUtils serverUtils,
-                      ListView<NoteSummary> noteListView) {
-        this.mainCtrl = mainCtrl;
+    public SearchCtrl(ServerUtils serverUtils) {
         this.serverUtils = serverUtils;
-        this.noteListView = noteListView;
+        searchList = new ArrayList<>();
+    }
+
+    /**
+     * get the list of search matches found
+     * @return the list
+     */
+    public List<NoteSummary> getSearchList() {
+        return searchList;
     }
 
     /**
@@ -38,30 +39,22 @@ public class SearchCtrl {
      * @param Whole whether it should find whole word rather than any occurrence
      */
     void search(String query, boolean Case, boolean Whole) {
+        searchList = new ArrayList<>();
+
         List<NoteCollection> noteList = serverUtils.getAllCollections();
-        List<NoteCollection> searchList = new ArrayList<>();
         for (NoteCollection noteCollection : noteList) {
-            List<Note> searchNotes = new ArrayList<>();
             List<Note> notes = noteCollection.getNotes();
             for (Note note : notes) {
                 List<Integer> resultTitle = SearchUtils.search(note.getTitle(), query, Case, Whole);
                 List<Integer> resultContent = SearchUtils.search(note.getContent(), query, Case, Whole);
                 if (!resultTitle.isEmpty() || !resultContent.isEmpty()) {
                     note.setTitle(note.getTitle() + " (" + (resultTitle.size() + resultContent.size()) + " found)");
-                    searchNotes.add(note);
+                    NoteSummary noteSummary = new NoteSummary(note);
+                    searchList.add(noteSummary);
                 }
             }
-            NoteCollection searchCollection = new NoteCollection();
-            searchCollection.setNotes(searchNotes);
-            searchList.add(searchCollection);
-            List<Long> ids = searchNotes.stream().map(Note::getId).toList();
-
-            noteListView.setItems(FXCollections.observableArrayList(
-                    noteListView.getItems().stream().filter(ns -> ids.contains(ns.getId())).toList()));
-
-            break;
-            //For now this just takes the first NoteCollection it finds (i.e. Main Collection)
-            //TODO: modify the code below to work for multiple note collections once they're implemented
         }
+        //For now this just takes the first NoteCollection it finds (i.e. Main Collection)
+        //TODO: modify the code below to work for multiple note collections once they're implemented
     }
 }

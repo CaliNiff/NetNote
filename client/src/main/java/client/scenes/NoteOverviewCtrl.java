@@ -54,6 +54,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         // TODO add actual collection behavior -> non basic requirement
         this. mainCollectionId = serverUtils.createCollection("MainCollection");
+        mainCollectionId = 1;
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
             displayMarkdownPreview(currentText);
         });
@@ -87,7 +88,6 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void edit(){
         System.out.println("Edit note title");
-
         refresh();
     }
 
@@ -102,14 +102,24 @@ public class NoteOverviewCtrl implements Initializable {
         markdownPreview.getEngine().loadContent(htmlText, "text/html");
     }
 
-
+    /**
+     * SEARCH IMPLEMENTATION
+     * Attached to the search bar
+     * Called for every key press while on the search bar
+     * Looks for matches in all note collections (for both title and content of each note)
+     * modifies noteListView into only containing summaries of notes that have at least one match
+     */
     public void startSearch() {
         refresh();
         if (searchBar.getCharacters().toString().isEmpty()) {
             return;
         }
-        SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils,noteListView);
-        searchCtrl.search(searchBar.getCharacters().toString(),matchCase.isSelected(),matchWholeWord.isSelected());
+        SearchCtrl searchCtrl = new SearchCtrl(serverUtils);
+        searchCtrl.search
+                (searchBar.getCharacters().toString(),
+                        matchCase.isSelected(),
+                        matchWholeWord.isSelected());
+        noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }
 
     public void handleListClick() {
