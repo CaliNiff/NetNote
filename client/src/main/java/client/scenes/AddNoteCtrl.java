@@ -18,7 +18,7 @@ public class AddNoteCtrl {
     @FXML
     private TextField noteTitle;
     @FXML
-    private TextField noteContent;
+    private TextArea noteContent;
 
     @Inject
     public AddNoteCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
