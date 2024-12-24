@@ -44,10 +44,7 @@ public class MainCtrl {
         showNoteOverview();
         primaryStage.show();
 
-        Note hardCodedTestNote = new Note("Welcome to NetNote!",
-                "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
-        loadNoteContent(hardCodedTestNote.getContent());
-        loadNoteTitle(hardCodedTestNote.getTitle());
+        noteOverviewCtrl.showWelcomeMessage();
     }
 
     public void showNoteOverview(){
@@ -65,20 +62,13 @@ public class MainCtrl {
         addNoteStage.show();
     }
 
-    public void closeAddNote(){
+    public void closeAddNote(long id){
         addNoteStage.close();
         addNoteStage = null;
+        if(id != -1) noteOverviewCtrl.showNoteClicked(id);
     }
 
     public void refreshOverview(){
         noteOverviewCtrl.refresh();
     }
-
-    public void loadNoteContent(String content) {
-        noteOverviewCtrl.displayNoteContent(content);
-    }
-    public void loadNoteTitle(String title) {
-        noteOverviewCtrl.displayNoteTitle(title);
-    }
-
 }

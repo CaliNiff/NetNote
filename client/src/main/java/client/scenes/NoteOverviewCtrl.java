@@ -45,6 +45,8 @@ public class NoteOverviewCtrl implements Initializable {
     private TextArea noteContentField;
     @FXML
     private Label noteTitleField;
+    @FXML
+    private Button editButton;
 
 
     @Inject
@@ -94,8 +96,7 @@ public class NoteOverviewCtrl implements Initializable {
             serverUtils.deleteNote(selectedNote.getId());
             refresh();
         });
-
-
+        showWelcomeMessage();
     }
 
     public void edit(){
@@ -139,10 +140,21 @@ public class NoteOverviewCtrl implements Initializable {
         }
     }
     public void showNoteClicked(long noteId){
+        editButton.setVisible(true);
+        noteContentField.setEditable(true);
         String noteTitle = serverUtils.getNote(noteId).getTitle();
         String noteContent = serverUtils.getNote(noteId).getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
         displayMarkdownPreview(noteContent);
+    }
+
+    public void showWelcomeMessage(){
+        Note hardCodedTestNote = new Note("Welcome to NetNote!",
+                "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
+        displayNoteContent(hardCodedTestNote.getContent());
+        displayNoteTitle(hardCodedTestNote.getTitle());
+        editButton.setVisible(false);
+        noteContentField.setEditable(false);
     }
 }

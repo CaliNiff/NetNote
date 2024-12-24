@@ -55,14 +55,14 @@ public class AddNoteCtrl {
         NoteCollection collection = serverUtils.getNoteCollectionById(collectionId);
         newNote.setNoteCollection(collection);
 
-        serverUtils.addNote(newNote,collectionId);
+        long id = serverUtils.addNote(newNote,collectionId).getId();
 
         mainCtrl.refreshOverview();
-        mainCtrl.closeAddNote();
+        mainCtrl.closeAddNote(id);
         mainCtrl.refreshOverview();
     }
 
     public void cancel(){
-        alertUtils.cancleAddNote(() -> mainCtrl.closeAddNote());
+        alertUtils.cancleAddNote(() -> mainCtrl.closeAddNote(-1));
     }
 }
