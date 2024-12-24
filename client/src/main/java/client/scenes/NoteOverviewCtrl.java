@@ -91,7 +91,6 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void edit(){
-        System.out.println("Edit note title");
         refresh();
     }
 

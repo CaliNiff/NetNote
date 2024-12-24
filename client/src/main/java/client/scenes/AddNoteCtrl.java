@@ -1,5 +1,6 @@
 package client.scenes;
 
+import client.utils.AlertUtils;
 import client.utils.ServerUtils;
 import commons.Note;
 import commons.NoteCollection;
@@ -11,6 +12,7 @@ import javafx.scene.control.*;
 public class AddNoteCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
+    private final AlertUtils alertUtils;
     private long collectionId;
 
     @FXML
@@ -21,9 +23,10 @@ public class AddNoteCtrl {
     private TextArea noteContent;
 
     @Inject
-    public AddNoteCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
+    public AddNoteCtrl(MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
+        this.alertUtils = alertUtils;
     }
 
     public void setCollectionTitle(String title, long collectionId){
@@ -37,11 +40,7 @@ public class AddNoteCtrl {
         String title = this.noteTitle.getText();
 
         if (title.isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Warning");
-            alert.setHeaderText("Title cannot be empty");
-            alert.setContentText("Please enter a title for the note.");
-            alert.showAndWait();
+            alertUtils.emptyNoteTitleWarning();
             return;
         }
 
@@ -49,11 +48,7 @@ public class AddNoteCtrl {
         Note newNote = new Note(title,noteContent);
 
         if (!serverUtils.collectionExists(collectionId)) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText("Collection Not Found");
-            alert.setContentText("The selected collection does not exist. Please choose a valid collection.");
-            alert.showAndWait();
+            alertUtils.collectionNotFoundError();
             return;
         }
 
@@ -68,12 +63,6 @@ public class AddNoteCtrl {
     }
 
     public void cancel(){
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Cancel Adding Note");
-        alert.setHeaderText("Are you sure you want to cancel?");
-        alert.setContentText("Any unsaved changes will be lost.");
-        alert.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.OK) mainCtrl.closeAddNote();
-        });
+        alertUtils.cancleAddNote(() -> mainCtrl.closeAddNote());
     }
 }
