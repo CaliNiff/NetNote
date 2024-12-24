@@ -15,7 +15,6 @@
  */
 package client.scenes;
 
-import commons.Note;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -45,6 +44,10 @@ public class MainCtrl {
         primaryStage.show();
 
         noteOverviewCtrl.showWelcomeMessage();
+
+        primaryStage.setOnCloseRequest(event -> {
+            noteOverviewCtrl.saveSelectedNoteContent();
+        });
     }
 
     public void showNoteOverview(){

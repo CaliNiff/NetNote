@@ -22,6 +22,7 @@ public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
     private final AlertUtils alertUtils;
+    private Note selectedNote;
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
 
@@ -43,6 +44,7 @@ public class NoteOverviewCtrl implements Initializable {
     private ListView<NoteSummary> noteListView;
     @FXML
     private TextArea noteContentField;
+    private int charCountSinceUpdate = 0;
     @FXML
     private Label noteTitleField;
     @FXML
@@ -69,6 +71,7 @@ public class NoteOverviewCtrl implements Initializable {
         }
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
             displayMarkdownPreview(currentText);
+            handleContentChange();
         });
         refresh();
     }
@@ -97,6 +100,7 @@ public class NoteOverviewCtrl implements Initializable {
             refresh();
         });
         showWelcomeMessage();
+        this.selectedNote = null;
     }
 
     public void edit(){
@@ -112,6 +116,13 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayMarkdownPreview(String text) {
         String htmlText = MarkdownParser.parse(text);
         markdownPreview.getEngine().loadContent(htmlText, "text/html");
+    }
+
+    public void handleContentChange(){
+        charCountSinceUpdate++;
+        if(charCountSinceUpdate < 10) return;
+        charCountSinceUpdate = 0;
+        saveSelectedNoteContent();
     }
 
     /**
@@ -140,13 +151,21 @@ public class NoteOverviewCtrl implements Initializable {
         }
     }
     public void showNoteClicked(long noteId){
+        saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
-        String noteTitle = serverUtils.getNote(noteId).getTitle();
-        String noteContent = serverUtils.getNote(noteId).getContent();
+        selectedNote = serverUtils.getNote(noteId);
+        String noteTitle = selectedNote.getTitle();
+        String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
         displayMarkdownPreview(noteContent);
+    }
+
+    public void saveSelectedNoteContent(){
+        if(selectedNote == null) return;
+        selectedNote.setContent(noteContentField.getText());
+        serverUtils.updateNote(selectedNote.getId(),selectedNote);
     }
 
     public void showWelcomeMessage(){
