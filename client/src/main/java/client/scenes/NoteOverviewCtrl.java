@@ -1,8 +1,10 @@
 package client.scenes;
 
+import client.utils.AlertUtils;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
+import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
@@ -19,6 +21,7 @@ import java.util.ResourceBundle;
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
+    private final AlertUtils alertUtils;
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
 
@@ -45,9 +48,10 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     @Inject
-    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
+    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
+        this.alertUtils = alertUtils;
     }
 
     @Override
@@ -74,14 +78,14 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void removeNote(){
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Confirm Deletion");
-        alert.setHeaderText("Are you sure you want to delete: " +
-                noteListView.getSelectionModel().getSelectedItem().getTitle());
-        alert.setContentText("This action cannot be undone.");
-        alert.showAndWait().ifPresent(response -> {
-            if (response != ButtonType.OK) return;
-            serverUtils.deleteNote(noteListView.getSelectionModel().getSelectedItem().getId());
+        if (noteListView.getSelectionModel().isEmpty()){
+            alertUtils.noNoteSelectedWarning();
+            return;
+        }
+
+        NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
+        alertUtils.confirmDeletionAlert(selectedNote, () -> {
+            serverUtils.deleteNote(selectedNote.getId());
             refresh();
         });
     }
