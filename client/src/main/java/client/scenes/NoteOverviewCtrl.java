@@ -57,8 +57,14 @@ public class NoteOverviewCtrl implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // TODO add actual collection behavior -> non basic requirement
-        this. mainCollectionId = serverUtils.createCollection("MainCollection");
-        mainCollectionId = 1;
+
+        // check if there is already a collection else make one
+        List<NoteCollection> allCol = serverUtils.getAllCollections();
+        if(allCol.isEmpty()){
+            this.mainCollectionId = serverUtils.createCollection("MainCollection");
+        } else {
+            this.mainCollectionId = allCol.getFirst().getId();
+        }
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
             displayMarkdownPreview(currentText);
         });
@@ -88,6 +94,8 @@ public class NoteOverviewCtrl implements Initializable {
             serverUtils.deleteNote(selectedNote.getId());
             refresh();
         });
+
+
     }
 
     public void edit(){
