@@ -84,5 +84,14 @@ public class NoteController {
                 .collect(Collectors.toList());
     }
 
-
+    @PutMapping("/{id}/title")
+    public ResponseEntity<Note> updateNoteTitleById(@PathVariable long id, @RequestBody String updatedTitle) {
+        return repo.findById(id)
+                .map(existingNote -> {
+                    existingNote.setTitle(updatedTitle);
+                    Note savedNote = repo.save(existingNote);
+                    return ResponseEntity.ok(savedNote);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
 }

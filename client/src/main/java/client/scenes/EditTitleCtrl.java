@@ -48,54 +48,30 @@ public class EditTitleCtrl {
 
     public void edit() {
         String title = noteTitle.getText();
-        System.out.println("Edited title: " + title);
+        if(title == null || title.isEmpty()){
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Error");
+            alert.setContentText("Please enter a title");
+            alert.showAndWait().ifPresent(response -> {});
+            return;
+        }
+        serverUtils.updateNoteTitle(mainCtrl.getCurrentNote().getId(), title);
 
-        if(mainCtrl.getCurrentNote() != null) {
-            System.out.println("test");
+        if (mainCtrl.getCurrentNote() != null) {
             Note currentNote = mainCtrl.getCurrentNote();
             serverUtils.getNote(currentNote.getId()).setTitle(title);
         }
+        mainCtrl.loadNoteTitle(title);
         mainCtrl.closeEditTitle();
         mainCtrl.refreshOverview();
 
     }
 
     public String getTitle() {
-        syncNoteMetadataWithServer();
-        if(mainCtrl.getCurrentNote() != null) {
+        if (mainCtrl.getCurrentNote() != null) {
             return mainCtrl.getCurrentNote().getTitle();
         }
         return null;
-    }
-    public void syncNoteMetadataWithServer() {
-        List<Note> notes = serverUtils.getAllNotes();
-
-        List<Map<String, String>> notesMetadata = new ArrayList<>();
-        for (Note note : notes) {
-            Map<String, String> metadata = new HashMap<>();
-            metadata.put("noteId", String.valueOf(note.getId()));
-            metadata.put("noteTitle", note.getTitle());
-            metadata.put("noteTimestamp", String.valueOf(System.currentTimeMillis()));  // Fake timestamp
-            notesMetadata.add(metadata);
-        }
-
-
-        boolean syncSuccessful = serverUtils.syncNotesMetadata(notesMetadata);
-
-        if (syncSuccessful) {
-            System.out.println("Note metadata successfully synced.");
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Sync Successful");
-            alert.setHeaderText("Metadata Sync Complete");
-            alert.setContentText("The note metadata has been successfully synchronized with the server.");
-            alert.showAndWait();
-        } else {
-            System.out.println("Note metadata sync failed.");
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Sync Failed");
-            alert.setHeaderText("Metadata Sync Failed");
-            alert.setContentText("There was an issue syncing the note metadata.");
-            alert.showAndWait();
-        }
     }
 }

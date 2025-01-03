@@ -115,5 +115,4 @@ public class MainCtrl {
     public void setCurrentNote(Note currentNote) {
         this.currentNote = currentNote;
     }
-
 }
