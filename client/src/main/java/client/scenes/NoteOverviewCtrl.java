@@ -1,16 +1,15 @@
 package client.scenes;
 
-import client.utils.SearchUtils;
+import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-import commons.Note;
 import commons.NoteCollection;
+import commons.NoteSummary;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import java.util.*;
 
@@ -22,6 +21,10 @@ public class NoteOverviewCtrl implements Initializable {
     private final ServerUtils serverUtils;
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
+
+    @FXML
+    private WebView markdownPreview;
+
     @FXML
     private WebView webView;
 
@@ -30,12 +33,11 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private CheckBox matchCase;
-    private CheckBox matchWholeWord;
-    private WebEngine engine;
+
     @FXML
-    private ListView<String> noteListView;
-    // A list of note id's as they are currently displayed in the listview -> order
-    private List<Long> noteIds;
+    private CheckBox matchWholeWord;
+    @FXML
+    private ListView<NoteSummary> noteListView;
     @FXML
     private TextArea noteContentField;
     @FXML
@@ -49,26 +51,20 @@ public class NoteOverviewCtrl implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-//          rickroll left in for refrence remove after md preview has been implemented
-//        engine = webView.getEngine();
-//        engine.load("https://streamable.com/zxxayc");
-
         // TODO add actual collection behavior -> non basic requirement
         this. mainCollectionId = serverUtils.createCollection("MainCollection");
+        mainCollectionId = 1;
+        noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
+            displayMarkdownPreview(currentText);
+        });
         refresh();
     }
 
     public void refresh() {
         List<NoteCollection> noteCols = serverUtils.getAllCollections();
-        List<Note> notes  = noteCols.stream().flatMap(col -> col.getNotes().stream()).toList();
-
-        noteIds = notes.stream().map(Note::getId).toList();
-
-        ObservableList<String> items = FXCollections.observableArrayList(
-                notes.stream()
-                        .map(Note::getTitle)
-                        .toList()
-        );
+        ObservableList<NoteSummary> items = FXCollections.observableArrayList(
+                // TODO add functionality that gets the id of the collection selected and pass that as a param
+                serverUtils.getNoteSummaries(this.mainCollectionId));
         noteListView.setItems(items);
     }
 
@@ -77,16 +73,14 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void removeNote(){
-        int index = noteListView.getSelectionModel().getSelectedIndex();
-        String title = noteListView.getSelectionModel().getSelectedItem();
-
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirm Deletion");
-        alert.setHeaderText("Are you sure you want to delete: " + title);
+        alert.setHeaderText("Are you sure you want to delete: " +
+                noteListView.getSelectionModel().getSelectedItem().getTitle());
         alert.setContentText("This action cannot be undone.");
         alert.showAndWait().ifPresent(response -> {
             if (response != ButtonType.OK) return;
-            serverUtils.deleteNote(noteIds.get(index));
+            serverUtils.deleteNote(noteListView.getSelectionModel().getSelectedItem().getId());
             refresh();
         });
     }
@@ -102,27 +96,42 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
     }
+    public void displayMarkdownPreview(String text) {
+        String htmlText = MarkdownParser.parse(text);
+        markdownPreview.getEngine().loadContent(htmlText, "text/html");
+    }
 
+    /**
+     * SEARCH IMPLEMENTATION
+     * Attached to the search bar
+     * Called for every key press while on the search bar
+     * Looks for matches in all note collections (for both title and content of each note)
+     * modifies noteListView into only containing summaries of notes that have at least one match
+     */
     public void startSearch() {
-
-        SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils);
-        List<NoteCollection> noteList = searchCtrl.search(searchBar.getCharacters().toString());
-        System.out.println("Test");
+        refresh();
+        if (searchBar.getCharacters().toString().isEmpty()) {
+            return;
+        }
+        SearchCtrl searchCtrl = new SearchCtrl(serverUtils);
+        searchCtrl.search
+                (searchBar.getCharacters().toString(),
+                        matchCase.isSelected(),
+                        matchWholeWord.isSelected());
+        noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }
 
     public void handleListClick() {
-        String selectedNote = noteListView.getSelectionModel().getSelectedItem();
-        int indexSelectedNote = noteListView.getSelectionModel().getSelectedIndex();
-        if (selectedNote != null) {
-            showNoteClicked(indexSelectedNote);
-            mainCtrl.setCurrentNote(serverUtils.getNote(noteIds.get(indexSelectedNote)));
+        if (noteListView.getSelectionModel().getSelectedItem() != null) {
+            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
     }
-    public void showNoteClicked(int indexSelectedNote){
-        String noteTitle = serverUtils.getNote(noteIds.get(indexSelectedNote)).getTitle();
-        String noteContent = serverUtils.getNote(noteIds.get(indexSelectedNote)).getContent();
+    public void showNoteClicked(long noteId){
+        String noteTitle = serverUtils.getNote(noteId).getTitle();
+        String noteContent = serverUtils.getNote(noteId).getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
+        displayMarkdownPreview(noteContent);
     }
     public String getCurrentNoteTitle() {
         String selectedNote = noteListView.getSelectionModel().getSelectedItem();

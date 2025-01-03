@@ -86,12 +86,17 @@ public class ServerUtils {
 
 		return response.getStatus() == 200; // 200 OK means successful deletion
 	}
-	public List<NoteSummary> getNoteSummaries() {
-		return ClientBuilder.newClient()
+	public List<NoteSummary> getNoteSummaries(long collectionId) {
+		List<NoteSummary> summaries = ClientBuilder.newClient()
 				.target(SERVER)
-				.path("api/notes/titles_and_ids")
+				.path("api/notes/titles_and_ids/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.get(new GenericType<List<NoteSummary>>() {});
+		if (summaries == null) {
+			return new ArrayList<>();
+		}
+		return summaries;
 	}
 
 	public List<NoteCollection> getAllCollections() {
@@ -102,11 +107,11 @@ public class ServerUtils {
 				.get(new GenericType<List<NoteCollection>>() {});
 	}
 
-	public List<NoteCollection> searchCollections(String query) {
+	public List<NoteCollection> getAllCollectionsByName(String query) {
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
-				.path("api/collection/{query}")
-				.resolveTemplate("query", query)
+				.path("api/collection/search")
+				.queryParam("query", query)
 				.request(APPLICATION_JSON)
 				.get(new GenericType<List<NoteCollection>>() {});
 	}

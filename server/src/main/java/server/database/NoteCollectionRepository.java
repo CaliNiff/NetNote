@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-//@Bean
+// This class doesn't have much of a purpose, yet, it's just so my intelliJ doesn't go bananas because of a stupid import
 public class NoteCollectionRepository implements INoteCollectionRepository{
     @Override
     public void flush() {
@@ -79,6 +79,11 @@ public class NoteCollectionRepository implements INoteCollectionRepository{
     }
 
     @Override
+    public List<NoteCollection> findAllByCollectionName(String query) {
+        return List.of();
+    }
+
+    @Override
     public <S extends NoteCollection> long count(Example<S> example) {
         return 0;
     }
@@ -89,7 +94,8 @@ public class NoteCollectionRepository implements INoteCollectionRepository{
     }
 
     @Override
-    public <S extends NoteCollection, R> R findBy(Example<S> example, Function<FluentQuery.FetchableFluentQuery<S>, R> queryFunction) {
+    public <S extends NoteCollection, R> R findBy(Example<S> example,
+                                                  Function<FluentQuery.FetchableFluentQuery<S>, R> queryFunction) {
         return null;
     }
 

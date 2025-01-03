@@ -1,17 +1,19 @@
 package server.database;
 
 import commons.Note;
+import commons.NoteSummary;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.query.FluentQuery;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-//@Bean
+//Same here like in NoteCollectionRepository
 public class NoteRepository implements INoteRepository{
     @Override
     public void flush() {
@@ -88,7 +90,8 @@ public class NoteRepository implements INoteRepository{
     }
 
     @Override
-    public <S extends Note, R> R findBy(Example<S> example, Function<FluentQuery.FetchableFluentQuery<S>, R> queryFunction) {
+    public <S extends Note, R> R findBy(Example<S> example,
+                                        Function<FluentQuery.FetchableFluentQuery<S>, R> queryFunction) {
         return null;
     }
 
@@ -160,5 +163,10 @@ public class NoteRepository implements INoteRepository{
     @Override
     public Page<Note> findAll(Pageable pageable) {
         return null;
+    }
+
+    @Override
+    public List<NoteSummary> getNoteSummariesOfCollection(@Param("collectionId") Long collectionId) {
+        return List.of();
     }
 }

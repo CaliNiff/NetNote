@@ -62,6 +62,8 @@ public class Note {
         this.noteCollection = noteCollection;
     }
 
+    public NoteCollection getNoteCollection(NoteCollection noteCollection) {return noteCollection;}
+
     @Override
     public boolean equals(Object obj) {
         return EqualsBuilder.reflectionEquals(this, obj);
