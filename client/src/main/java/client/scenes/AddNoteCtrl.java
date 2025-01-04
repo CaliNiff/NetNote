@@ -7,6 +7,8 @@ import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
+import java.util.List;
+
 
 public class AddNoteCtrl {
     private final MainCtrl mainCtrl;
@@ -44,27 +46,36 @@ public class AddNoteCtrl {
             alert.showAndWait();
             return;
         }
+        if(!checkDuplicateTitles(title)) {
+            String noteContent = this.noteContent.getText();
+            Note newNote = new Note(title, noteContent);
 
-        String noteContent = this.noteContent.getText();
-        Note newNote = new Note(title,noteContent);
+            if (!serverUtils.collectionExists(collectionId)) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Collection Not Found");
+                alert.setContentText("The selected collection does not exist. Please choose a valid collection.");
+                alert.showAndWait();
+                return;
+            }
 
-        if (!serverUtils.collectionExists(collectionId)) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText("Collection Not Found");
-            alert.setContentText("The selected collection does not exist. Please choose a valid collection.");
-            alert.showAndWait();
-            return;
-        }
+            NoteCollection collection = serverUtils.getNoteCollectionById(collectionId);
+            newNote.setNoteCollection(collection);
 
-        NoteCollection collection = serverUtils.getNoteCollectionById(collectionId);
-        newNote.setNoteCollection(collection);
+            serverUtils.addNote(newNote, collectionId);
 
-        serverUtils.addNote(newNote,collectionId);
-
-        mainCtrl.refreshOverview();
-        mainCtrl.closeAddNote();
-        mainCtrl.refreshOverview();
+            mainCtrl.refreshOverview();
+            mainCtrl.closeAddNote();
+            mainCtrl.refreshOverview();
+        }else{
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Collection already exists");
+                alert.setContentText("The selected collection already exists. Please choose a valid collection.");
+                alert.showAndWait();
+                this.noteTitle.setText("");
+                return;
+            }
     }
 
     public void cancel(){
@@ -75,5 +86,21 @@ public class AddNoteCtrl {
         alert.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) mainCtrl.closeAddNote();
         });
+    }
+
+    public boolean checkDuplicateTitles(String title){
+        NoteCollection currentCollection = serverUtils.getNoteCollectionById(1);
+        //hardcoded to be one because currently we only have one collection
+        List<Note> noteList = currentCollection.getNotes();
+        for(Note note : noteList){
+            if(note.getTitle().equals(title)){
+                System.out.println("duplicate title found in collection");
+                return true;
+            }
+            else{
+                return false;
+            }
+        }
+        return false;
     }
 }

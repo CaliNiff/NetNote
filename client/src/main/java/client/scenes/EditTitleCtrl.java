@@ -48,30 +48,55 @@ public class EditTitleCtrl {
 
     public void edit() {
         String title = noteTitle.getText();
-        if(title == null || title.isEmpty()){
+        if (title == null || title.isEmpty()) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");
             alert.setHeaderText("Error");
             alert.setContentText("Please enter a title");
-            alert.showAndWait().ifPresent(response -> {});
+            alert.showAndWait().ifPresent(response -> {
+            });
             return;
         }
-        serverUtils.updateNoteTitle(mainCtrl.getCurrentNote().getId(), title);
+        if (!checkDuplicateTitles(title)) {
+            serverUtils.updateNoteTitle(mainCtrl.getCurrentNote().getId(), title);
 
-        if (mainCtrl.getCurrentNote() != null) {
-            Note currentNote = mainCtrl.getCurrentNote();
-            serverUtils.getNote(currentNote.getId()).setTitle(title);
+            if (mainCtrl.getCurrentNote() != null) {
+                Note currentNote = mainCtrl.getCurrentNote();
+                serverUtils.getNote(currentNote.getId()).setTitle(title);
+            }
+            mainCtrl.loadNoteTitle(title);
+            mainCtrl.closeEditTitle();
+            mainCtrl.refreshOverview();
+        } else {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Error");
+            alert.setContentText("Title already exists");
+            alert.showAndWait().ifPresent(response -> {});
+            noteTitle.setText("");
+            }
+
+
         }
-        mainCtrl.loadNoteTitle(title);
-        mainCtrl.closeEditTitle();
-        mainCtrl.refreshOverview();
 
-    }
-
-    public String getTitle() {
-        if (mainCtrl.getCurrentNote() != null) {
-            return mainCtrl.getCurrentNote().getTitle();
+        public String getTitle () {
+            if (mainCtrl.getCurrentNote() != null) {
+                return mainCtrl.getCurrentNote().getTitle();
+            }
+            return null;
         }
-        return null;
-    }
+        public boolean checkDuplicateTitles (String title){
+            NoteCollection currentCollection = serverUtils.getNoteCollectionById(1);
+            //hardcoded to be one because currently we only have one collection
+            List<Note> noteList = currentCollection.getNotes();
+            for (Note note : noteList) {
+                if (note.getTitle().equals(title)) {
+                    System.out.println("duplicate title found in collection");
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+            return false;
+        }
 }
