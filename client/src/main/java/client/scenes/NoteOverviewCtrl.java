@@ -3,6 +3,7 @@ package client.scenes;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
+import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
@@ -124,6 +125,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void handleListClick() {
         if (noteListView.getSelectionModel().getSelectedItem() != null) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+            mainCtrl.setCurrentNote(serverUtils.getNote(noteListView.getSelectionModel().getSelectedItem().getId()));
         }
     }
     public void showNoteClicked(long noteId){
@@ -134,11 +136,6 @@ public class NoteOverviewCtrl implements Initializable {
         displayMarkdownPreview(noteContent);
     }
     public String getCurrentNoteTitle() {
-        String selectedNote = noteListView.getSelectionModel().getSelectedItem();
-        int indexSelectedNote = noteListView.getSelectionModel().getSelectedIndex();
-        if (selectedNote != null) {
-            return serverUtils.getNote(noteIds.get(indexSelectedNote)).getTitle();
-        }
-        return null;
+        return mainCtrl.getCurrentNoteTitle();
     }
 }
