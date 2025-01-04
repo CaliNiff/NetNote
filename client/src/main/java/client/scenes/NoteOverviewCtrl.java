@@ -11,69 +11,84 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.web.WebView;
-import java.util.*;
 
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
-    // TODO remove this when collection behavior is implemented
-    private long mainCollectionId;
+
+    private long selectedCollectionId;
 
     @FXML
     private WebView markdownPreview;
 
     @FXML
-    private WebView webView;
-
-    @FXML
     private TextField searchBar;
-
     @FXML
     private CheckBox matchCase;
-
     @FXML
     private CheckBox matchWholeWord;
     @FXML
+
     private ListView<NoteSummary> noteListView;
     @FXML
     private TextArea noteContentField;
     @FXML
     private Label noteTitleField;
 
+    @FXML
+    private ChoiceBox<String> collectionSelector;
 
+
+    /**
+     * INJECTIONS
+     */
     @Inject
     public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
     }
 
+
+    /**
+     * INITIALIZATION OF THE CLIENT
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // TODO add actual collection behavior -> non basic requirement
-        this. mainCollectionId = serverUtils.createCollection("MainCollection");
-        mainCollectionId = 1;
+        this.selectedCollectionId = serverUtils.createCollection("Your First Collection!");
+        collectionSelector.getItems().addAll(
+                serverUtils.getAllCollections().stream()
+                        .filter(collection -> collection.getCollectionName() != null && !collection.getCollectionName().isEmpty())
+                        .map(NoteCollection::getCollectionName)
+                        .toList()
+        );
+        collectionSelector.getSelectionModel().select(serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
             displayMarkdownPreview(currentText);
         });
         refresh();
     }
 
+
+    /**
+     * NOTE LIST BUTTONS
+     */
     public void refresh() {
         List<NoteCollection> noteCols = serverUtils.getAllCollections();
         ObservableList<NoteSummary> items = FXCollections.observableArrayList(
                 // TODO add functionality that gets the id of the collection selected and pass that as a param
-                serverUtils.getNoteSummaries(this.mainCollectionId));
+                serverUtils.getNoteSummaries(this.selectedCollectionId));
         noteListView.setItems(items);
     }
 
-    public void addNote(){
-        mainCtrl.showAddNote("Test collection", this.mainCollectionId);
+    public void addNote() {
+        mainCtrl.showAddNote("Test collection", this.selectedCollectionId);
     }
 
-    public void removeNote(){
+    public void removeNote() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirm Deletion");
         alert.setHeaderText("Are you sure you want to delete: " +
@@ -86,6 +101,10 @@ public class NoteOverviewCtrl implements Initializable {
         });
     }
 
+
+    /**
+     * NOTE DISPLAY FUNCTIONS
+     */
     public void edit(){
         System.out.println("Edit note title");
         refresh();
@@ -94,13 +113,16 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteContent(String content) {
         noteContentField.setText(content);
     }
+
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
     }
+
     public void displayMarkdownPreview(String text) {
         String htmlText = MarkdownParser.parse(text);
         markdownPreview.getEngine().loadContent(htmlText, "text/html");
     }
+
 
     /**
      * SEARCH IMPLEMENTATION
@@ -122,6 +144,10 @@ public class NoteOverviewCtrl implements Initializable {
         noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }
 
+
+    /**
+     * NOTE LIST FUNCTIONS
+     */
     public void handleListClick() {
         if (noteListView.getSelectionModel().getSelectedItem() != null) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
