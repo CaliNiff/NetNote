@@ -42,7 +42,7 @@ public class EditTitleCtrl {
         alert.setHeaderText("Are you sure you want to cancel?");
         alert.setContentText("Any unsaved changes will be lost.");
         alert.showAndWait().ifPresent(response -> {
-            if (response == ButtonType.OK) mainCtrl.closeEditTitle();
+            if (response == ButtonType.OK) {mainCtrl.closeEditTitle(); noteTitle.setText("");}
         });
     }
 
