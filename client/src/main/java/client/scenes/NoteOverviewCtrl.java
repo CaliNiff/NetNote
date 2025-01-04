@@ -3,6 +3,7 @@ package client.scenes;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
+import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
@@ -42,7 +43,6 @@ public class NoteOverviewCtrl implements Initializable {
     private TextArea noteContentField;
     @FXML
     private Label noteTitleField;
-
 
     @Inject
     public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
@@ -87,7 +87,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void edit(){
-        System.out.println("Edit note title");
+        mainCtrl.showEditTitle();
         refresh();
     }
 
@@ -125,6 +125,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void handleListClick() {
         if (noteListView.getSelectionModel().getSelectedItem() != null) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+            mainCtrl.setCurrentNote(serverUtils.getNote(noteListView.getSelectionModel().getSelectedItem().getId()));
         }
     }
     public void showNoteClicked(long noteId){
@@ -133,5 +134,8 @@ public class NoteOverviewCtrl implements Initializable {
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
         displayMarkdownPreview(noteContent);
+    }
+    public String getCurrentNoteTitle() {
+        return mainCtrl.getCurrentNoteTitle();
     }
 }

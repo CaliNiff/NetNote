@@ -25,21 +25,26 @@ public class MainCtrl {
 
     private Stage primaryStage;
     private Stage addNoteStage;
+    private Stage editTitleStage;
 
     private NoteOverviewCtrl noteOverviewCtrl;
     private Scene noteOverview;
 
     private AddNoteCtrl addNoteCtrl;
     private Scene addNote;
+    private Scene editTitle;
+    private Note currentNote;
 
     public void initialize(Stage primaryStage,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
-                           Pair<AddNoteCtrl, Parent> addNote) {
+                           Pair<AddNoteCtrl, Parent> addNote,
+                           Pair<EditTitleCtrl, Parent> editTitle) {
         this.primaryStage = primaryStage;
         this.noteOverviewCtrl = noteOverview.getKey();
         this.noteOverview = new Scene(noteOverview.getValue());
         this.addNoteCtrl = addNote.getKey();
         this.addNote = new Scene(addNote.getValue());
+        this.editTitle = new Scene(editTitle.getValue());
 
         showNoteOverview();
         primaryStage.show();
@@ -48,6 +53,7 @@ public class MainCtrl {
                 "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
         loadNoteContent(hardCodedTestNote.getContent());
         loadNoteTitle(hardCodedTestNote.getTitle());
+        currentNote = hardCodedTestNote;
     }
 
     public void showNoteOverview(){
@@ -65,9 +71,30 @@ public class MainCtrl {
         addNoteStage.show();
     }
 
+    public void showEditTitle(){
+        editTitleStage = new Stage();
+        editTitleStage.setTitle("Edit note title");
+        editTitleStage.setScene(editTitle);
+        editTitleStage.show();
+    }
+
     public void closeAddNote(){
         addNoteStage.close();
         addNoteStage = null;
+    }
+
+    public void closeEditTitle(){
+        editTitleStage.close();
+        editTitleStage = null;
+    }
+
+    public String getCurrentNoteTitle(){
+        if(noteOverviewCtrl != null){
+            String currentTitle = noteOverviewCtrl.getCurrentNoteTitle();
+            return currentTitle;
+        }
+        return null;
+
     }
 
     public void refreshOverview(){
@@ -80,5 +107,13 @@ public class MainCtrl {
     public void loadNoteTitle(String title) {
         noteOverviewCtrl.displayNoteTitle(title);
     }
-
+    public Note getCurrentNote(){
+        if(currentNote != null){
+            return this.currentNote;
+        }
+        return null;
+    }
+    public void setCurrentNote(Note currentNote) {
+        this.currentNote = currentNote;
+    }
 }
