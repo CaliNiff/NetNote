@@ -7,6 +7,7 @@ import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
@@ -31,9 +32,10 @@ public class NoteOverviewCtrl implements Initializable {
     private CheckBox matchCase;
     @FXML
     private CheckBox matchWholeWord;
-    @FXML
 
+    @FXML
     private ListView<NoteSummary> noteListView;
+
     @FXML
     private TextArea noteContentField;
     @FXML
@@ -58,6 +60,8 @@ public class NoteOverviewCtrl implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        collectionSelector.setOnAction(this::handleCollectionSelect);
+
         List<NoteCollection> allCollections = serverUtils.getAllCollections();
 
         // Check if collections exist in the database
@@ -168,5 +172,15 @@ public class NoteOverviewCtrl implements Initializable {
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
         displayMarkdownPreview(noteContent);
+    }
+
+
+    /**
+     * COLLECTION SELECTOR
+     */
+    public void handleCollectionSelect(ActionEvent event) {
+        String selectedName = collectionSelector.getSelectionModel().getSelectedItem();
+        selectedCollectionId = serverUtils.getAllCollectionsByName(selectedName).getFirst().getId();
+        refresh();
     }
 }
