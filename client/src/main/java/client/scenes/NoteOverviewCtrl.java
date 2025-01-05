@@ -3,7 +3,6 @@ package client.scenes;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
@@ -45,7 +44,7 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private ChoiceBox<String> collectionSelector;
-    ObservableList<String> collectionNames = FXCollections.observableArrayList();
+    private ObservableList<String> collectionNames = FXCollections.observableArrayList();
 
 
     /**
@@ -83,7 +82,8 @@ public class NoteOverviewCtrl implements Initializable {
         collectionNames.add("<Edit Collections>");
         collectionSelector.setItems(collectionNames);
 
-        collectionSelector.getSelectionModel().select(serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
+        collectionSelector.getSelectionModel().select(
+                serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
 
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
             displayMarkdownPreview(currentText);
@@ -96,9 +96,33 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE LIST BUTTONS
      */
     public void refresh() {
-        ObservableList<NoteSummary> items = FXCollections.observableArrayList(
-                serverUtils.getNoteSummaries(this.selectedCollectionId));
-        noteListView.setItems(items);
+        String selectedCollection = collectionSelector.getSelectionModel().getSelectedItem();
+        if (selectedCollection == null || selectedCollection.isEmpty()) { return; }
+        if (selectedCollection.equals("<View All>")) {
+            ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
+                    serverUtils.getAllNoteSummaries());
+            noteListView.setItems(notes);
+            selectedCollectionId = 0;
+        } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
+            // TODO - ya this is gonna take a while..
+        } else {
+            selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
+            ObservableList<NoteSummary> items = FXCollections.observableArrayList(
+                    serverUtils.getNoteSummaries(this.selectedCollectionId));
+            noteListView.setItems(items);
+        }
+
+        collectionNames.clear();
+        collectionNames.addAll(serverUtils.getAllCollections().stream()
+                .map(c -> (c.getCollectionName()))
+                .toList());
+        collectionNames.add("<View All>");
+        collectionNames.add("<Edit Collections>");
+
+        if (!selectedCollection.equals("<View All>") && selectedCollectionId != 0) {
+            collectionSelector.getSelectionModel().select(
+                serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
+        } else { collectionSelector.getSelectionModel().select("<View All>"); }
     }
 
     public void addNote() {
@@ -183,16 +207,6 @@ public class NoteOverviewCtrl implements Initializable {
      * COLLECTION SELECTOR
      */
     public void handleCollectionSelect(ActionEvent event) {
-        String selectedName = collectionSelector.getSelectionModel().getSelectedItem();
-        if (selectedName.equals("<View All>")) {
-            ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
-                    serverUtils.getAllNoteSummaries());
-            noteListView.setItems(notes);
-        } else if (Objects.equals(selectedName, "<Edit Collections>")) {
-            // TODO
-        } else {
-            selectedCollectionId = serverUtils.getAllCollectionsByName(selectedName).getFirst().getId();
-            refresh();
-        }
+        refresh();
     }
 }
