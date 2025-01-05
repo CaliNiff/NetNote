@@ -16,7 +16,6 @@
 package client.scenes;
 
 import client.utils.ServerUtils;
-import commons.Note;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -26,6 +25,7 @@ public class MainCtrl {
 
     private Stage primaryStage;
     private Stage addNoteStage;
+    private Stage collectionOverviewStage;
 
     private NoteOverviewCtrl noteOverviewCtrl;
     private Scene noteOverview;
@@ -33,17 +33,23 @@ public class MainCtrl {
     private AddNoteCtrl addNoteCtrl;
     private Scene addNote;
 
+    private CollectionOverviewCtrl collectionOverviewCtrl;
+    private Scene collectionOverview;
+
     private ServerUtils serverUtils;
 
     public void initialize(Stage primaryStage,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
-                           Pair<AddNoteCtrl, Parent> addNote) {
+                           Pair<AddNoteCtrl, Parent> addNote,
+                           Pair<CollectionOverviewCtrl, Parent> collectionOverview) {
         this.primaryStage = primaryStage;
         this.noteOverviewCtrl = noteOverview.getKey();
         this.noteOverview = new Scene(noteOverview.getValue());
         this.addNoteCtrl = addNote.getKey();
         this.addNote = new Scene(addNote.getValue());
         this.serverUtils = new ServerUtils();
+        this.collectionOverviewCtrl = collectionOverview.getKey();
+        this.collectionOverview = new Scene(collectionOverview.getValue());
 
         showNoteOverview();
         primaryStage.show();
@@ -74,6 +80,18 @@ public class MainCtrl {
     public void closeAddNote(){
         addNoteStage.close();
         addNoteStage = null;
+    }
+
+    public void showCollectionOverview() {
+        collectionOverviewStage = new Stage();
+        collectionOverviewStage.setTitle("Edit Collections");
+        collectionOverviewStage.setScene(collectionOverview);
+        collectionOverviewStage.show();
+    }
+
+    public void closeCollectionOverview(){
+        collectionOverviewStage.close();
+        collectionOverviewStage = null;
     }
 
     public void refreshOverview(){

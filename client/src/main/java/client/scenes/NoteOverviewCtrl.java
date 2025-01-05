@@ -81,7 +81,8 @@ public class NoteOverviewCtrl implements Initializable {
         }
 
         collectionNames.addAll(allCollections.stream()
-                        .filter(collection -> collection.getCollectionName() != null && !collection.getCollectionName().isEmpty())
+                        .filter(collection -> collection.getCollectionName() != null
+                                && !collection.getCollectionName().isEmpty())
                         .map(NoteCollection::getCollectionName)
                         .toList()
         );
@@ -111,7 +112,7 @@ public class NoteOverviewCtrl implements Initializable {
             noteListView.setItems(notes);
             selectedCollectionId = 0;
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
-            // TODO - ya this is gonna take a while..
+            mainCtrl.showCollectionOverview();
         } else {
             try {
                 selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
