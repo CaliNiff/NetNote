@@ -192,6 +192,11 @@ public class ServerUtils {
 		} catch (Exception e){
 			System.out.println("Sorry, couldn't delete file");
 		}
+
+	// TODO fix collection id
+	public boolean checkDuplicateTitles (String title){
+		List<Note> noteList = this.getNoteCollectionById(1).getNotes();
+		return noteList.stream().anyMatch(note -> note.getTitle().equals(title));
 	}
 
 	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {

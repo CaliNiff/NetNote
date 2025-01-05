@@ -1,5 +1,6 @@
 package client.scenes;
 
+import client.utils.AlertUtils;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
@@ -20,8 +21,10 @@ import java.util.ResourceBundle;
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
+    private final AlertUtils alertUtils;
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
+    private Note selectedNote;
 
     @FXML
     private WebView markdownPreview;
@@ -43,18 +46,28 @@ public class NoteOverviewCtrl implements Initializable {
     private TextArea noteContentField;
     @FXML
     private Label noteTitleField;
+    @FXML
+    private Button editButton;
+
 
     @Inject
-    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
+    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
+        this.alertUtils = alertUtils;
     }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // TODO add actual collection behavior -> non basic requirement
-        this. mainCollectionId = serverUtils.createCollection("MainCollection");
-        mainCollectionId = 1;
+
+        // check if there is already a collection else make one
+        List<NoteCollection> allCol = serverUtils.getAllCollections();
+        if(allCol.isEmpty()){
+            this.mainCollectionId = serverUtils.createCollection("MainCollection");
+        } else {
+            this.mainCollectionId = allCol.getFirst().getId();
+        }
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
             displayMarkdownPreview(currentText);
         });
@@ -74,20 +87,21 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void removeNote(){
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Confirm Deletion");
-        alert.setHeaderText("Are you sure you want to delete: " +
-                noteListView.getSelectionModel().getSelectedItem().getTitle());
-        alert.setContentText("This action cannot be undone.");
-        alert.showAndWait().ifPresent(response -> {
-            if (response != ButtonType.OK) return;
-            serverUtils.deleteNote(noteListView.getSelectionModel().getSelectedItem().getId());
+        if (noteListView.getSelectionModel().isEmpty()){
+            alertUtils.noNoteSelectedWarning();
+            return;
+        }
+
+        NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
+        alertUtils.confirmDeletionAlert(selectedNote, () -> {
+            serverUtils.deleteNote(selectedNote.getId());
             refresh();
+            showWelcomeMessage();
         });
     }
 
     public void edit(){
-        mainCtrl.showEditTitle();
+        mainCtrl.showEditTitle(selectedNote);
         refresh();
     }
 
@@ -125,17 +139,26 @@ public class NoteOverviewCtrl implements Initializable {
     public void handleListClick() {
         if (noteListView.getSelectionModel().getSelectedItem() != null) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
-            mainCtrl.setCurrentNote(serverUtils.getNote(noteListView.getSelectionModel().getSelectedItem().getId()));
         }
     }
+
     public void showNoteClicked(long noteId){
-        String noteTitle = serverUtils.getNote(noteId).getTitle();
-        String noteContent = serverUtils.getNote(noteId).getContent();
+        editButton.setVisible(true);
+        noteContentField.setEditable(true);
+        this.selectedNote = serverUtils.getNote(noteId);
+        String noteTitle = selectedNote.getTitle();
+        String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
         displayMarkdownPreview(noteContent);
     }
-    public String getCurrentNoteTitle() {
-        return mainCtrl.getCurrentNoteTitle();
+
+    public void showWelcomeMessage(){
+        Note hardCodedTestNote = new Note("Welcome to NetNote!",
+                "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
+        displayNoteContent(hardCodedTestNote.getContent());
+        displayNoteTitle(hardCodedTestNote.getTitle());
+        editButton.setVisible(false);
+        noteContentField.setEditable(false);
     }
 }

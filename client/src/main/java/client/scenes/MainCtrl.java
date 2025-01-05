@@ -17,6 +17,7 @@ package client.scenes;
 
 import client.utils.ServerUtils;
 import commons.Note;
+import commons.NoteSummary;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -32,8 +33,9 @@ public class MainCtrl {
 
     private AddNoteCtrl addNoteCtrl;
     private Scene addNote;
+
+    private EditTitleCtrl editTitleCtrl;
     private Scene editTitle;
-    private Note currentNote;
 
     public void initialize(Stage primaryStage,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
@@ -44,16 +46,13 @@ public class MainCtrl {
         this.noteOverview = new Scene(noteOverview.getValue());
         this.addNoteCtrl = addNote.getKey();
         this.addNote = new Scene(addNote.getValue());
+        this.editTitleCtrl = editTitle.getKey();
         this.editTitle = new Scene(editTitle.getValue());
 
         showNoteOverview();
         primaryStage.show();
 
-        Note hardCodedTestNote = new Note("Welcome to NetNote!",
-                "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
-        loadNoteContent(hardCodedTestNote.getContent());
-        loadNoteTitle(hardCodedTestNote.getTitle());
-        currentNote = hardCodedTestNote;
+        noteOverviewCtrl.showWelcomeMessage();
     }
 
     public void showNoteOverview(){
@@ -71,49 +70,27 @@ public class MainCtrl {
         addNoteStage.show();
     }
 
-    public void showEditTitle(){
+    public void showEditTitle(Note selectedNote){
         editTitleStage = new Stage();
         editTitleStage.setTitle("Edit note title");
         editTitleStage.setScene(editTitle);
         editTitleStage.show();
+        editTitleCtrl.setSelectedNote(selectedNote);
     }
 
-    public void closeAddNote(){
+    public void closeEditTitle(long id){
+        editTitleStage.close();
+        addNoteStage = null;
+        if(id != -1) noteOverviewCtrl.showNoteClicked(id);
+    }
+
+    public void closeAddNote(long id){
         addNoteStage.close();
         addNoteStage = null;
-    }
-
-    public void closeEditTitle(){
-        editTitleStage.close();
-        editTitleStage = null;
-    }
-
-    public String getCurrentNoteTitle(){
-        if(noteOverviewCtrl != null){
-            String currentTitle = noteOverviewCtrl.getCurrentNoteTitle();
-            return currentTitle;
-        }
-        return null;
-
+        if(id != -1) noteOverviewCtrl.showNoteClicked(id);
     }
 
     public void refreshOverview(){
         noteOverviewCtrl.refresh();
-    }
-
-    public void loadNoteContent(String content) {
-        noteOverviewCtrl.displayNoteContent(content);
-    }
-    public void loadNoteTitle(String title) {
-        noteOverviewCtrl.displayNoteTitle(title);
-    }
-    public Note getCurrentNote(){
-        if(currentNote != null){
-            return this.currentNote;
-        }
-        return null;
-    }
-    public void setCurrentNote(Note currentNote) {
-        this.currentNote = currentNote;
     }
 }
