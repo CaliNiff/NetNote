@@ -67,27 +67,37 @@ public class NoteOverviewCtrl implements Initializable {
             }
         });
     }
+
     public void handleKeyPress(KeyEvent event) {
         if (event.getCode() == KeyCode.ESCAPE) {
             searchBar.requestFocus();
-        } else if (noteListView.isFocused()
+        }
+        else if (event.isControlDown() && event.getCode() == KeyCode.R) {
+            refresh();
+        }
+        else if (noteListView.isFocused()
                 && event.isControlDown() && event.getCode() == KeyCode.N) {
             addNote();
-        } else if (noteListView.isFocused()
+        }
+        else if (noteListView.isFocused()
                 && event.isControlDown() && event.getCode() == KeyCode.DELETE) {
             removeNote();
-        } else if (noteListView.isFocused()
+        }
+        else if (noteListView.isFocused()
                 && event.isControlDown() && event.getCode() == KeyCode.E) {
             edit();
         }
-        //else if (event.isControlDown() && event.getCode() == KeyCode.RIGHT) {
-            // Cycle to the next collection (implement this method if needed)
-            //cycleToNextCollection();
-            //}
+        else if (event.isControlDown() && event.getCode() == KeyCode.RIGHT) {
+            //Cycle to the next collection (implement this method if needed)
+            cycleToNextCollection();
+            }
         else if (noteListView.isFocused() &&
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
+    }
+
+    private void cycleToNextCollection() {
     }
 
     public void refresh() {
