@@ -100,6 +100,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void edit(){
+        mainCtrl.showEditTitle();
         refresh();
     }
 

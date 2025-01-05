@@ -20,10 +20,12 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 import java.net.ConnectException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 import jakarta.ws.rs.ProcessingException;
@@ -64,6 +66,15 @@ public class ServerUtils {
 				.request(APPLICATION_JSON)
 				.put(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
+	public void updateNoteTitle(long id, String title) {
+		ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/{id}/title")
+				.resolveTemplate("id", id)
+				.request(MediaType.APPLICATION_JSON)
+				.put(Entity.entity(title, MediaType.APPLICATION_JSON), Note.class);
+	}
+
 
 	public boolean deleteNote(long id) {
 		Response response = ClientBuilder.newClient(new ClientConfig())
@@ -153,5 +164,13 @@ public class ServerUtils {
 			}
 		}
 		return true;
+	}
+
+	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {
+		return true;
+	}
+
+	public List<Note> getAllNotes() {
+		return new ArrayList<>();
 	}
 }

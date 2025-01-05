@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 
 import client.scenes.AddNoteCtrl;
+import client.scenes.EditTitleCtrl;
 import client.scenes.NoteOverviewCtrl;
 import client.utils.AlertUtils;
 import com.google.inject.Injector;
@@ -53,8 +54,9 @@ public class Main extends Application {
 
 		var noteOverview = FXML.load(NoteOverviewCtrl.class,"client","scenes","NoteOverview.fxml");
 		var addNote = FXML.load(AddNoteCtrl.class, "client","scenes","AddNote.fxml");
+		var editTitle = FXML.load(EditTitleCtrl.class, "client","scenes","EditTitle.fxml");
 
 		var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-		mainCtrl.initialize(primaryStage, noteOverview, addNote);
+		mainCtrl.initialize(primaryStage, noteOverview, addNote, editTitle);
 	}
 }
