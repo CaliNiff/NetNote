@@ -18,10 +18,12 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
+import java.rmi.server.ExportException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import commons.EmbeddedFile;
 import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
@@ -164,6 +166,32 @@ public class ServerUtils {
 			}
 		}
 		return true;
+	}
+
+	public void uploadFile(String name, EmbeddedFile file, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files")
+					.request(APPLICATION_JSON)
+					.post(Entity.entity(file, MediaType.APPLICATION_JSON), EmbeddedFile.class);
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't upload file");
+		}
+	}
+
+	public void deleteFile(long fileID, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files/{fileID}")
+					.resolveTemplate("id", id)
+					.resolveTemplate("fileID", fileID)
+					.request(APPLICATION_JSON)
+					.delete();
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't delete file");
+		}
 	}
 
 	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {
