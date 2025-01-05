@@ -18,12 +18,16 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
+import java.rmi.server.ExportException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
+import commons.EmbeddedFile;
 import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 import jakarta.ws.rs.ProcessingException;
@@ -72,6 +76,15 @@ public class ServerUtils {
 				.request(APPLICATION_JSON)
 				.put(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
+	public void updateNoteTitle(long id, String title) {
+		ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/{id}/title")
+				.resolveTemplate("id", id)
+				.request(MediaType.APPLICATION_JSON)
+				.put(Entity.entity(title, MediaType.APPLICATION_JSON), Note.class);
+	}
+
 
 	public boolean deleteNote(long id) {
 		Response response = ClientBuilder.newClient(new ClientConfig())
@@ -161,5 +174,44 @@ public class ServerUtils {
 			}
 		}
 		return true;
+	}
+
+	public void uploadFile(String name, EmbeddedFile file, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files")
+					.request(APPLICATION_JSON)
+					.post(Entity.entity(file, MediaType.APPLICATION_JSON), EmbeddedFile.class);
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't upload file");
+		}
+	}
+
+	public void deleteFile(long fileID, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files/{fileID}")
+					.resolveTemplate("id", id)
+					.resolveTemplate("fileID", fileID)
+					.request(APPLICATION_JSON)
+					.delete();
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't delete file");
+		}
+	}
+	// TODO fix collection id
+	public boolean checkDuplicateTitles (String title){
+		List<Note> noteList = this.getNoteCollectionById(1).getNotes();
+		return noteList.stream().anyMatch(note -> note.getTitle().equals(title));
+	}
+
+	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {
+		return true;
+	}
+
+	public List<Note> getAllNotes() {
+		return new ArrayList<>();
 	}
 }

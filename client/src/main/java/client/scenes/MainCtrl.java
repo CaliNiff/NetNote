@@ -16,15 +16,18 @@
 package client.scenes;
 
 import client.utils.ServerUtils;
+import commons.Note;
+import commons.NoteSummary;
+import client.utils.ServerUtils;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
 public class MainCtrl {
-
     private Stage primaryStage;
     private Stage addNoteStage;
+    private Stage editTitleStage;
     private Stage collectionOverviewStage;
 
     private NoteOverviewCtrl noteOverviewCtrl;
@@ -32,6 +35,9 @@ public class MainCtrl {
 
     private AddNoteCtrl addNoteCtrl;
     private Scene addNote;
+
+    private EditTitleCtrl editTitleCtrl;
+    private Scene editTitle;
 
     private CollectionOverviewCtrl collectionOverviewCtrl;
     private Scene collectionOverview;
@@ -41,18 +47,25 @@ public class MainCtrl {
     public void initialize(Stage primaryStage,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
                            Pair<AddNoteCtrl, Parent> addNote,
-                           Pair<CollectionOverviewCtrl, Parent> collectionOverview) {
+                           Pair<EditTitleCtrl, Parent> editTitle) {
         this.primaryStage = primaryStage;
         this.noteOverviewCtrl = noteOverview.getKey();
         this.noteOverview = new Scene(noteOverview.getValue());
         this.addNoteCtrl = addNote.getKey();
         this.addNote = new Scene(addNote.getValue());
-        this.serverUtils = new ServerUtils();
+        this.editTitleCtrl = editTitle.getKey();
+        this.editTitle = new Scene(editTitle.getValue());
         this.collectionOverviewCtrl = collectionOverview.getKey();
         this.collectionOverview = new Scene(collectionOverview.getValue());
 
         showNoteOverview();
         primaryStage.show();
+
+        noteOverviewCtrl.showWelcomeMessage();
+
+        primaryStage.setOnCloseRequest(event -> {
+            noteOverviewCtrl.saveSelectedNoteContent();
+        });
     }
 
     public void showNoteOverview(){
@@ -62,7 +75,7 @@ public class MainCtrl {
 
     }
 
-    public void showAddNote(long collectionId){
+    public void showAddNote(String collectionTitle, long collectionId){
         addNoteStage = new Stage();
         addNoteStage.setTitle("Add New Note");
         addNoteStage.setScene(addNote);
@@ -77,9 +90,24 @@ public class MainCtrl {
         addNoteStage.show();
     }
 
-    public void closeAddNote(){
+    public void showEditTitle(Note selectedNote){
+        editTitleStage = new Stage();
+        editTitleStage.setTitle("Edit note title");
+        editTitleStage.setScene(editTitle);
+        editTitleStage.show();
+        editTitleCtrl.setSelectedNote(selectedNote);
+    }
+
+    public void closeEditTitle(long id){
+        editTitleStage.close();
+        addNoteStage = null;
+        if(id != -1) noteOverviewCtrl.showNoteClicked(id);
+    }
+
+    public void closeAddNote(long id){
         addNoteStage.close();
         addNoteStage = null;
+        if(id != -1) noteOverviewCtrl.showNoteClicked(id);
     }
 
     public void showCollectionOverview() {
@@ -97,12 +125,4 @@ public class MainCtrl {
     public void refreshOverview(){
         noteOverviewCtrl.refresh();
     }
-
-    public void loadNoteContent(String content) {
-        noteOverviewCtrl.displayNoteContent(content);
-    }
-    public void loadNoteTitle(String title) {
-        noteOverviewCtrl.displayNoteTitle(title);
-    }
-
 }
