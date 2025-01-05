@@ -75,7 +75,16 @@
                         <Insets right="20.0" />
                      </padding>
                   </HBox>
-                  <ChoiceBox fx:id="collectionSelector" prefWidth="150.0" />
+                  <HBox alignment="TOP_CENTER" prefHeight="29.0" prefWidth="382.0">
+                     <children>
+                        <Label prefHeight="19.0" prefWidth="69.0" text="Collection">
+                           <font>
+                              <Font size="13.0" />
+                           </font>
+                        </Label>
+                        <ChoiceBox fx:id="collectionSelector" prefHeight="25.0" prefWidth="197.0" />
+                     </children>
+                  </HBox>
                </children>
             </HBox>
          </children>
@@ -128,7 +137,7 @@
                </VBox.margin>
             </HBox>
             <Separator prefHeight="5.0" prefWidth="200.0" />
-            <TextArea fx:id="noteContentField" prefHeight="508.0" prefWidth="392.0">
+            <TextArea fx:id="noteContentField" prefHeight="508.0" prefWidth="392.0" wrapText="true">
                <font>
                   <Font size="24.0" />
                </font>

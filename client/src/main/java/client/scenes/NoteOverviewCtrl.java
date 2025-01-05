@@ -15,6 +15,7 @@ import javafx.scene.web.WebView;
 
 import java.net.URL;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.ResourceBundle;
 
@@ -106,10 +107,13 @@ public class NoteOverviewCtrl implements Initializable {
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
             // TODO - ya this is gonna take a while..
         } else {
-            selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
-            ObservableList<NoteSummary> items = FXCollections.observableArrayList(
-                    serverUtils.getNoteSummaries(this.selectedCollectionId));
-            noteListView.setItems(items);
+            try {
+                selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
+                ObservableList<NoteSummary> items = FXCollections.observableArrayList(
+                        serverUtils.getNoteSummaries(this.selectedCollectionId));
+                noteListView.setItems(items);
+            } catch (NullPointerException | NoSuchElementException e ) {
+            }
         }
 
         collectionNames.clear();
@@ -119,7 +123,7 @@ public class NoteOverviewCtrl implements Initializable {
         collectionNames.add("<View All>");
         collectionNames.add("<Edit Collections>");
 
-        if (!selectedCollection.equals("<View All>") && selectedCollectionId != 0) {
+        if (!selectedCollection.equals("<View All>") && serverUtils.collectionExists(selectedCollectionId)) {
             collectionSelector.getSelectionModel().select(
                 serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
         } else { collectionSelector.getSelectionModel().select("<View All>"); }
