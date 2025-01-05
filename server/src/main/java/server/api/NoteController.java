@@ -28,6 +28,13 @@ public class NoteController {
         this.colRepo = collectionRepository;
     }
 
+    @GetMapping("/summaries")
+    public List<NoteSummary> getAllNoteSummaries() {
+        return repo.findAll().stream()
+                .map(n -> (new NoteSummary(n)))
+                .toList();
+    }
+
     @GetMapping("/{id}")
     public Note getNoteById(@PathVariable long id){
         return repo.findById(id).orElse(null);

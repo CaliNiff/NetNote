@@ -49,6 +49,7 @@ public class EditTitleCtrl {
             alertUtils.duplicateTitleError();
         }
 
+        selectedNote.setTitle(title);
         serverUtils.updateNoteTitle(selectedNote.getId(), title);
         mainCtrl.closeEditTitle(selectedNote.getId());
         mainCtrl.refreshOverview();

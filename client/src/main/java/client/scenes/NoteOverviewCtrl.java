@@ -9,6 +9,7 @@ import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
@@ -16,6 +17,9 @@ import javafx.scene.web.WebView;
 import java.util.*;
 
 import java.net.URL;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable {
@@ -26,22 +30,21 @@ public class NoteOverviewCtrl implements Initializable {
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
 
+    private long selectedCollectionId;
+
     @FXML
     private WebView markdownPreview;
 
     @FXML
-    private WebView webView;
-
-    @FXML
     private TextField searchBar;
-
     @FXML
     private CheckBox matchCase;
-
     @FXML
     private CheckBox matchWholeWord;
+
     @FXML
     private ListView<NoteSummary> noteListView;
+
     @FXML
     private TextArea noteContentField;
     private int charCountSinceUpdate = 0;
@@ -50,7 +53,14 @@ public class NoteOverviewCtrl implements Initializable {
     @FXML
     private Button editButton;
 
+    @FXML
+    private ChoiceBox<String> collectionSelector;
+    private ObservableList<String> collectionNames = FXCollections.observableArrayList();
 
+
+    /**
+     * INJECTIONS
+     */
     @Inject
     public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
         this.mainCtrl = mainCtrl;
@@ -58,6 +68,10 @@ public class NoteOverviewCtrl implements Initializable {
         this.alertUtils = alertUtils;
     }
 
+
+    /**
+     * INITIALIZATION OF THE CLIENT
+     */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         // TODO add actual collection behavior -> non basic requirement
@@ -69,6 +83,35 @@ public class NoteOverviewCtrl implements Initializable {
         } else {
             this.mainCollectionId = allCol.getFirst().getId();
         }
+        collectionSelector.setOnAction(this::handleCollectionSelect);
+
+        List<NoteCollection> allCollections = serverUtils.getAllCollections();
+
+        // Check if collections exist in the database
+        if (allCollections.isEmpty()) {
+            this.selectedCollectionId = serverUtils.createCollection("Your First Collection!");
+            Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
+                    "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
+                    selectedCollectionId);
+            displayNoteContent(hardCodedTestNote.getContent());
+            displayNoteTitle(hardCodedTestNote.getTitle());
+        } else {
+            this.selectedCollectionId = allCollections.getFirst().getId();
+        }
+
+        collectionNames.addAll(allCollections.stream()
+                        .filter(collection -> collection.getCollectionName() != null
+                                && !collection.getCollectionName().isEmpty())
+                        .map(NoteCollection::getCollectionName)
+                        .toList()
+        );
+        collectionNames.add("<View All>");
+        collectionNames.add("<Edit Collections>");
+        collectionSelector.setItems(collectionNames);
+
+        collectionSelector.getSelectionModel().select(
+                serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
+
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
             displayMarkdownPreview(currentText);
             handleContentChange();
@@ -76,16 +119,45 @@ public class NoteOverviewCtrl implements Initializable {
         refresh();
     }
 
+
+    /**
+     * NOTE LIST BUTTONS
+     */
     public void refresh() {
-        List<NoteCollection> noteCols = serverUtils.getAllCollections();
-        ObservableList<NoteSummary> items = FXCollections.observableArrayList(
-                // TODO add functionality that gets the id of the collection selected and pass that as a param
-                serverUtils.getNoteSummaries(this.mainCollectionId));
-        noteListView.setItems(items);
+        String selectedCollection = collectionSelector.getSelectionModel().getSelectedItem();
+        if (selectedCollection == null || selectedCollection.isEmpty()) { return; }
+        if (selectedCollection.equals("<View All>")) {
+            ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
+                    serverUtils.getAllNoteSummaries());
+            noteListView.setItems(notes);
+            selectedCollectionId = 0;
+        } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
+            mainCtrl.showCollectionOverview();
+        } else {
+            try {
+                selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
+                ObservableList<NoteSummary> items = FXCollections.observableArrayList(
+                        serverUtils.getNoteSummaries(this.selectedCollectionId));
+                noteListView.setItems(items);
+            } catch (NullPointerException | NoSuchElementException e ) {
+            }
+        }
+
+        collectionNames.clear();
+        collectionNames.addAll(serverUtils.getAllCollections().stream()
+                .map(c -> (c.getCollectionName()))
+                .toList());
+        collectionNames.add("<View All>");
+        collectionNames.add("<Edit Collections>");
+
+        if (!selectedCollection.equals("<View All>") && serverUtils.collectionExists(selectedCollectionId)) {
+            collectionSelector.getSelectionModel().select(
+                serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
+        } else { collectionSelector.getSelectionModel().select("<View All>"); }
     }
 
-    public void addNote(){
-        mainCtrl.showAddNote("Test collection", this.mainCollectionId);
+    public void addNote() {
+        mainCtrl.showAddNote(this.selectedCollectionId);
     }
 
     public void removeNote(){
@@ -100,8 +172,13 @@ public class NoteOverviewCtrl implements Initializable {
             refresh();
             showWelcomeMessage();
         });
+        this.selectedNote = null;
     }
 
+
+    /**
+     * NOTE DISPLAY FUNCTIONS
+     */
     public void edit(){
         mainCtrl.showEditTitle(selectedNote);
         refresh();
@@ -110,9 +187,11 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteContent(String content) {
         noteContentField.setText(content);
     }
+
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
     }
+
     public void displayMarkdownPreview(String text) {
         String htmlText = MarkdownParser.parse(text);
         markdownPreview.getEngine().loadContent(htmlText, "text/html");
@@ -145,6 +224,10 @@ public class NoteOverviewCtrl implements Initializable {
         noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }
 
+
+    /**
+     * NOTE LIST FUNCTIONS
+     */
     public void handleListClick() {
         if (noteListView.getSelectionModel().getSelectedItem() != null) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
@@ -155,7 +238,7 @@ public class NoteOverviewCtrl implements Initializable {
         saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
-        this.selectedNote = serverUtils.getNote(noteId);
+        this.selectedNote = serverUtils.getNoteById(noteId);
         String noteTitle = selectedNote.getTitle();
         String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent);
@@ -176,5 +259,12 @@ public class NoteOverviewCtrl implements Initializable {
         displayNoteTitle(hardCodedTestNote.getTitle());
         editButton.setVisible(false);
         noteContentField.setEditable(false);
+    }
+
+    /**
+     * COLLECTION SELECTOR
+     */
+    public void handleCollectionSelect(ActionEvent event) {
+        refresh();
     }
 }

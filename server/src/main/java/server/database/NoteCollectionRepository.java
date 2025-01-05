@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-// This class doesn't have much of a purpose, yet, it's just so my intelliJ doesn't go bananas because of a stupid import
+//This class doesn't have much of a purpose, yet, it's just so my intelliJ doesn't go bananas because of a stupid import
 public class NoteCollectionRepository implements INoteCollectionRepository{
     @Override
     public void flush() {

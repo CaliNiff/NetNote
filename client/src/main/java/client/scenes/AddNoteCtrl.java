@@ -3,12 +3,9 @@ package client.scenes;
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
 import commons.Note;
-import commons.NoteCollection;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-
-import java.util.List;
 
 
 public class AddNoteCtrl {
@@ -40,10 +37,23 @@ public class AddNoteCtrl {
 
     public void add(){
         String title = this.noteTitle.getText();
+
         if (title.isEmpty()) {
             alertUtils.emptyNoteTitleWarning();
             return;
         }
+
+        String noteContent = this.noteContent.getText();
+        Note newNote = new Note(title,noteContent);
+
+        if (collectionId == 0) {
+            if (serverUtils.getAllCollectionsByName("<default>").isEmpty()) {
+                collectionId = serverUtils.createCollection("<default>");
+            }else {
+                collectionId = serverUtils.getAllCollectionsByName("<default>").get(0).getId();
+            }
+        }
+
         if (!serverUtils.collectionExists(collectionId)) {
             alertUtils.collectionNotFoundError();
             return;
@@ -52,8 +62,6 @@ public class AddNoteCtrl {
             alertUtils.duplicateTitleError();
             return;
         }
-
-        Note newNote = new Note(title, this.noteContent.getText());
 
         long id = serverUtils.addNote(newNote, collectionId).getId();
         mainCtrl.closeAddNote(id);
