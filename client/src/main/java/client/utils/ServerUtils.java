@@ -35,7 +35,15 @@ public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
 
-	public Note getNote(long id){
+	public List<NoteSummary> getAllNoteSummaries() {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/summaries")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteSummary>>() {});
+	}
+
+	public Note getNoteById(long id){
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
 				.path("api/notes/{id}")

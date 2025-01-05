@@ -3,6 +3,7 @@ package client.scenes;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
+import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
@@ -15,6 +16,7 @@ import javafx.scene.web.WebView;
 
 import java.net.URL;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable {
@@ -43,6 +45,7 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private ChoiceBox<String> collectionSelector;
+    ObservableList<String> collectionNames = FXCollections.observableArrayList();
 
 
     /**
@@ -71,12 +74,15 @@ public class NoteOverviewCtrl implements Initializable {
             this.selectedCollectionId = allCollections.getFirst().getId();
         }
 
-        collectionSelector.getItems().addAll(
-                allCollections.stream()
+        collectionNames.addAll(allCollections.stream()
                         .filter(collection -> collection.getCollectionName() != null && !collection.getCollectionName().isEmpty())
                         .map(NoteCollection::getCollectionName)
                         .toList()
         );
+        collectionNames.add("<View All>");
+        collectionNames.add("<Edit Collections>");
+        collectionSelector.setItems(collectionNames);
+
         collectionSelector.getSelectionModel().select(serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
 
         noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
@@ -90,9 +96,7 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE LIST BUTTONS
      */
     public void refresh() {
-        List<NoteCollection> noteCols = serverUtils.getAllCollections();
         ObservableList<NoteSummary> items = FXCollections.observableArrayList(
-                // TODO add functionality that gets the id of the collection selected and pass that as a param
                 serverUtils.getNoteSummaries(this.selectedCollectionId));
         noteListView.setItems(items);
     }
@@ -167,8 +171,8 @@ public class NoteOverviewCtrl implements Initializable {
         }
     }
     public void showNoteClicked(long noteId){
-        String noteTitle = serverUtils.getNote(noteId).getTitle();
-        String noteContent = serverUtils.getNote(noteId).getContent();
+        String noteTitle = serverUtils.getNoteById(noteId).getTitle();
+        String noteContent = serverUtils.getNoteById(noteId).getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
         displayMarkdownPreview(noteContent);
@@ -180,7 +184,15 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void handleCollectionSelect(ActionEvent event) {
         String selectedName = collectionSelector.getSelectionModel().getSelectedItem();
-        selectedCollectionId = serverUtils.getAllCollectionsByName(selectedName).getFirst().getId();
-        refresh();
+        if (selectedName.equals("<View All>")) {
+            ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
+                    serverUtils.getAllNoteSummaries());
+            noteListView.setItems(notes);
+        } else if (Objects.equals(selectedName, "<Edit Collections>")) {
+            // TODO
+        } else {
+            selectedCollectionId = serverUtils.getAllCollectionsByName(selectedName).getFirst().getId();
+            refresh();
+        }
     }
 }
