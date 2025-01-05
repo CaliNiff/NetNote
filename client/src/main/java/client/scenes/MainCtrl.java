@@ -53,6 +53,10 @@ public class MainCtrl {
         primaryStage.show();
 
         noteOverviewCtrl.showWelcomeMessage();
+
+        primaryStage.setOnCloseRequest(event -> {
+            noteOverviewCtrl.saveSelectedNoteContent();
+        });
     }
 
     public void showNoteOverview(){
