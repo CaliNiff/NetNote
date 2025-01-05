@@ -17,7 +17,7 @@ public class AlertUtils {
         });
     }
 
-    public void cancleAddNote(Runnable onConformation){
+    public void cancelAddNote(Runnable onConformation){
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Cancel Adding Note");
         alert.setHeaderText("Are you sure you want to cancel?");
