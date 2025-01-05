@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
+import java.util.*;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
@@ -24,6 +25,9 @@ public class Note {
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
 
+    // Contains the ID's of our attached files
+    List <Long> attachedFiles;
+
     @SuppressWarnings("unused")
     public Note() {
         // for object mapper
@@ -32,6 +36,7 @@ public class Note {
     public Note(String title, String content) {
         this.title = title;
         this.content = content;
+        attachedFiles = new ArrayList<>();
     }
 
     public void setTitle(String title){
@@ -63,6 +68,14 @@ public class Note {
     }
 
     public NoteCollection getNoteCollection(NoteCollection noteCollection) {return noteCollection;}
+
+    public List<Long> getAttachedFiles(){
+        return attachedFiles;
+    }
+
+    public void removeFile(Long idFileToRemove) {
+        attachedFiles.remove(idFileToRemove);
+    }
 
     @Override
     public boolean equals(Object obj) {
