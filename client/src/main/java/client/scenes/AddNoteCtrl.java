@@ -63,6 +63,6 @@ public class AddNoteCtrl {
     }
 
     public void cancel(){
-        alertUtils.cancleAddNote(() -> mainCtrl.closeAddNote(-1));
+        alertUtils.cancelAddNote(() -> mainCtrl.closeAddNote(-1));
     }
 }
