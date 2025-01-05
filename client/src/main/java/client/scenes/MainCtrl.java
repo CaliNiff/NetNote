@@ -45,6 +45,7 @@ public class MainCtrl {
     private ServerUtils serverUtils;
 
     public void initialize(Stage primaryStage,
+                           ServerUtils serverUtils,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
                            Pair<AddNoteCtrl, Parent> addNote,
                            Pair<EditTitleCtrl, Parent> editTitle,
@@ -58,6 +59,7 @@ public class MainCtrl {
         this.editTitle = new Scene(editTitle.getValue());
         this.collectionOverviewCtrl = collectionOverview.getKey();
         this.collectionOverview = new Scene(collectionOverview.getValue());
+        this.serverUtils = serverUtils;
 
         showNoteOverview();
         primaryStage.show();
@@ -73,10 +75,9 @@ public class MainCtrl {
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(noteOverview);
         noteOverviewCtrl.refresh();
-
     }
 
-    public void showAddNote(String collectionTitle, long collectionId){
+    public void showAddNote(long collectionId){
         addNoteStage = new Stage();
         addNoteStage.setTitle("Add New Note");
         addNoteStage.setScene(addNote);

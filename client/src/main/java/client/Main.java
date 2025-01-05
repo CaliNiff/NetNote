@@ -60,6 +60,6 @@ public class Main extends Application {
 				"client","scenes","CollectionOverview.fxml");
 
 		var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-		mainCtrl.initialize(primaryStage, noteOverview, addNote, editTitle, collectionOverview);
+		mainCtrl.initialize(primaryStage,serverUtils , noteOverview, addNote, editTitle, collectionOverview);
 	}
 }
