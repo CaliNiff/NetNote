@@ -95,8 +95,8 @@ public class NoteOverviewCtrl implements Initializable {
         alertUtils.confirmDeletionAlert(selectedNote, () -> {
             serverUtils.deleteNote(selectedNote.getId());
             refresh();
+            showWelcomeMessage();
         });
-        showWelcomeMessage();
     }
 
     public void edit(){
