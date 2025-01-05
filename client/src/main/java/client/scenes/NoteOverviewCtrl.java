@@ -136,7 +136,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void addNote() {
-        mainCtrl.showAddNote("Test collection", this.selectedCollectionId);
+        mainCtrl.showAddNote(this.selectedCollectionId);
     }
 
     public void removeNote() {

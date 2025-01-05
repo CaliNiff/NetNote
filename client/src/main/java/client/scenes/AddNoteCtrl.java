@@ -48,6 +48,14 @@ public class AddNoteCtrl {
         String noteContent = this.noteContent.getText();
         Note newNote = new Note(title,noteContent);
 
+        if (collectionId == 0) {
+            if (serverUtils.getAllCollectionsByName("<default>").isEmpty()) {
+                collectionId = serverUtils.createCollection("<default>");
+            }else {
+                collectionId = serverUtils.getAllCollectionsByName("<default>").get(0).getId();
+            }
+        }
+
         if (!serverUtils.collectionExists(collectionId)) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");

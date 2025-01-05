@@ -15,6 +15,7 @@
  */
 package client.scenes;
 
+import client.utils.ServerUtils;
 import commons.Note;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -32,6 +33,8 @@ public class MainCtrl {
     private AddNoteCtrl addNoteCtrl;
     private Scene addNote;
 
+    private ServerUtils serverUtils;
+
     public void initialize(Stage primaryStage,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
                            Pair<AddNoteCtrl, Parent> addNote) {
@@ -40,6 +43,7 @@ public class MainCtrl {
         this.noteOverview = new Scene(noteOverview.getValue());
         this.addNoteCtrl = addNote.getKey();
         this.addNote = new Scene(addNote.getValue());
+        this.serverUtils = new ServerUtils();
 
         showNoteOverview();
         primaryStage.show();
@@ -52,11 +56,18 @@ public class MainCtrl {
 
     }
 
-    public void showAddNote(String collectionTitle, long collectionId){
+    public void showAddNote(long collectionId){
         addNoteStage = new Stage();
         addNoteStage.setTitle("Add New Note");
         addNoteStage.setScene(addNote);
-        addNoteCtrl.setCollectionTitle(collectionTitle, collectionId);
+
+        if (collectionId == 0){
+            addNoteCtrl.setCollectionTitle("<default>", collectionId);
+        }else {
+            addNoteCtrl.setCollectionTitle(serverUtils.getNoteCollectionById(collectionId).getCollectionName(),
+                    collectionId);
+        }
+
         addNoteStage.show();
     }
 
