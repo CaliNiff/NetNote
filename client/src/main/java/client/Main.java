@@ -23,6 +23,7 @@ import java.net.URISyntaxException;
 import client.scenes.AddNoteCtrl;
 import client.scenes.EditTitleCtrl;
 import client.scenes.NoteOverviewCtrl;
+import client.utils.AlertUtils;
 import com.google.inject.Injector;
 
 import client.scenes.MainCtrl;
@@ -43,6 +44,7 @@ public class Main extends Application {
 	public void start(Stage primaryStage) throws Exception {
 
 		var serverUtils = INJECTOR.getInstance(ServerUtils.class);
+		var alertUtils = INJECTOR.getInstance(AlertUtils.class);
 		if (!serverUtils.isServerAvailable()) {
 			var msg = "Server needs to be started before the client," +
 					" but it does not seem to be available. Shutting down.";
