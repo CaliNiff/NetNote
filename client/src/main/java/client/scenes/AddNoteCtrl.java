@@ -40,75 +40,27 @@ public class AddNoteCtrl {
 
     public void add(){
         String title = this.noteTitle.getText();
-
         if (title.isEmpty()) {
             alertUtils.emptyNoteTitleWarning();
             return;
         }
-
-        String noteContent = this.noteContent.getText();
-        Note newNote = new Note(title,noteContent);
-
         if (!serverUtils.collectionExists(collectionId)) {
             alertUtils.collectionNotFoundError();
             return;
         }
+        if(serverUtils.checkDuplicateTitles(title)) {
+            alertUtils.duplicateTitleError();
+            return;
+        }
 
-        NoteCollection collection = serverUtils.getNoteCollectionById(collectionId);
-        newNote.setNoteCollection(collection);
+        Note newNote = new Note(title, this.noteContent.getText());
 
-        long id = serverUtils.addNote(newNote,collectionId).getId();
-
-        mainCtrl.refreshOverview();
+        long id = serverUtils.addNote(newNote, collectionId).getId();
         mainCtrl.closeAddNote(id);
-        mainCtrl.refreshOverview();
-
-
-        if(checkDuplicateTitles(title)) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText("Collection already exists");
-            alert.setContentText("The selected collection already exists. Please choose a valid collection.");
-            alert.showAndWait();
-            this.noteTitle.setText("");
-            return;
-
-        }
-        String noteContent = this.noteContent.getText();
-        Note newNote = new Note(title, noteContent);
-
-        if (!serverUtils.collectionExists(collectionId)) {
-            alertUtils.collectionNotFoundError();
-            return;
-        }
-
-        NoteCollection collection = serverUtils.getNoteCollectionById(collectionId);
-        newNote.setNoteCollection(collection);
-
-        serverUtils.addNote(newNote, collectionId);
-
-        mainCtrl.refreshOverview();
-        mainCtrl.closeAddNote();
         mainCtrl.refreshOverview();
     }
 
     public void cancel(){
         alertUtils.cancelAddNote(() -> mainCtrl.closeAddNote(-1));
-    }
-
-    public boolean checkDuplicateTitles(String title){
-        NoteCollection currentCollection = serverUtils.getNoteCollectionById(1);
-        //hardcoded to be one because currently we only have one collection
-        List<Note> noteList = currentCollection.getNotes();
-        for(Note note : noteList){
-            if(note.getTitle().equals(title)){
-                System.out.println("duplicate title found in collection");
-                return true;
-            }
-            else{
-                return false;
-            }
-        }
-        return false;
     }
 }

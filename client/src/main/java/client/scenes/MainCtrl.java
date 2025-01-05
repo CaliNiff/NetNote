@@ -17,6 +17,7 @@ package client.scenes;
 
 import client.utils.ServerUtils;
 import commons.Note;
+import commons.NoteSummary;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -32,8 +33,9 @@ public class MainCtrl {
 
     private AddNoteCtrl addNoteCtrl;
     private Scene addNote;
+
+    private EditTitleCtrl editTitleCtrl;
     private Scene editTitle;
-    private Note currentNote;
 
     public void initialize(Stage primaryStage,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
@@ -44,6 +46,7 @@ public class MainCtrl {
         this.noteOverview = new Scene(noteOverview.getValue());
         this.addNoteCtrl = addNote.getKey();
         this.addNote = new Scene(addNote.getValue());
+        this.editTitleCtrl = editTitle.getKey();
         this.editTitle = new Scene(editTitle.getValue());
 
         showNoteOverview();
@@ -67,11 +70,18 @@ public class MainCtrl {
         addNoteStage.show();
     }
 
-    public void showEditTitle(){
+    public void showEditTitle(Note selectedNote){
         editTitleStage = new Stage();
         editTitleStage.setTitle("Edit note title");
         editTitleStage.setScene(editTitle);
         editTitleStage.show();
+        editTitleCtrl.setSelectedNote(selectedNote);
+    }
+
+    public void closeEditTitle(long id){
+        editTitleStage.close();
+        addNoteStage = null;
+        if(id != -1) noteOverviewCtrl.showNoteClicked(id);
     }
 
     public void closeAddNote(long id){
