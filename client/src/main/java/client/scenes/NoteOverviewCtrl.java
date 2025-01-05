@@ -172,6 +172,7 @@ public class NoteOverviewCtrl implements Initializable {
             refresh();
             showWelcomeMessage();
         });
+        this.selectedNote = null;
     }
 
 
