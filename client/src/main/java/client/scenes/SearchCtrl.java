@@ -7,6 +7,9 @@ import commons.*;
 import commons.SearchQuery;
 import jakarta.inject.Inject;
 import javafx.scene.control.TextArea;
+import javafx.scene.layout.Region;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 
@@ -18,7 +21,8 @@ public class SearchCtrl {
     private final SearchQuery searchBar;
     private List<NoteSummary> searchList;
 
-    private static String highlightSetting = "-fx-background-color: yellow;";
+    private static String highlightPrefix = "==";
+    private static String highlightSuffix = "==";
     /**
      * strictly use searchCtrl with an object to remain loyal to the other ctrl schemes
      * @param serverUtils the server-client contact
@@ -50,10 +54,10 @@ public class SearchCtrl {
                 Range range = highlights.get(i);
                 textFlow.getChildren().add(new Text(content.substring
                         (anterior.getEndPoint(),range.getStartPoint())));
-
                 text = new Text(content.substring
                         (range.getStartPoint(), range.getEndPoint()));
-                text.setStyle("-fx-font-size: 20px; -fx-background-color: yellow;");
+                text.setStyle("-fx-font-size:100px; -rtfx-background-color: orangered;");
+                //text.(Color.web("77e6b3"));
                 textFlow.getChildren().add(text);
 
                 anterior = range;
@@ -62,14 +66,20 @@ public class SearchCtrl {
         if (highlights.getLast().getEndPoint() != content.length())
             textFlow.getChildren().add(new Text(content.substring
                     (highlights.getLast().getEndPoint())));
-        return textFlow;
+        TextFlow textFlow1 = new TextFlow();
+        textFlow1.getChildren().addAll(textFlow.getChildren());
+        //textFlow1.setStyle("-fx-font-size:100px; -fx-background-color: orangered;");
+        textFlow.getChildren().addAll(textFlow1.getChildren());
+        return textFlow1;
     }
 
-    public static void createHighlightedTextArea(TextArea textArea, List<Range> highlights) {
+    public static String highlightCover(String text) {
+        return highlightPrefix + text + highlightSuffix;
+    }
+    public static void createHighlight(TextArea textArea, List<Range> highlights) {
         for (Range range : highlights) {
-            textArea.selectRange(range.getStartPoint(), range.getEndPoint());
-
-            textArea.setStyle("-fx-background-color: #f0f0f0;");
+            textArea.selectRange(range.getStartPoint(),range.getEndPoint());
+            textArea.setStyle("-fx-control-inner-background: yellow;");
         }
         textArea.deselect();
     }

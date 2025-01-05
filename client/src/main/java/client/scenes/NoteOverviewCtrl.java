@@ -10,7 +10,9 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.text.TextFlow;
 import javafx.scene.web.WebView;
 
 import java.net.URL;
@@ -184,7 +186,8 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void displayNoteContent(String content, List<Range> highlights) {
         noteContentField.setText(content);
-        //SearchCtrl.createHighlightedTextArea(noteContentField,highlights);
+        SearchCtrl.createHighlight(noteContentField,highlights);
+        noteContentField.setStyle("-fx-control-inner-background: yellow;");
     }
 
     public void displayNoteTitle(String title) {
@@ -193,7 +196,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteTitle(String title, List<Range> highlights) {
         //TextFlow highlightedTitle = SearchCtrl.createHighlightedLabel(title,highlights);
         noteTitleField.setText(title);
-        //noteTitleField.setGraphic(highlightedTitle);
+        //noteTitleField.setGraphic(title);
     }
 
     public void displayMarkdownPreview(String text) {

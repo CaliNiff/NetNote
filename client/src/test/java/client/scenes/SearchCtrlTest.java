@@ -34,6 +34,4 @@ public class SearchCtrlTest {
         sut = new SearchCtrl(null,new SearchQuery("xxx",true,true));
         assertEquals(List.of(new Range(0,3), new Range(4,7)),sut.allPoints(List.of(0,4)));
     }
-
-
 }

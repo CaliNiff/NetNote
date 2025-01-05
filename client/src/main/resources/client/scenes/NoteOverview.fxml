@@ -142,6 +142,7 @@
                   <Font size="24.0" />
                </font>
             </TextArea>
+            <TextField />
          </children>
       </VBox>
    </center>
