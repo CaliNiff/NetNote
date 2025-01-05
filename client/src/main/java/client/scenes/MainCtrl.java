@@ -43,11 +43,6 @@ public class MainCtrl {
 
         showNoteOverview();
         primaryStage.show();
-
-        Note hardCodedTestNote = new Note("Welcome to NetNote!",
-                "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
-        loadNoteContent(hardCodedTestNote.getContent());
-        loadNoteTitle(hardCodedTestNote.getTitle());
     }
 
     public void showNoteOverview(){

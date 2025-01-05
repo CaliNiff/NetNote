@@ -3,6 +3,7 @@ package client.scenes;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
+import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
@@ -70,6 +71,11 @@ public class NoteOverviewCtrl implements Initializable {
         // Check if collections exist in the database
         if (allCollections.isEmpty()) {
             this.selectedCollectionId = serverUtils.createCollection("Your First Collection!");
+            Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
+                    "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
+                    selectedCollectionId);
+            displayNoteContent(hardCodedTestNote.getContent());
+            displayNoteTitle(hardCodedTestNote.getTitle());
         } else {
             this.selectedCollectionId = allCollections.getFirst().getId();
         }
