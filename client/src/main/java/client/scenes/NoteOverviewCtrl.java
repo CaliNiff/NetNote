@@ -10,6 +10,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebView;
 import java.util.*;
 
@@ -59,6 +61,33 @@ public class NoteOverviewCtrl implements Initializable {
             displayMarkdownPreview(currentText);
         });
         refresh();
+        noteListView.sceneProperty().addListener((_, _, newScene) -> {
+            if (newScene != null) {
+                newScene.setOnKeyPressed(this::handleKeyPress);
+            }
+        });
+    }
+    public void handleKeyPress(KeyEvent event) {
+        if (event.getCode() == KeyCode.ESCAPE) {
+            searchBar.requestFocus();
+        } else if (noteListView.isFocused()
+                && event.isControlDown() && event.getCode() == KeyCode.N) {
+            addNote();
+        } else if (noteListView.isFocused()
+                && event.isControlDown() && event.getCode() == KeyCode.DELETE) {
+            removeNote();
+        } else if (noteListView.isFocused()
+                && event.isControlDown() && event.getCode() == KeyCode.E) {
+            edit();
+        }
+        //else if (event.isControlDown() && event.getCode() == KeyCode.RIGHT) {
+            // Cycle to the next collection (implement this method if needed)
+            //cycleToNextCollection();
+            //}
+        else if (noteListView.isFocused() &&
+                (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
+            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+        }
     }
 
     public void refresh() {

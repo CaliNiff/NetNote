@@ -65,7 +65,7 @@
    <left>
       <VBox prefHeight="562.0" prefWidth="274.0" style="-fx-background-color: LightGray;" BorderPane.alignment="CENTER">
          <children>
-            <ListView fx:id="noteListView" onMouseClicked="#handleListClick" prefHeight="517.0" prefWidth="274.0" style="-fx-background-color: lightGray;" />
+            <ListView fx:id="noteListView" onKeyPressed="#handleKeyPress" onMouseClicked="#handleListClick" prefHeight="517.0" prefWidth="274.0" style="-fx-background-color: lightGray;" />
             <HBox alignment="CENTER" prefHeight="55.0" prefWidth="274.0">
                <children>
                   <Button mnemonicParsing="false" onAction="#addNote" text="Add note" />
