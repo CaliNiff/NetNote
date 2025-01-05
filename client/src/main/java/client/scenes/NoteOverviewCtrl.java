@@ -25,7 +25,6 @@ public class NoteOverviewCtrl implements Initializable {
     private Note selectedNote;
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
-    private Note selectedNote;
 
     @FXML
     private WebView markdownPreview;
