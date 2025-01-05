@@ -157,7 +157,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void addNote() {
-        mainCtrl.showAddNote(this.selectedCollectionId);
+        mainCtrl.showAddNote(this.selectedNote.getTitle() ,this.selectedCollectionId);
     }
 
     public void removeNote(){
@@ -237,7 +237,7 @@ public class NoteOverviewCtrl implements Initializable {
         saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
-        this.selectedNote = serverUtils.getNote(noteId);
+        this.selectedNote = serverUtils.getNoteById(noteId);
         String noteTitle = selectedNote.getTitle();
         String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent);

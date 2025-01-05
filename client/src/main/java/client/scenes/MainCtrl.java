@@ -47,7 +47,8 @@ public class MainCtrl {
     public void initialize(Stage primaryStage,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
                            Pair<AddNoteCtrl, Parent> addNote,
-                           Pair<EditTitleCtrl, Parent> editTitle) {
+                           Pair<EditTitleCtrl, Parent> editTitle,
+                           Pair<CollectionOverviewCtrl, Parent> collectionOverview) {
         this.primaryStage = primaryStage;
         this.noteOverviewCtrl = noteOverview.getKey();
         this.noteOverview = new Scene(noteOverview.getValue());
