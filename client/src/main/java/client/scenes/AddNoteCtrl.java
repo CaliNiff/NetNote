@@ -8,6 +8,8 @@ import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
+import java.util.List;
+
 
 public class AddNoteCtrl {
     private final MainCtrl mainCtrl;
@@ -38,31 +40,27 @@ public class AddNoteCtrl {
 
     public void add(){
         String title = this.noteTitle.getText();
-
         if (title.isEmpty()) {
             alertUtils.emptyNoteTitleWarning();
             return;
         }
-
-        String noteContent = this.noteContent.getText();
-        Note newNote = new Note(title,noteContent);
-
         if (!serverUtils.collectionExists(collectionId)) {
             alertUtils.collectionNotFoundError();
             return;
         }
+        if(serverUtils.checkDuplicateTitles(title)) {
+            alertUtils.duplicateTitleError();
+            return;
+        }
 
-        NoteCollection collection = serverUtils.getNoteCollectionById(collectionId);
-        newNote.setNoteCollection(collection);
+        Note newNote = new Note(title, this.noteContent.getText());
 
-        long id = serverUtils.addNote(newNote,collectionId).getId();
-
-        mainCtrl.refreshOverview();
+        long id = serverUtils.addNote(newNote, collectionId).getId();
         mainCtrl.closeAddNote(id);
         mainCtrl.refreshOverview();
     }
 
     public void cancel(){
-        alertUtils.cancleAddNote(() -> mainCtrl.closeAddNote(-1));
+        alertUtils.cancelAddNote(() -> mainCtrl.closeAddNote(-1));
     }
 }

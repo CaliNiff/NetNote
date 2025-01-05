@@ -25,6 +25,7 @@ public class NoteOverviewCtrl implements Initializable {
     private Note selectedNote;
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
+    private Note selectedNote;
 
     @FXML
     private WebView markdownPreview;
@@ -98,12 +99,12 @@ public class NoteOverviewCtrl implements Initializable {
         alertUtils.confirmDeletionAlert(selectedNote, () -> {
             serverUtils.deleteNote(selectedNote.getId());
             refresh();
+            showWelcomeMessage();
         });
-        showWelcomeMessage();
-        this.selectedNote = null;
     }
 
     public void edit(){
+        mainCtrl.showEditTitle(selectedNote);
         refresh();
     }
 
@@ -150,11 +151,12 @@ public class NoteOverviewCtrl implements Initializable {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
     }
+
     public void showNoteClicked(long noteId){
         saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
-        selectedNote = serverUtils.getNote(noteId);
+        this.selectedNote = serverUtils.getNote(noteId);
         String noteTitle = selectedNote.getTitle();
         String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent);
