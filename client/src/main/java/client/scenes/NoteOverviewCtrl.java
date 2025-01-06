@@ -90,8 +90,8 @@ public class NoteOverviewCtrl implements Initializable {
             Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
                     "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
                     selectedCollectionId);
-            displayNoteContent(hardCodedTestNote.getContent());
-            displayNoteTitle(hardCodedTestNote.getTitle());
+            displayNoteContent(hardCodedTestNote.getContent(), List.of());
+            displayNoteTitle(hardCodedTestNote.getTitle(), List.of());
         } else {
             this.selectedCollectionId = allCollections.getFirst().getId();
         }
@@ -137,6 +137,7 @@ public class NoteOverviewCtrl implements Initializable {
                         serverUtils.getNoteSummaries(this.selectedCollectionId));
                 noteListView.setItems(items);
             } catch (NullPointerException | NoSuchElementException e ) {
+                throw new RuntimeException(e);
             }
         }
 
@@ -181,12 +182,18 @@ public class NoteOverviewCtrl implements Initializable {
         refresh();
     }
 
-    public void displayNoteContent(String content) {
+    public void displayNoteContent(String content, List<Range> highlights) {
         noteContentField.setText(content);
+        //SearchCtrl.createHighlightedTextArea(noteContentField,highlights);
     }
 
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
+    }
+    public void displayNoteTitle(String title, List<Range> highlights) {
+        //TextFlow highlightedTitle = SearchCtrl.createHighlightedLabel(title,highlights);
+        noteTitleField.setText(title);
+        //noteTitleField.setGraphic(highlightedTitle);
     }
 
     public void displayMarkdownPreview(String text) {
@@ -226,20 +233,32 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE LIST FUNCTIONS
      */
     public void handleListClick() {
-        if (noteListView.getSelectionModel().getSelectedItem() != null) {
-            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+        NoteSummary selectedItem = noteListView.getSelectionModel().getSelectedItem();
+        if (selectedItem != null) {
+            showNoteClicked(selectedItem);
         }
     }
 
-    public void showNoteClicked(long noteId){
+    public void showNoteClicked(long noteId) {
         saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
         this.selectedNote = serverUtils.getNoteById(noteId);
         String noteTitle = selectedNote.getTitle();
         String noteContent = selectedNote.getContent();
-        displayNoteContent(noteContent);
-        displayNoteTitle(noteTitle);
+        displayNoteContent(noteContent, List.of());
+        displayNoteTitle(noteTitle, List.of());
+    }
+    public void showNoteClicked(NoteSummary noteSummary){
+            saveSelectedNoteContent();
+            editButton.setVisible(true);
+            noteContentField.setEditable(true);
+        Note note = serverUtils.getNoteById(noteSummary.getId());
+        String noteTitle = note.getTitle();
+        String noteContent = note.getContent();
+
+        displayNoteContent(noteContent,noteSummary.getHighlightPointsContent());
+        displayNoteTitle(noteTitle,noteSummary.getHighlightPointsTitle());
         displayMarkdownPreview(noteContent);
     }
 
@@ -252,7 +271,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void showWelcomeMessage(){
         Note hardCodedTestNote = new Note("Welcome to NetNote!",
                 "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
-        displayNoteContent(hardCodedTestNote.getContent());
+        displayNoteContent(hardCodedTestNote.getContent(), List.of());
         displayNoteTitle(hardCodedTestNote.getTitle());
         editButton.setVisible(false);
         noteContentField.setEditable(false);

@@ -7,8 +7,8 @@ import java.util.List;
 public class NoteSummary {
     private final long id;
     private final String title;
-    private List<Integer> highLightPointsTitle;
-    private List<Integer> highlightPointsContent;
+    private List<Range> highlightPointsTitle;
+    private List<Range> highlightPointsContent;
     /**
      * create an empty note summary with default values
      */
@@ -16,7 +16,7 @@ public class NoteSummary {
         id = -1;
         title = "Unavailable";
         highlightPointsContent = new ArrayList<>();
-        highLightPointsTitle = new ArrayList<>();
+        highlightPointsTitle = new ArrayList<>();
     }
 
     /**
@@ -28,21 +28,21 @@ public class NoteSummary {
         this.id = id;
         this.title = title;
         highlightPointsContent = new ArrayList<>();
-        highLightPointsTitle = new ArrayList<>();
+        highlightPointsTitle = new ArrayList<>();
     }
 
 
-    public NoteSummary(String title, long id,List<Integer> highlightPointsTitle, List<Integer> highlightPointsContent) {
+    public NoteSummary(String title, long id,List<Range> highlightPointsTitle, List<Range> highlightPointsContent) {
         this.highlightPointsContent = highlightPointsContent;
-        this.highLightPointsTitle = highlightPointsTitle;
+        this.highlightPointsTitle = highlightPointsTitle;
         this.title = title;
         this.id = id;
     }
 
-    public NoteSummary(List<Integer> highlightPointsTitle, List<Integer> highlightPointsContent) {
+    public NoteSummary(List<Range> highlightPointsTitle, List<Range> highlightPointsContent) {
         id = -1;
         title = "Unavailable";
-        this.highLightPointsTitle = highlightPointsTitle;
+        this.highlightPointsTitle = highlightPointsTitle;
         this.highlightPointsContent = highlightPointsContent;
     }
 
@@ -54,15 +54,15 @@ public class NoteSummary {
         this.id = note.getId();
         this.title = note.getTitle();
         highlightPointsContent = new ArrayList<>();
-        highLightPointsTitle = new ArrayList<>();
+        highlightPointsTitle = new ArrayList<>();
     }
 
 
-    public NoteSummary(Note note, List<Integer> highlightPointsTitle, List<Integer> highlightPointsContent) {
+    public NoteSummary(Note note, List<Range> highlightPointsTitle, List<Range> highlightPointsContent) {
         this.id = note.getId();
         this.title = note.getTitle();
         this.highlightPointsContent = highlightPointsContent;
-        this.highLightPointsTitle = highlightPointsTitle;
+        this.highlightPointsTitle = highlightPointsTitle;
     }
 
     /**
@@ -81,12 +81,12 @@ public class NoteSummary {
      * get the list of points to be highlighted
      * @return the list
      */
-    public List<Integer> getHighlightPointsContent(){
+    public List<Range> getHighlightPointsContent(){
         return highlightPointsContent;
     }
 
-    public List<Integer> getHighLightPointsTitle() {
-        return highLightPointsTitle;
+    public List<Range> getHighlightPointsTitle() {
+        return highlightPointsTitle;
     }
 
     /**
