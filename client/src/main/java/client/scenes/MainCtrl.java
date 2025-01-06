@@ -17,6 +17,8 @@ package client.scenes;
 
 import client.utils.ServerUtils;
 import commons.Note;
+import commons.NoteSummary;
+import client.utils.ServerUtils;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -26,94 +28,103 @@ public class MainCtrl {
     private Stage primaryStage;
     private Stage addNoteStage;
     private Stage editTitleStage;
+    private Stage collectionOverviewStage;
 
     private NoteOverviewCtrl noteOverviewCtrl;
     private Scene noteOverview;
 
     private AddNoteCtrl addNoteCtrl;
     private Scene addNote;
+
+    private EditTitleCtrl editTitleCtrl;
     private Scene editTitle;
-    private Note currentNote;
+
+    private CollectionOverviewCtrl collectionOverviewCtrl;
+    private Scene collectionOverview;
+
+    private ServerUtils serverUtils;
 
     public void initialize(Stage primaryStage,
+                           ServerUtils serverUtils,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
                            Pair<AddNoteCtrl, Parent> addNote,
-                           Pair<EditTitleCtrl, Parent> editTitle) {
+                           Pair<EditTitleCtrl, Parent> editTitle,
+                           Pair<CollectionOverviewCtrl, Parent> collectionOverview) {
         this.primaryStage = primaryStage;
         this.noteOverviewCtrl = noteOverview.getKey();
         this.noteOverview = new Scene(noteOverview.getValue());
         this.addNoteCtrl = addNote.getKey();
         this.addNote = new Scene(addNote.getValue());
+        this.editTitleCtrl = editTitle.getKey();
         this.editTitle = new Scene(editTitle.getValue());
+        this.collectionOverviewCtrl = collectionOverview.getKey();
+        this.collectionOverview = new Scene(collectionOverview.getValue());
+        this.serverUtils = serverUtils;
 
         showNoteOverview();
         primaryStage.show();
 
-        Note hardCodedTestNote = new Note("Welcome to NetNote!",
-                "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
-        loadNoteContent(hardCodedTestNote.getContent());
-        loadNoteTitle(hardCodedTestNote.getTitle());
-        currentNote = hardCodedTestNote;
+        noteOverviewCtrl.showWelcomeMessage();
+
+        primaryStage.setOnCloseRequest(event -> {
+            noteOverviewCtrl.saveSelectedNoteContent();
+        });
     }
 
     public void showNoteOverview(){
         primaryStage.setTitle("NetNote");
         primaryStage.setScene(noteOverview);
         noteOverviewCtrl.refresh();
-
     }
 
-    public void showAddNote(String collectionTitle, long collectionId){
+    public void showAddNote(long collectionId){
         addNoteStage = new Stage();
         addNoteStage.setTitle("Add New Note");
         addNoteStage.setScene(addNote);
-        addNoteCtrl.setCollectionTitle(collectionTitle, collectionId);
+
+        if (collectionId == 0){
+            addNoteCtrl.setCollectionTitle("<default>", collectionId);
+        }else {
+            addNoteCtrl.setCollectionTitle(serverUtils.getNoteCollectionById(collectionId).getCollectionName(),
+                    collectionId);
+        }
+
         addNoteStage.show();
     }
 
-    public void showEditTitle(){
+    public void showEditTitle(Note selectedNote){
         editTitleStage = new Stage();
         editTitleStage.setTitle("Edit note title");
         editTitleStage.setScene(editTitle);
         editTitleStage.show();
+        editTitleCtrl.setSelectedNote(selectedNote);
     }
 
-    public void closeAddNote(){
+    public void closeEditTitle(long id){
+        editTitleStage.close();
+        addNoteStage = null;
+        if(id != -1) noteOverviewCtrl.showNoteClicked(id);
+    }
+
+    public void closeAddNote(long id){
         addNoteStage.close();
         addNoteStage = null;
+        if(id != -1) noteOverviewCtrl.showNoteClicked(id);
     }
 
-    public void closeEditTitle(){
-        editTitleStage.close();
-        editTitleStage = null;
+    public void showCollectionOverview() {
+        collectionOverviewStage = new Stage();
+        collectionOverviewStage.setTitle("Edit Collections");
+        collectionOverviewStage.setScene(collectionOverview);
+        collectionOverviewStage.show();
     }
 
-    public String getCurrentNoteTitle(){
-        if(noteOverviewCtrl != null){
-            String currentTitle = noteOverviewCtrl.getCurrentNoteTitle();
-            return currentTitle;
-        }
-        return null;
-
+    public void closeCollectionOverview(){
+        collectionOverviewStage.close();
+        collectionOverviewStage = null;
     }
 
     public void refreshOverview(){
         noteOverviewCtrl.refresh();
-    }
-
-    public void loadNoteContent(String content) {
-        noteOverviewCtrl.displayNoteContent(content);
-    }
-    public void loadNoteTitle(String title) {
-        noteOverviewCtrl.displayNoteTitle(title);
-    }
-    public Note getCurrentNote(){
-        if(currentNote != null){
-            return this.currentNote;
-        }
-        return null;
-    }
-    public void setCurrentNote(Note currentNote) {
-        this.currentNote = currentNote;
     }
 }

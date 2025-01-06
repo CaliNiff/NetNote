@@ -40,7 +40,7 @@ public class ServerUtilsTest {
             skipCleanup = false;
         }else {
             if (testNote != null && testNote.getId() != 0) {
-                Note existingNote = serverUtils.getNote(testNote.getId());
+                Note existingNote = serverUtils.getNoteById(testNote.getId());
                 assertNotNull(existingNote, "Note should exist before deletion");
                 boolean isDeleted = serverUtils.deleteNote(testNote.getId());
                 assertTrue(isDeleted, "Note should be deleted successfully");
@@ -69,7 +69,7 @@ public class ServerUtilsTest {
         assertNotNull(testNote.getId(), "Note ID should be assigned after creation");
 
         // Step 3: Retrieve the note and check if the content is correct
-        Note retrievedNote = serverUtils.getNote(testNote.getId());
+        Note retrievedNote = serverUtils.getNoteById(testNote.getId());
         assertNotNull(retrievedNote, "Retrieved note should not be null");
         assertEquals("test note", retrievedNote.getTitle(), "Note title should match");
 
@@ -89,7 +89,7 @@ public class ServerUtilsTest {
         assertTrue(isDeleted, "Note should be deleted successfully");
 
         // Step 7: Attempt to retrieve the deleted note and ensure it's not found
-        Note deletedNote = serverUtils.getNote(testNote.getId());
+        Note deletedNote = serverUtils.getNoteById(testNote.getId());
         assertNull(deletedNote, "Deleted note should return null");
 
         // Step 8: Finally, delete the collection
