@@ -4,9 +4,7 @@ import client.utils.AlertUtils;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-import commons.Note;
-import commons.NoteCollection;
-import commons.NoteSummary;
+import commons.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -14,7 +12,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.web.WebView;
-import java.util.*;
 
 import java.net.URL;
 import java.util.List;
@@ -216,11 +213,11 @@ public class NoteOverviewCtrl implements Initializable {
         if (searchBar.getCharacters().toString().isEmpty()) {
             return;
         }
-        SearchCtrl searchCtrl = new SearchCtrl(serverUtils);
-        searchCtrl.search
-                (searchBar.getCharacters().toString(),
-                        matchCase.isSelected(),
-                        matchWholeWord.isSelected());
+        SearchCtrl searchCtrl = new SearchCtrl(serverUtils,
+                new SearchQuery(searchBar.getCharacters().toString(),
+                                matchCase.isSelected(),
+                                matchWholeWord.isSelected()));
+        searchCtrl.search();
         noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }
 
