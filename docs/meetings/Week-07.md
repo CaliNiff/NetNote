@@ -1,10 +1,10 @@
-| Key | Value |
-| --- | --- |
-| Date : | 18-12-2024 |
-| Time : | 16:45 - 17:30 |
-| Location : | PC Hall 3, Drebbelweg |
-| Chair | Mees Leguit |
-| Minute Taker | Jerzy Karremans |
+| Key | Value                                                  |
+| --- |--------------------------------------------------------|
+| Date : | 08-01-2024                                             |
+| Time : | 16:45 - 17:30                                          |
+| Location : | PC Hall 3, Drebbelweg                                  |
+| Chair | Mees Leguit                                            |
+| Minute Taker | Jerzy Karremans                                        |
 | Attendees : | Mees Leguit, Jerzy Karremans, Anuvrat Patil, Efe Erdem |
 
 ### Agenda Items :
