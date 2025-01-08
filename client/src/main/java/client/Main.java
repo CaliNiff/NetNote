@@ -25,6 +25,8 @@ import client.scenes.EditTitleCtrl;
 import client.scenes.CollectionOverviewCtrl;
 import client.scenes.NoteOverviewCtrl;
 import client.utils.AlertUtils;
+import client.utils.ConfigUtils;
+import com.google.inject.Inject;
 import com.google.inject.Injector;
 
 import client.scenes.MainCtrl;

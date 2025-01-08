@@ -1,6 +1,7 @@
 package client.scenes;
 
 import client.utils.AlertUtils;
+import client.utils.ConfigUtils;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
@@ -13,6 +14,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import java.util.*;
 
@@ -74,6 +76,23 @@ public class NoteOverviewCtrl implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        setupCollections();
+        refresh();
+        loadCss(ConfigUtils.readCss());
+    }
+
+    private void loadCss(String css){
+        WebEngine webEngine = this.markdownPreview.getEngine();
+        webEngine.documentProperty().addListener((observable, oldDoc, newDoc) -> {
+            webEngine.executeScript(
+                    "var style = document.createElement('style');" +
+                            "style.innerHTML = `" + css + "`;" +
+                            "document.head.appendChild(style);"
+            );
+        });
+    }
+
+    private void setupCollections(){
         // TODO add actual collection behavior -> non basic requirement
 
         // check if there is already a collection else make one
@@ -91,7 +110,7 @@ public class NoteOverviewCtrl implements Initializable {
         if (allCollections.isEmpty()) {
             this.selectedCollectionId = serverUtils.createCollection("Your First Collection!");
             Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
-                    "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
+                            "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
                     selectedCollectionId);
             displayNoteContent(hardCodedTestNote.getContent());
             displayNoteTitle(hardCodedTestNote.getTitle());
@@ -100,10 +119,10 @@ public class NoteOverviewCtrl implements Initializable {
         }
 
         collectionNames.addAll(allCollections.stream()
-                        .filter(collection -> collection.getCollectionName() != null
-                                && !collection.getCollectionName().isEmpty())
-                        .map(NoteCollection::getCollectionName)
-                        .toList()
+                .filter(collection -> collection.getCollectionName() != null
+                        && !collection.getCollectionName().isEmpty())
+                .map(NoteCollection::getCollectionName)
+                .toList()
         );
         collectionNames.add("<View All>");
         collectionNames.add("<Edit Collections>");
@@ -116,9 +135,7 @@ public class NoteOverviewCtrl implements Initializable {
             displayMarkdownPreview(currentText);
             handleContentChange();
         });
-        refresh();
     }
-
 
     /**
      * NOTE LIST BUTTONS
