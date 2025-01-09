@@ -1,5 +1,7 @@
 package commons;
 
+import java.util.Objects;
+
 //This class exists to avoid sending the content of the notes where only the title and id is requested
 public class NoteSummary {
     private final long id;
@@ -9,8 +11,8 @@ public class NoteSummary {
      * create an empty note summary with default values
      */
     public NoteSummary(){
-        id = -1;
-        title = "Unavailable";
+        id = 0;
+        title = null;
     }
 
     /**
@@ -51,6 +53,19 @@ public class NoteSummary {
     @Override
     public String toString() {
         return title;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        NoteSummary that = (NoteSummary) o;
+        return getId() == that.getId() && Objects.equals(getTitle(), that.getTitle());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), getTitle());
     }
 }
 

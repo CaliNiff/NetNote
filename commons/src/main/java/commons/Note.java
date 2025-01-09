@@ -52,7 +52,7 @@ public class Note {
     }
 
     public String getContent() {
-        return content; /// To be changed and extended after Mees' branch is merged
+        return content; // To be changed and extended after Mees' branch is merged
     }
 
     public void setId(long id){
