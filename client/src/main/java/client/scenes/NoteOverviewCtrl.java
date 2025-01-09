@@ -186,8 +186,8 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void displayNoteContent(String content, List<Range> highlights) {
         noteContentField.setText(content);
-        SearchCtrl.createHighlight(noteContentField,highlights);
-        noteContentField.setStyle("-fx-control-inner-background: yellow;");
+        //SearchCtrl.createHighlight(noteContentField,highlights);
+        //noteContentField.setStyle("-fx-control-inner-background: yellow;");
     }
 
     public void displayNoteTitle(String title) {
