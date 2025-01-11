@@ -1,7 +1,5 @@
 package commons;
-
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 //This class exists to avoid sending the content of the notes where only the title and id is requested
 public class NoteSummary {
@@ -13,8 +11,8 @@ public class NoteSummary {
      * create an empty note summary with default values
      */
     public NoteSummary(){
-        id = -1;
-        title = "Unavailable";
+        id = 0;
+        title = null;
         highlightPointsContent = new ArrayList<>();
         highlightPointsTitle = new ArrayList<>();
     }
@@ -32,7 +30,8 @@ public class NoteSummary {
     }
 
 
-    public NoteSummary(String title, long id,List<Range> highlightPointsTitle, List<Range> highlightPointsContent) {
+    public NoteSummary(String title, long id,List<Range> highlightPointsTitle, 
+                       List<Range> highlightPointsContent) {
         this.highlightPointsContent = highlightPointsContent;
         this.highlightPointsTitle = highlightPointsTitle;
         this.title = title;
@@ -58,7 +57,8 @@ public class NoteSummary {
     }
 
 
-    public NoteSummary(Note note, List<Range> highlightPointsTitle, List<Range> highlightPointsContent) {
+    public NoteSummary(Note note, List<Range> highlightPointsTitle, 
+                       List<Range> highlightPointsContent) {
         this.id = note.getId();
         this.title = note.getTitle();
         this.highlightPointsContent = highlightPointsContent;
@@ -96,6 +96,19 @@ public class NoteSummary {
     @Override
     public String toString() {
         return title;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        NoteSummary that = (NoteSummary) o;
+        return getId() == that.getId() && Objects.equals(getTitle(), that.getTitle());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId(), getTitle());
     }
 }
 

@@ -77,11 +77,9 @@ public class NoteCollection {
     }
 
     public Note getNoteById(long id) {
-        for (Note note : notes) {
-            if (note.getId() == id) {
-                return note;
-            }
-        }
-        return null;
+        return notes.stream()
+                .filter(b -> b.getId() == id)
+                .findFirst()
+                .orElse(null);
     }
 }
