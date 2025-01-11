@@ -251,15 +251,15 @@ public class NoteOverviewCtrl implements Initializable {
         String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent, List.of());
         displayNoteTitle(noteTitle, List.of());
+        displayMarkdownPreview(noteContent);
     }
     public void showNoteClicked(NoteSummary noteSummary){
-            saveSelectedNoteContent();
-            editButton.setVisible(true);
-            noteContentField.setEditable(true);
-        Note note = serverUtils.getNoteById(noteSummary.getId());
-        String noteTitle = note.getTitle();
-        String noteContent = note.getContent();
-
+        saveSelectedNoteContent();
+        editButton.setVisible(true);
+        noteContentField.setEditable(true);
+        this.selectedNote = serverUtils.getNoteById(noteSummary.getId());
+        String noteTitle = selectedNote.getTitle();
+        String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent,noteSummary.getHighlightPointsContent());
         displayNoteTitle(noteTitle,noteSummary.getHighlightPointsTitle());
         displayMarkdownPreview(noteContent);
