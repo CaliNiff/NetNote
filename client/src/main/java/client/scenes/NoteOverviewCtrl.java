@@ -254,9 +254,7 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void handleListClick() {
         NoteSummary selectedItem = noteListView.getSelectionModel().getSelectedItem();
-        if (selectedItem != null) {
-            showNoteClicked(selectedItem);
-        }
+        showNoteClicked(selectedItem.getId());
     }
 
     public void showNoteClicked(long noteId) {
@@ -268,17 +266,6 @@ public class NoteOverviewCtrl implements Initializable {
         String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent, List.of());
         displayNoteTitle(noteTitle, List.of());
-    }
-    public void showNoteClicked(NoteSummary noteSummary){
-            saveSelectedNoteContent();
-            editButton.setVisible(true);
-            noteContentField.setEditable(true);
-        Note note = serverUtils.getNoteById(noteSummary.getId());
-        String noteTitle = note.getTitle();
-        String noteContent = note.getContent();
-
-        displayNoteContent(noteContent,noteSummary.getHighlightPointsContent());
-        displayNoteTitle(noteTitle,noteSummary.getHighlightPointsTitle());
         displayMarkdownPreview(noteContent);
     }
 
