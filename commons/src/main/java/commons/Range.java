@@ -34,4 +34,9 @@ public class Range {
         Range range = (Range) o;
         return getStartPoint() == range.getStartPoint() && getEndPoint() == range.getEndPoint();
     }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getStartPoint(), getEndPoint());
+    }
 }

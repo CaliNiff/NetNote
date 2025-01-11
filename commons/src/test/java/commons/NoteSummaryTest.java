@@ -9,16 +9,26 @@ public class NoteSummaryTest {
     void EmptySummaryTests(){
         NoteSummary noteSummary = new NoteSummary();
         assertNull(noteSummary.getTitle());
+        assertEquals(-1,noteSummary.getId());
     }
 
     @Test
-    void TrivialTest(){
+    void TrivialTests(){
         NoteSummary noteSummary = new NoteSummary(2,"titleExample");
         assertEquals(2,noteSummary.getId());
         assertEquals("titleExample",noteSummary.getTitle());
-        assertEquals(new NoteSummary(2,"titleExample"),noteSummary);
-        assertNotSame(new NoteSummary(2,"titleExample"),noteSummary);
-        assertNotEquals(new NoteSummary(3,"titleExample"),noteSummary);
+    }
 
+    @Test
+    void IdentityTests(){
+        NoteSummary noteSummary = new NoteSummary(2,"anotherExample");
+        assertEquals(new NoteSummary(2,"anotherExample"),noteSummary);
+        assertNotSame(new NoteSummary(2,"anotherExample"),noteSummary);
+        assertNotEquals(new NoteSummary(3,"anotherExample"),noteSummary);
+    }
+
+    @Test
+    void StringTests(){
+        assertEquals("example", new NoteSummary(2,"example").toString());
     }
 }
