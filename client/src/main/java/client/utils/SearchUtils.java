@@ -1,5 +1,7 @@
 package client.utils;
 
+import commons.SearchQuery;
+
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -14,22 +16,34 @@ public class SearchUtils {
      * the search itself. What we do is check at every index if there is a match
      * Should be sped up by multi-threading (in theory)
      * @param note note to look in
-     * @param searchBar query
-     * @param Case whether to match case
-     * @param wholeWord whether to match string entirely
+     * @param searchQuery entire search query (with matches n all that)
      * @return a bunch of starting points where the search matches
      */
-    public static ArrayList<Integer> search(String note, String searchBar, boolean Case, boolean wholeWord) {
-        if (note.length() < searchBar.length())
+    public static ArrayList<Integer> search(String note, SearchQuery searchQuery) {
+        if (note.length() < searchQuery.getSearchBar().length())
             return new ArrayList<>();
         String newNote = note;
-        String newSearchBar = searchBar;
+        String newSearchBar = searchQuery.getSearchBar();
 
-        if (!Case) {
+        if (!searchQuery.isMatchCase()) {
             newNote = newNote.toLowerCase();
             newSearchBar = newSearchBar.toLowerCase();
         }
-        return wholeWord ? searchWholeWord(newNote,newSearchBar) : normalSearch(newNote,newSearchBar);
+        return searchQuery.isMatchWord() ? searchWholeWord(newNote,newSearchBar) : normalSearch(newNote,newSearchBar);
+    }
+
+    /**
+     * useless method, it's just so tests don't get messed up because there is a
+     * dependency issue where the tests can't see the SearchQuery class
+     * @param note note
+     * @param searchBar search bar
+     * @param matchCase match case
+     * @param matchWord match word
+     * @return same thing that search above should
+     */
+    public static ArrayList<Integer> search
+            (String note, String searchBar, boolean matchCase, boolean matchWord) {
+        return search(note, new SearchQuery(searchBar,matchCase,matchWord));
     }
 
     /**

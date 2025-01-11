@@ -16,13 +16,13 @@
 package client.scenes;
 
 import client.utils.ServerUtils;
-import commons.Note;
-import commons.NoteSummary;
-import client.utils.ServerUtils;
+import commons.*;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
+
+import java.util.List;
 
 public class MainCtrl {
     private Stage primaryStage;
@@ -126,5 +126,12 @@ public class MainCtrl {
 
     public void refreshOverview(){
         noteOverviewCtrl.refresh();
+    }
+
+    public void loadNoteContent(String content) {
+        noteOverviewCtrl.displayNoteContent(content, List.of());
+    }
+    public void loadNoteTitle(String title) {
+        noteOverviewCtrl.displayNoteTitle(title, List.of());
     }
 }
