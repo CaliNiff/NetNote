@@ -154,6 +154,7 @@ public class NoteOverviewCtrl implements Initializable {
         else if (noteListView.isFocused()
                 && event.isControlDown() && event.getCode() == KeyCode.DELETE) {
             removeNote();
+            event.consume();
         }
         else if ((noteListView.isFocused() || noteContentField.isFocused())
                 && event.isControlDown() && event.getCode() == KeyCode.E) {
