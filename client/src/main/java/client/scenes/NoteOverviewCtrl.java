@@ -10,9 +10,7 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.text.TextFlow;
 import javafx.scene.web.WebView;
 
 import java.net.URL;
@@ -184,6 +182,9 @@ public class NoteOverviewCtrl implements Initializable {
         refresh();
     }
 
+    public void displayNoteContent(String content) {
+        noteContentField.setText(content);
+    }
     public void displayNoteContent(String content, List<Range> highlights) {
         noteContentField.setText(content);
         //SearchCtrl.createHighlight(noteContentField,highlights);
@@ -249,8 +250,8 @@ public class NoteOverviewCtrl implements Initializable {
         this.selectedNote = serverUtils.getNoteById(noteId);
         String noteTitle = selectedNote.getTitle();
         String noteContent = selectedNote.getContent();
-        displayNoteContent(noteContent, List.of());
-        displayNoteTitle(noteTitle, List.of());
+        displayNoteContent(noteContent);
+        displayNoteTitle(noteTitle);
         displayMarkdownPreview(noteContent);
     }
     public void showNoteClicked(NoteSummary noteSummary){
@@ -274,7 +275,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void showWelcomeMessage(){
         Note hardCodedTestNote = new Note("Welcome to NetNote!",
                 "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
-        displayNoteContent(hardCodedTestNote.getContent(), List.of());
+        displayNoteContent(hardCodedTestNote.getContent());
         displayNoteTitle(hardCodedTestNote.getTitle());
         editButton.setVisible(false);
         noteContentField.setEditable(false);
