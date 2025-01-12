@@ -17,8 +17,6 @@ package client.scenes;
 
 import client.utils.ServerUtils;
 import commons.Note;
-import commons.NoteSummary;
-import client.utils.ServerUtils;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -83,7 +81,7 @@ public class MainCtrl {
         addNoteStage.setScene(addNote);
 
         if (collectionId == 0){
-            addNoteCtrl.setCollectionTitle("<default>", collectionId);
+            addNoteCtrl.setCollectionTitle(noteOverviewCtrl.getDefaultCollectionName(), collectionId);
         }else {
             addNoteCtrl.setCollectionTitle(serverUtils.getNoteCollectionById(collectionId).getCollectionName(),
                     collectionId);
@@ -126,5 +124,17 @@ public class MainCtrl {
 
     public void refreshOverview(){
         noteOverviewCtrl.refresh();
+    }
+
+    public void refreshCollectionOverview() {
+//        collectionOverviewCtrl.refresh();
+    }
+
+    public String getDefaultCollectionName() {
+        return noteOverviewCtrl.getDefaultCollectionName();
+    }
+
+    public void setDefaultCollectionName(String defaultCollectionName) {
+        noteOverviewCtrl.setDefaultCollectionName(defaultCollectionName);
     }
 }

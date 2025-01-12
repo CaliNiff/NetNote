@@ -31,6 +31,7 @@ public class NoteOverviewCtrl implements Initializable {
     private long mainCollectionId;
 
     private long selectedCollectionId;
+    private String defaultCollectionName = "<default>";
 
     @FXML
     private WebView markdownPreview;
@@ -79,7 +80,7 @@ public class NoteOverviewCtrl implements Initializable {
         // check if there is already a collection else make one
         List<NoteCollection> allCol = serverUtils.getAllCollections();
         if(allCol.isEmpty()){
-            this.mainCollectionId = serverUtils.createCollection("MainCollection");
+            this.mainCollectionId = serverUtils.createCollection(defaultCollectionName);
         } else {
             this.mainCollectionId = allCol.getFirst().getId();
         }
@@ -133,6 +134,7 @@ public class NoteOverviewCtrl implements Initializable {
             selectedCollectionId = 0;
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
             mainCtrl.showCollectionOverview();
+            mainCtrl.refreshCollectionOverview();
         } else {
             try {
                 selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
@@ -167,12 +169,21 @@ public class NoteOverviewCtrl implements Initializable {
         }
 
         NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
-        alertUtils.confirmDeletionAlert(selectedNote, () -> {
+        alertUtils.confirmNoteDeletionAlert(selectedNote, () -> {
             serverUtils.deleteNote(selectedNote.getId());
             refresh();
             showWelcomeMessage();
         });
         this.selectedNote = null;
+    }
+
+
+    public String getDefaultCollectionName() {
+        return defaultCollectionName;
+    }
+
+    public void setDefaultCollectionName(String defaultCollectionName) {
+        this.defaultCollectionName = defaultCollectionName.trim();
     }
 
 
