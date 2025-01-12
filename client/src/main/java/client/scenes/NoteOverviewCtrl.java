@@ -166,18 +166,17 @@ public class NoteOverviewCtrl implements Initializable {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
         else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0) {
-            if(event.getCode() == KeyCode.UP){
+            if (event.getCode() == KeyCode.UP) {
                 editButton.requestFocus();
-            }
-            else if(event.getCode() == KeyCode.LEFT){
+            } else if (event.getCode() == KeyCode.LEFT) {
                 noteListView.requestFocus();
             }
         }
+        else if (event.isAltDown() && event.getCode() == KeyCode.C) {
+                collectionSelector.show();
+                event.consume();
+        }
     }
-
-    private void cycleToNextCollection() {
-    }
-
 
     /**
      * NOTE LIST BUTTONS
