@@ -5,6 +5,7 @@ import client.utils.ServerUtils;
 import commons.Note;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -17,6 +18,8 @@ public class EditTitleCtrl {
 
     @FXML
     private TextField noteTitle;
+    @FXML
+    private Button cancelBtn;
 
     public void setNoteTitle(TextField noteTitle) {
         this.noteTitle = noteTitle;
@@ -43,6 +46,17 @@ public class EditTitleCtrl {
         if(keyEvent.getCode() == KeyCode.ESCAPE){
             cancel();
         }
+        else if(noteTitle.isFocused() &&
+                noteTitle.getCaretPosition() == noteTitle.getText().length()){
+            noteTitle.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if(event.getCode() == KeyCode.DOWN){
+                    if (noteTitle.getCaretPosition() == noteTitle.getText().length()) {
+                        event.consume();
+                        cancelBtn.requestFocus();
+                    }
+                }
+            });
+        }
     }
     public void cancel() {
         alertUtils.cancelEditTitle(() -> {
@@ -68,7 +82,7 @@ public class EditTitleCtrl {
     }
 
     public String getTitle () {
-        if (selectedNote == null) return null;
+        if (selectedNote == null) return "";
         return selectedNote.getTitle();
     }
 
