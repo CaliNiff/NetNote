@@ -22,8 +22,6 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
-import java.util.List;
-
 public class MainCtrl {
     private Stage primaryStage;
     private Stage addNoteStage;
@@ -129,9 +127,9 @@ public class MainCtrl {
     }
 
     public void loadNoteContent(String content) {
-        noteOverviewCtrl.displayNoteContent(content, List.of());
+        noteOverviewCtrl.displayNoteContent(content);
     }
     public void loadNoteTitle(String title) {
-        noteOverviewCtrl.displayNoteTitle(title, List.of());
+        noteOverviewCtrl.displayNoteTitle(title);
     }
 }

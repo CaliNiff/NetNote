@@ -7,9 +7,6 @@ import commons.*;
 import commons.SearchQuery;
 import jakarta.inject.Inject;
 import javafx.scene.control.TextArea;
-import javafx.scene.layout.Region;
-import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 

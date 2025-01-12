@@ -41,7 +41,7 @@
                                     <Insets right="10.0" />
                                  </HBox.margin>
                               </Label>
-                              <TextField fx:id="searchBar" alignment="CENTER" onKeyTyped="#startSearch" prefHeight="25.0" prefWidth="565.0">
+                              <TextField fx:id="searchBar" alignment="CENTER" onKeyPressed="#handleKeyPress" onKeyTyped="#startSearch" prefHeight="25.0" prefWidth="565.0">
                                  <opaqueInsets>
                                     <Insets />
                                  </opaqueInsets>
@@ -93,7 +93,7 @@
    <left>
       <VBox prefHeight="562.0" prefWidth="274.0" style="-fx-background-color: LightGray;" BorderPane.alignment="CENTER">
          <children>
-            <ListView fx:id="noteListView" onMouseClicked="#handleListClick" prefHeight="517.0" prefWidth="274.0" style="-fx-background-color: lightGray;" />
+            <ListView fx:id="noteListView" onKeyPressed="#handleKeyPress" onMouseClicked="#handleListClick" prefHeight="517.0" prefWidth="274.0" style="-fx-background-color: lightGray;" />
             <HBox alignment="CENTER" prefHeight="55.0" prefWidth="274.0">
                <children>
                   <Button mnemonicParsing="false" onAction="#addNote" text="Add note" />
@@ -137,7 +137,7 @@
                </VBox.margin>
             </HBox>
             <Separator prefHeight="5.0" prefWidth="200.0" />
-            <TextArea fx:id="noteContentField" prefHeight="508.0" prefWidth="392.0" wrapText="true">
+            <TextArea fx:id="noteContentField" onKeyPressed="#handleKeyPress" prefHeight="508.0" prefWidth="392.0" wrapText="true">
                <font>
                   <Font size="24.0" />
                </font>
