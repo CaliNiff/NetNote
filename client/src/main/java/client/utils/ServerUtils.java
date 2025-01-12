@@ -18,10 +18,12 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
+import java.rmi.server.ExportException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import commons.EmbeddedFile;
 import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
@@ -37,7 +39,15 @@ public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
 
-	public Note getNote(long id){
+	public List<NoteSummary> getAllNoteSummaries() {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/summaries")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteSummary>>() {});
+	}
+
+	public Note getNoteById(long id){
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
 				.path("api/notes/{id}")
@@ -164,6 +174,37 @@ public class ServerUtils {
 			}
 		}
 		return true;
+	}
+
+	public void uploadFile(String name, EmbeddedFile file, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files")
+					.request(APPLICATION_JSON)
+					.post(Entity.entity(file, MediaType.APPLICATION_JSON), EmbeddedFile.class);
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't upload file");
+		}
+	}
+
+	public void deleteFile(long fileID, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files/{fileID}")
+					.resolveTemplate("id", id)
+					.resolveTemplate("fileID", fileID)
+					.request(APPLICATION_JSON)
+					.delete();
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't delete file");
+		}
+	}
+	// TODO fix collection id
+	public boolean checkDuplicateTitles (String title){
+		List<Note> noteList = this.getNoteCollectionById(1).getNotes();
+		return noteList.stream().anyMatch(note -> note.getTitle().equals(title));
 	}
 
 	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {
