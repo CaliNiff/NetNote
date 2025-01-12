@@ -9,6 +9,8 @@ import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+import java.beans.EventHandler;
+
 
 public class AddNoteCtrl {
     private final MainCtrl mainCtrl;
@@ -16,12 +18,15 @@ public class AddNoteCtrl {
     private final AlertUtils alertUtils;
     private long collectionId;
 
+
     @FXML
     private Label collectionTitle;
     @FXML
     private TextField noteTitle;
     @FXML
     private TextArea noteContent;
+    @FXML
+    private Button addBtn;
 
     @Inject
     public AddNoteCtrl(MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
@@ -48,6 +53,33 @@ public class AddNoteCtrl {
     public void handleKeyPress(KeyEvent keyEvent) {
         if(keyEvent.getCode() == KeyCode.ESCAPE){
             cancel();
+        }
+        else if(noteContent.isFocused() && noteContent.getCaretPosition() == 0
+                && keyEvent.getCode() == KeyCode.UP){
+            noteTitle.requestFocus();
+        }
+        else if(noteContent.isFocused() &&
+                noteContent.getCaretPosition() == noteContent.getText().length()){
+            noteContent.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if(event.getCode() == KeyCode.DOWN){
+                    if (noteContent.getCaretPosition() == noteContent.getText().length()) {
+                        event.consume();
+                        addBtn.requestFocus();
+                    }
+                }
+            });
+        }
+        else if(noteTitle.isFocused() &&
+                noteTitle.getCaretPosition() == noteTitle.getText().length()){
+            noteTitle.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if(event.getCode() == KeyCode.DOWN){
+                    if (noteTitle.getCaretPosition() == noteTitle.getText().length()) {
+                        event.consume();
+                        noteContent.requestFocus();
+                    }
+                }
+            });
+
         }
     }
 
