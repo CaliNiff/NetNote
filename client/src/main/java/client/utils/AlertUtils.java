@@ -58,6 +58,17 @@ public class AlertUtils {
         });
     }
 
+    public void confirmDefaultCollectionDeletionAlert(NoteCollection selectedCollection, Runnable onConformation) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm Deletion");
+        alert.setHeaderText("Are you sure you want to delete: " + selectedCollection.getCollectionName());
+        alert.setContentText("THIS IS THE DEFAULT COLLECTION!\nThis action cannot be undone.");
+        alert.showAndWait().ifPresent(response -> {
+            if (response != ButtonType.OK) return;
+            onConformation.run();
+        });
+    }
+
     public void confirmCollectionMakeDefault(NoteCollection selectedCollection, Runnable onConformation) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirm Changing Default Collection");
@@ -100,5 +111,4 @@ public class AlertUtils {
         alert.setContentText(message);
         alert.showAndWait();
     }
-
 }

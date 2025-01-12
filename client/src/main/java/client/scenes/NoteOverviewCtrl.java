@@ -199,7 +199,13 @@ public class NoteOverviewCtrl implements Initializable {
                         serverUtils.getNoteSummaries(this.selectedCollectionId));
                 noteListView.setItems(items);
             } catch (NullPointerException | NoSuchElementException e ) {
-                throw new RuntimeException(e);
+                try {
+                    collectionSelector.getSelectionModel().select(serverUtils.getAllCollections().getFirst().getCollectionName());
+                    refresh();
+                } catch (NullPointerException | NoSuchElementException ne) {
+                    serverUtils.createCollection("<default>");
+                    refresh();
+                }
             }
         }
 

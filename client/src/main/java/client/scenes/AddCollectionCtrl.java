@@ -35,6 +35,7 @@ public class AddCollectionCtrl {
         noteCollectionTitle.clear();
         mainCtrl.refreshCollectionOverview();
         mainCtrl.closeAddCollection(serverUtils.getAllCollectionsByName(title).get(0).getId());
+        mainCtrl.refreshOverview();
     }
 
     public void cancel(ActionEvent actionEvent) {

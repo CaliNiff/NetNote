@@ -53,9 +53,27 @@ public class CollectionOverviewCtrl implements Initializable {
 
         NoteCollection selectedCollection = collectionList.getSelectionModel().getSelectedItem();
         alertUtils.confirmCollectionDeletionAlert(selectedCollection, () -> {
-            serverUtils.deleteNoteCollection(selectedCollection.getId());
+            if (selectedCollection.getCollectionName().equals(mainCtrl.getDefaultCollectionName())) {
+                alertUtils.confirmDefaultCollectionDeletionAlert(selectedCollection, () -> {
+                    serverUtils.deleteNoteCollection(selectedCollection.getId());
+                    if (serverUtils.getAllCollections().isEmpty()) {
+                        serverUtils.createCollection("<default>");
+                        mainCtrl.setDefaultCollectionName("<default>");
+                    }else {
+                        if (!serverUtils.getAllCollectionsByName("<default>").isEmpty()) {
+                            mainCtrl.setDefaultCollectionName("<default>");
+                        }else {
+                            mainCtrl.setDefaultCollectionName(
+                                    serverUtils.getAllCollections().getFirst().getCollectionName());
+                        }
+                    }
+                });
+            }else {
+                serverUtils.deleteNoteCollection(selectedCollection.getId());
+            }
         });
         this.selectedCollection = null;
+        mainCtrl.refreshOverview();
         refresh();
     }
 
