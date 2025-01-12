@@ -16,7 +16,7 @@
 package client.scenes;
 
 import client.utils.ServerUtils;
-import commons.Note;
+import commons.*;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -157,5 +157,12 @@ public class MainCtrl {
 
     public void setDefaultCollectionName(String defaultCollectionName) {
         noteOverviewCtrl.setDefaultCollectionName(defaultCollectionName);
+    }
+
+    public void loadNoteContent(String content) {
+        noteOverviewCtrl.displayNoteContent(content);
+    }
+    public void loadNoteTitle(String title) {
+        noteOverviewCtrl.displayNoteTitle(title);
     }
 }

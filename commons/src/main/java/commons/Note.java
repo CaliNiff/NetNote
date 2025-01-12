@@ -25,8 +25,9 @@ public class Note {
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
 
-    // Contains the ID's of our attached files
-    List <Long> attachedFiles;
+    // Contains our attached files
+    @OneToMany(fetch = FetchType.EAGER, cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
+    private List <EmbeddedFile> attachedFiles;
 
     @SuppressWarnings("unused")
     public Note() {
@@ -52,7 +53,7 @@ public class Note {
     }
 
     public String getContent() {
-        return content; /// To be changed and extended after Mees' branch is merged
+        return content; // To be changed and extended after Mees' branch is merged
     }
 
     public void setId(long id){
@@ -71,12 +72,17 @@ public class Note {
         return this.noteCollection;
     }
 
-    public List<Long> getAttachedFiles(){
+    public List<EmbeddedFile> getAttachedFiles(){
         return attachedFiles;
     }
 
     public void removeFile(Long idFileToRemove) {
-        attachedFiles.remove(idFileToRemove);
+        for(EmbeddedFile file : attachedFiles){
+            if(file.getId() == idFileToRemove){
+                attachedFiles.remove(file);
+                return;
+            }
+        }
     }
 
     @Override

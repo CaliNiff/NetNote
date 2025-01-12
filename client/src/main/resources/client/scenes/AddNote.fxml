@@ -13,7 +13,7 @@
    <bottom>
       <HBox alignment="CENTER" prefHeight="52.0" prefWidth="600.0" BorderPane.alignment="CENTER">
          <children>
-            <Button alignment="CENTER" mnemonicParsing="false" onAction="#add" text="Add">
+            <Button fx:id="addBtn" alignment="CENTER" mnemonicParsing="false" onAction="#add" text="Add">
                <HBox.margin>
                   <Insets right="50.0" />
                </HBox.margin>
@@ -39,14 +39,14 @@
                   <Label fx:id="collectionTitle" text="Label" />
                </children>
             </HBox>
-            <HBox alignment="CENTER" prefHeight="47.0" prefWidth="600.0">
+            <HBox alignment="CENTER" onKeyPressed="#handleKeyPress" prefHeight="47.0" prefWidth="600.0">
                <children>
                   <Label text="Title">
                      <HBox.margin>
                         <Insets right="10.0" />
                      </HBox.margin>
                   </Label>
-                  <TextField fx:id="noteTitle" />
+                  <TextField fx:id="noteTitle" onKeyPressed="#handleKeyPress" />
                </children>
             </HBox>
             <HBox alignment="CENTER" prefHeight="267.0" prefWidth="600.0">
@@ -54,7 +54,7 @@
                   <VBox alignment="CENTER" prefHeight="246.0" prefWidth="573.0">
                      <children>
                         <Label text="Content" />
-                        <TextArea fx:id="noteContent" prefHeight="200.0" prefWidth="200.0" />
+                        <TextArea fx:id="noteContent" onKeyPressed="#handleKeyPress" prefHeight="200.0" prefWidth="200.0" />
                      </children>
                   </VBox>
                </children>

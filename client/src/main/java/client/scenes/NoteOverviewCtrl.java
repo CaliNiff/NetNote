@@ -4,17 +4,16 @@ import client.utils.AlertUtils;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
-import commons.Note;
-import commons.NoteCollection;
-import commons.NoteSummary;
+import commons.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebView;
-import java.util.*;
 
 import java.net.URL;
 import java.util.List;
@@ -94,8 +93,8 @@ public class NoteOverviewCtrl implements Initializable {
             Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
                     "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
                     selectedCollectionId);
-            displayNoteContent(hardCodedTestNote.getContent());
-            displayNoteTitle(hardCodedTestNote.getTitle());
+            displayNoteContent(hardCodedTestNote.getContent(), List.of());
+            displayNoteTitle(hardCodedTestNote.getTitle(), List.of());
         } else {
             this.selectedCollectionId = allCollections.getFirst().getId();
         }
@@ -118,6 +117,65 @@ public class NoteOverviewCtrl implements Initializable {
             handleContentChange();
         });
         refresh();
+        noteListView.sceneProperty().addListener((_, _, newScene) -> {
+            if (newScene != null) {
+                newScene.setOnKeyPressed(this::handleKeyPress);
+            }
+        });
+    }
+
+    public void handleKeyPress(KeyEvent event) {
+        if (event.getCode() == KeyCode.ESCAPE) {
+            searchBar.requestFocus();
+        } else if (searchBar.getCaretPosition() == searchBar.getLength() &&
+                searchBar.isFocused()){
+            searchBar.addEventFilter(KeyEvent.KEY_PRESSED, event1 -> {
+                if (event1.getCode() == KeyCode.RIGHT) {
+                    if (searchBar.getCaretPosition() == searchBar.getText().length()) {
+                        event1.consume();
+                        matchCase.requestFocus();
+                    }
+                }
+                else if (event1.getCode() == KeyCode.DOWN) {
+                    if (searchBar.getCaretPosition() == searchBar.getText().length()) {
+                        event1.consume();
+                        noteListView.requestFocus();
+                    }
+                }
+            });
+        } else if (matchCase.isFocused() && event.getCode() == KeyCode.LEFT) {
+            searchBar.requestFocus();
+        } else if (event.isControlDown() && event.getCode() == KeyCode.R) {
+            refresh();
+        }
+        else if (noteListView.isFocused()
+                && event.isControlDown() && event.getCode() == KeyCode.N) {
+            addNote();
+        }
+        else if (noteListView.isFocused()
+                && event.isControlDown() && event.getCode() == KeyCode.DELETE) {
+            removeNote();
+        }
+        else if ((noteListView.isFocused() || noteContentField.isFocused())
+                && event.isControlDown() && event.getCode() == KeyCode.E) {
+            edit();
+        }
+        else if (noteListView.isFocused() &&
+                noteListView.getSelectionModel().getSelectedItem() != null &&
+                (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
+            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+        }
+        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0) {
+            if(event.getCode() == KeyCode.UP){
+                editButton.requestFocus();
+            }
+            else if(event.getCode() == KeyCode.LEFT){
+                noteListView.requestFocus();
+            }
+        }
+    }
+
+    private void cycleToNextCollection() {
     }
 
 
@@ -141,6 +199,7 @@ public class NoteOverviewCtrl implements Initializable {
                         serverUtils.getNoteSummaries(this.selectedCollectionId));
                 noteListView.setItems(items);
             } catch (NullPointerException | NoSuchElementException e ) {
+                throw new RuntimeException(e);
             }
         }
 
@@ -197,9 +256,19 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteContent(String content) {
         noteContentField.setText(content);
     }
+    public void displayNoteContent(String content, List<Range> highlights) {
+        noteContentField.setText(content);
+        //SearchCtrl.createHighlight(noteContentField,highlights);
+        //noteContentField.setStyle("-fx-control-inner-background: yellow;");
+    }
 
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
+    }
+    public void displayNoteTitle(String title, List<Range> highlights) {
+        //TextFlow highlightedTitle = SearchCtrl.createHighlightedLabel(title,highlights);
+        noteTitleField.setText(title);
+        //noteTitleField.setGraphic(title);
     }
 
     public void displayMarkdownPreview(String text) {
@@ -226,11 +295,11 @@ public class NoteOverviewCtrl implements Initializable {
         if (searchBar.getCharacters().toString().isEmpty()) {
             return;
         }
-        SearchCtrl searchCtrl = new SearchCtrl(serverUtils);
-        searchCtrl.search
-                (searchBar.getCharacters().toString(),
-                        matchCase.isSelected(),
-                        matchWholeWord.isSelected());
+        SearchCtrl searchCtrl = new SearchCtrl(serverUtils,
+                new SearchQuery(searchBar.getCharacters().toString(),
+                                matchCase.isSelected(),
+                                matchWholeWord.isSelected()));
+        searchCtrl.search();
         noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }
 
@@ -239,12 +308,13 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE LIST FUNCTIONS
      */
     public void handleListClick() {
-        if (noteListView.getSelectionModel().getSelectedItem() != null) {
-            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+        NoteSummary selectedItem = noteListView.getSelectionModel().getSelectedItem();
+        if (selectedItem != null) {
+            showNoteClicked(selectedItem);
         }
     }
 
-    public void showNoteClicked(long noteId){
+    public void showNoteClicked(long noteId) {
         saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
@@ -253,6 +323,17 @@ public class NoteOverviewCtrl implements Initializable {
         String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
+        displayMarkdownPreview(noteContent);
+    }
+    public void showNoteClicked(NoteSummary noteSummary){
+        saveSelectedNoteContent();
+        editButton.setVisible(true);
+        noteContentField.setEditable(true);
+        this.selectedNote = serverUtils.getNoteById(noteSummary.getId());
+        String noteTitle = selectedNote.getTitle();
+        String noteContent = selectedNote.getContent();
+        displayNoteContent(noteContent,noteSummary.getHighlightPointsContent());
+        displayNoteTitle(noteTitle,noteSummary.getHighlightPointsTitle());
         displayMarkdownPreview(noteContent);
     }
 
