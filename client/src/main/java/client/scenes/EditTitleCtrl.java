@@ -58,6 +58,7 @@ public class EditTitleCtrl {
             });
         }
     }
+
     public void cancel() {
         alertUtils.cancelEditTitle(() -> {
             mainCtrl.closeEditTitle(-1);
