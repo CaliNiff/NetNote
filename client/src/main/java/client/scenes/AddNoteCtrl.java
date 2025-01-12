@@ -6,6 +6,8 @@ import commons.NoteCollection;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 
 import java.util.List;
 
@@ -33,6 +35,20 @@ public class AddNoteCtrl {
         this.collectionId = collectionId;
         this.noteTitle.setText("");
         this.noteContent.setText("");
+    }
+
+    @FXML
+    public void initialize() {
+        collectionTitle.sceneProperty().addListener((_, _, newValue) -> {
+            if (newValue != null) {
+                newValue.setOnKeyPressed(this::handleKeyPress);
+            }
+        });
+    }
+    public void handleKeyPress(KeyEvent keyEvent) {
+        if(keyEvent.getCode() == KeyCode.ESCAPE){
+            cancel();
+        }
     }
 
     public void add(){
