@@ -11,6 +11,8 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebView;
 
 import java.net.URL;
@@ -114,6 +116,65 @@ public class NoteOverviewCtrl implements Initializable {
             handleContentChange();
         });
         refresh();
+        noteListView.sceneProperty().addListener((_, _, newScene) -> {
+            if (newScene != null) {
+                newScene.setOnKeyPressed(this::handleKeyPress);
+            }
+        });
+    }
+
+    public void handleKeyPress(KeyEvent event) {
+        if (event.getCode() == KeyCode.ESCAPE) {
+            searchBar.requestFocus();
+        } else if (searchBar.getCaretPosition() == searchBar.getLength() &&
+                searchBar.isFocused()){
+            searchBar.addEventFilter(KeyEvent.KEY_PRESSED, event1 -> {
+                if (event1.getCode() == KeyCode.RIGHT) {
+                    if (searchBar.getCaretPosition() == searchBar.getText().length()) {
+                        event1.consume();
+                        matchCase.requestFocus();
+                    }
+                }
+                else if (event1.getCode() == KeyCode.DOWN) {
+                    if (searchBar.getCaretPosition() == searchBar.getText().length()) {
+                        event1.consume();
+                        noteListView.requestFocus();
+                    }
+                }
+            });
+        } else if (matchCase.isFocused() && event.getCode() == KeyCode.LEFT) {
+            searchBar.requestFocus();
+        } else if (event.isControlDown() && event.getCode() == KeyCode.R) {
+            refresh();
+        }
+        else if (noteListView.isFocused()
+                && event.isControlDown() && event.getCode() == KeyCode.N) {
+            addNote();
+        }
+        else if (noteListView.isFocused()
+                && event.isControlDown() && event.getCode() == KeyCode.DELETE) {
+            removeNote();
+        }
+        else if ((noteListView.isFocused() || noteContentField.isFocused())
+                && event.isControlDown() && event.getCode() == KeyCode.E) {
+            edit();
+        }
+        else if (noteListView.isFocused() &&
+                noteListView.getSelectionModel().getSelectedItem() != null &&
+                (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
+            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+        }
+        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0) {
+            if(event.getCode() == KeyCode.UP){
+                editButton.requestFocus();
+            }
+            else if(event.getCode() == KeyCode.LEFT){
+                noteListView.requestFocus();
+            }
+        }
+    }
+
+    private void cycleToNextCollection() {
     }
 
 
