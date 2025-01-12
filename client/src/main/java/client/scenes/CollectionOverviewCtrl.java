@@ -42,8 +42,7 @@ public class CollectionOverviewCtrl implements Initializable {
     }
 
     public void addCollection() {
-        System.out.println("Add Collection");
-        // TODO
+        mainCtrl.showAddCollection();
     }
 
     public void removeCollection() {
@@ -63,7 +62,6 @@ public class CollectionOverviewCtrl implements Initializable {
     public void refresh() {
         ObservableList<NoteCollection> allCollections = FXCollections.observableArrayList(serverUtils.getAllCollections());
         collectionList.setItems(allCollections);
-        noteOverviewCtrl.refresh();
     }
 
     public void makeDefault() {
@@ -74,8 +72,17 @@ public class CollectionOverviewCtrl implements Initializable {
         refresh();
     }
 
+    public void displayCollection(NoteCollection noteCollection) {
+        this.selectedCollection = noteCollection;
+        collectionList.getSelectionModel().select(noteCollection);
+    }
+
     public void save() {
         System.out.println("Save Collection Updates");
         // TODO
+    }
+
+    public void cancel() {
+        noteOverviewCtrl.refresh();
     }
 }

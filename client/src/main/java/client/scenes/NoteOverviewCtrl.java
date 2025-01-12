@@ -134,7 +134,6 @@ public class NoteOverviewCtrl implements Initializable {
             selectedCollectionId = 0;
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
             mainCtrl.showCollectionOverview();
-            mainCtrl.refreshCollectionOverview();
         } else {
             try {
                 selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();

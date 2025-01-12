@@ -25,6 +25,10 @@ public class AlertUtils {
         cancelConformation("Cancel changing title", onConformation);
     }
 
+    public void cancelAddNoteCollection(Runnable onConformation){
+        cancelConformation("Cancel Adding Note Collection", onConformation);
+    }
+
     private void cancelConformation(String title,Runnable onConformation){
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle(title);
@@ -63,6 +67,9 @@ public class AlertUtils {
             if (response != ButtonType.OK) return;
             onConformation.run();
         });
+    }
+    public void emptyNoteCollectionTitleWarning(){
+        showWarningAlert("Title cannot be empty","Please enter a title for the note collection.");
     }
 
     public void noCollectiomSelectedWarning() {
