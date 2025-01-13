@@ -75,10 +75,13 @@
                      <content>
                         <HBox fx:id="tagBox" alignment="CENTER_RIGHT" spacing="10.0">
                            <padding>
-                              <Insets top="5.0" />
+                              <Insets left="5.0" top="5.0" />
                            </padding>
                         </HBox>
-                     </content></ScrollPane>
+                     </content>
+                     <HBox.margin>
+                        <Insets />
+                     </HBox.margin></ScrollPane>
                   <HBox alignment="CENTER_LEFT" maxWidth="250.0" minWidth="250.0" nodeOrientation="LEFT_TO_RIGHT">
                      <children>
                         <Label prefHeight="19.0" prefWidth="69.0" text="Collection">
@@ -108,8 +111,8 @@
          <items>
             <VBox prefHeight="562.0" prefWidth="274.0" style="-fx-background-color: LightGray;">
                <children>
-                  <ListView fx:id="noteListView" onMouseClicked="#handleListClick" prefHeight="517.0" prefWidth="274.0" style="-fx-background-color: lightGray;" />
-                  <HBox alignment="CENTER" prefHeight="55.0" prefWidth="274.0">
+                  <ListView fx:id="noteListView" onMouseClicked="#handleListClick" style="-fx-background-color: lightGray;" VBox.vgrow="ALWAYS" />
+                  <HBox alignment="CENTER">
                      <children>
                         <Button mnemonicParsing="false" onAction="#addNote" text="Add note" />
                         <Button mnemonicParsing="false" onAction="#removeNote" text="Remove note">
@@ -122,6 +125,12 @@
                         </Button>
                         <Button mnemonicParsing="false" onAction="#refresh" text="Refresh" />
                      </children>
+                     <VBox.margin>
+                        <Insets bottom="10.0" />
+                     </VBox.margin>
+                     <padding>
+                        <Insets top="10.0" />
+                     </padding>
                   </HBox>
                </children>
             </VBox>
@@ -147,7 +156,7 @@
                      </VBox.margin>
                   </HBox>
                   <Separator prefHeight="5.0" prefWidth="200.0" />
-                  <TextArea fx:id="noteContentField" prefHeight="508.0" prefWidth="392.0" wrapText="true">
+                  <TextArea fx:id="noteContentField" wrapText="true" VBox.vgrow="ALWAYS">
                      <font>
                         <Font size="24.0" />
                      </font>
