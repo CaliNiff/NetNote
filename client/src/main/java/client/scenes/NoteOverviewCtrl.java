@@ -335,7 +335,9 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void handleListClick() {
         NoteSummary selectedItem = noteListView.getSelectionModel().getSelectedItem();
-        showNoteClicked(selectedItem.getId());
+        if (selectedItem != null){
+            showNoteClicked(selectedItem.getId());
+        }
     }
 
     public void showNoteClicked(long noteId) {

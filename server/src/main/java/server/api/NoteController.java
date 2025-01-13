@@ -40,6 +40,12 @@ public class NoteController {
         return repo.findById(id).orElse(null);
     }
 
+    @GetMapping("/col/{id}")
+    public NoteCollection getNoteCollectionByNoteId(@PathVariable long id){
+        String collectionName = repo.findById(id).get().getNoteCollection().getCollectionName();
+        return colRepo.findAllByCollectionName(collectionName).getFirst();
+    }
+
     /**
      * Creates a new note and associates it with an existing collection.
      * The `collectionId` is verified on the server to ensure the associated collection exists.

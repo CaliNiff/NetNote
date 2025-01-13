@@ -109,6 +109,15 @@ public class ServerUtils {
 		return summaries;
 	}
 
+	public NoteCollection getNoteCollectionByNoteId(long noteId){
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/col/{noteId}")
+				.resolveTemplate("noteId", noteId)
+				.request(APPLICATION_JSON)
+				.get(NoteCollection.class);
+	}
+
 	public List<NoteCollection> getAllCollections() {
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
