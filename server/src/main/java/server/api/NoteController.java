@@ -40,6 +40,12 @@ public class NoteController {
         return repo.findById(id).orElse(null);
     }
 
+    @GetMapping("/col/{id}")
+    public NoteCollection getNoteCollectionByNoteId(@PathVariable long id){
+        String collectionName = repo.findById(id).get().getNoteCollection().getCollectionName();
+        return colRepo.findAllByCollectionName(collectionName).getFirst();
+    }
+
     /**
      * Creates a new note and associates it with an existing collection.
      * The `collectionId` is verified on the server to ensure the associated collection exists.
@@ -106,49 +112,5 @@ public class NoteController {
                     return ResponseEntity.ok(savedNote);
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    @PostMapping("{noteId}/files")
-    public ResponseEntity<Note> uploadFile(@RequestBody EmbeddedFile file, @PathVariable long noteId) {
-        Optional <Note> myNote = repo.findById(noteId);
-        if(myNote.isEmpty()) return ResponseEntity.notFound().build();
-
-        Note note = myNote.get();
-
-        String directory = "files/notes/" + noteId + "/";
-        File path = new File(directory);
-        if(!path.exists())
-            path.mkdirs();
-
-        String fileName = String.valueOf(file.getId());
-
-        Path filePath = Paths.get(directory + fileName);
-        try {
-            Files.write(filePath, file.getContent());
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        note.getAttachedFiles().add(file.getId());
-        return ResponseEntity.ok(repo.save(note));
-    }
-
-    @DeleteMapping("{noteId}/files/{fileID}")
-    public ResponseEntity<Note> uploadFile(@PathVariable long noteId, @PathVariable long fileID) {
-        Optional <Note> myNote = repo.findById(noteId);
-        if (myNote.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        Note note = myNote.get();
-        note.removeFile(fileID);
-        Path filePath = Paths.get("/files/notes/" + noteId + "/" + fileID);
-        try {
-            Files.deleteIfExists(filePath);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        // Update the note
-        return ResponseEntity.ok(repo.save(note));
     }
 }

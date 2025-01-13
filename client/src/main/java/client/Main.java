@@ -20,16 +20,12 @@ import static com.google.inject.Guice.createInjector;
 import java.io.IOException;
 import java.net.URISyntaxException;
 
-import client.scenes.AddNoteCtrl;
-import client.scenes.EditTitleCtrl;
-import client.scenes.CollectionOverviewCtrl;
-import client.scenes.NoteOverviewCtrl;
+import client.scenes.*;
 import client.utils.AlertUtils;
 import client.utils.ConfigUtils;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 
-import client.scenes.MainCtrl;
 import client.utils.ServerUtils;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -60,8 +56,9 @@ public class Main extends Application {
 		var editTitle = FXML.load(EditTitleCtrl.class, "client","scenes","EditTitle.fxml");
 		var collectionOverview = FXML.load(CollectionOverviewCtrl.class,
 				"client","scenes","CollectionOverview.fxml");
+		var addCollection = FXML.load(AddCollectionCtrl.class,"client", "scenes","AddCollection.fxml");
 
 		var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-		mainCtrl.initialize(primaryStage,serverUtils , noteOverview, addNote, editTitle, collectionOverview);
+		mainCtrl.initialize(primaryStage,serverUtils , noteOverview, addNote, editTitle, collectionOverview, addCollection);
 	}
 }

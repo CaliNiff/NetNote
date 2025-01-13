@@ -6,6 +6,10 @@ import commons.Note;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+
+import java.beans.EventHandler;
 
 
 public class AddNoteCtrl {
@@ -14,12 +18,15 @@ public class AddNoteCtrl {
     private final AlertUtils alertUtils;
     private long collectionId;
 
+
     @FXML
     private Label collectionTitle;
     @FXML
     private TextField noteTitle;
     @FXML
     private TextArea noteContent;
+    @FXML
+    private Button addBtn;
 
     @Inject
     public AddNoteCtrl(MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
@@ -35,6 +42,47 @@ public class AddNoteCtrl {
         this.noteContent.setText("");
     }
 
+    @FXML
+    public void initialize() {
+        collectionTitle.sceneProperty().addListener((_, _, newValue) -> {
+            if (newValue != null) {
+                newValue.setOnKeyPressed(this::handleKeyPress);
+            }
+        });
+    }
+    public void handleKeyPress(KeyEvent keyEvent) {
+        if(keyEvent.getCode() == KeyCode.ESCAPE){
+            cancel();
+        }
+        else if(noteContent.isFocused() && noteContent.getCaretPosition() == 0
+                && keyEvent.getCode() == KeyCode.UP){
+            noteTitle.requestFocus();
+        }
+        else if(noteContent.isFocused() &&
+                noteContent.getCaretPosition() == noteContent.getText().length()){
+            noteContent.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if(event.getCode() == KeyCode.DOWN){
+                    if (noteContent.getCaretPosition() == noteContent.getText().length()) {
+                        event.consume();
+                        addBtn.requestFocus();
+                    }
+                }
+            });
+        }
+        else if(noteTitle.isFocused() &&
+                noteTitle.getCaretPosition() == noteTitle.getText().length()){
+            noteTitle.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if(event.getCode() == KeyCode.DOWN){
+                    if (noteTitle.getCaretPosition() == noteTitle.getText().length()) {
+                        event.consume();
+                        noteContent.requestFocus();
+                    }
+                }
+            });
+
+        }
+    }
+
     public void add(){
         String title = this.noteTitle.getText();
 
@@ -47,10 +95,10 @@ public class AddNoteCtrl {
         Note newNote = new Note(title,noteContent);
 
         if (collectionId == 0) {
-            if (serverUtils.getAllCollectionsByName("<default>").isEmpty()) {
-                collectionId = serverUtils.createCollection("<default>");
+            if (serverUtils.getAllCollectionsByName(mainCtrl.getDefaultCollectionName()).isEmpty()) {
+                collectionId = serverUtils.createCollection(mainCtrl.getDefaultCollectionName());
             }else {
-                collectionId = serverUtils.getAllCollectionsByName("<default>").get(0).getId();
+                collectionId = serverUtils.getAllCollectionsByName(mainCtrl.getDefaultCollectionName()).get(0).getId();
             }
         }
 
@@ -58,7 +106,7 @@ public class AddNoteCtrl {
             alertUtils.collectionNotFoundError();
             return;
         }
-        if(serverUtils.checkDuplicateTitles(title)) {
+        if(serverUtils.checkDuplicateTitles(title, serverUtils.getNoteCollectionById(collectionId))) {
             alertUtils.duplicateTitleError();
             return;
         }
