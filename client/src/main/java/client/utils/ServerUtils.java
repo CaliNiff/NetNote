@@ -201,9 +201,9 @@ public class ServerUtils {
 			System.out.println("Sorry, couldn't delete file");
 		}
 	}
-	// TODO fix collection id
-	public boolean checkDuplicateTitles (String title){
-		List<Note> noteList = this.getNoteCollectionById(1).getNotes();
+
+	public boolean checkDuplicateTitles (String title, NoteCollection collection){
+		List<Note> noteList = collection.getNotes();
 		return noteList.stream().anyMatch(note -> note.getTitle().equals(title));
 	}
 
