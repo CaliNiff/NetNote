@@ -24,8 +24,17 @@ public class TagController {
         List<Tag> tags = repo.findAll();
         tags = tags.stream().filter(foundTag -> foundTag.getName().equals(tag.getName()) &&
                 foundTag.getNoteId() == tag.getNoteId()).toList();
-        System.out.println(tags);
         repo.delete(tags.getFirst());
         return ResponseEntity.ok(tag);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> removeAllTagsInNote(@PathVariable("id") Long noteId) {
+        List<Tag> tags = repo.findAll();
+        tags = tags.stream().filter(foundTag -> foundTag.getNoteId().equals(noteId)).toList();
+        for(Tag tag : tags){
+            repo.delete(tag);
+        }
+        return ResponseEntity.ok("Deleted successfully");
     }
 }
