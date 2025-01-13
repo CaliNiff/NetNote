@@ -18,15 +18,11 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
-import java.rmi.server.ExportException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import commons.EmbeddedFile;
-import commons.Note;
-import commons.NoteCollection;
-import commons.NoteSummary;
+import commons.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
@@ -169,6 +165,33 @@ public class ServerUtils {
 				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.get(NoteCollection.class);
+	}
+
+	public Tag addTag(Tag tag){
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/tags")
+				.request(APPLICATION_JSON)
+				.post(Entity.entity(tag, APPLICATION_JSON), Tag.class);
+	}
+
+	public Response removeTag(Long noteId, String tagName) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/tags/{noteId}/{tagName}")
+				.resolveTemplate("noteId", noteId)
+				.resolveTemplate("tagName", tagName)
+				.request(APPLICATION_JSON)
+				.delete();
+	}
+
+	public Response removeTag(Long noteId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/tags/{noteId}")
+				.resolveTemplate("noteId", noteId)
+				.request(APPLICATION_JSON)
+				.delete();
 	}
 
 	public boolean isServerAvailable() {

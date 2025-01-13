@@ -19,13 +19,14 @@ public class TagController {
         return ResponseEntity.ok(repo.save(tag));
     }
 
-    @DeleteMapping("")
-    public ResponseEntity<Tag> removeTag(@RequestBody Tag tag) {
+    @DeleteMapping("/{noteId}/{tagName}")
+    public ResponseEntity<String> removeTag(@PathVariable Long noteId, @PathVariable String tagName) {
         List<Tag> tags = repo.findAll();
-        tags = tags.stream().filter(foundTag -> foundTag.getName().equals(tag.getName()) &&
-                foundTag.getNoteId() == tag.getNoteId()).toList();
+        tags = tags.stream().filter(foundTag -> foundTag.getName().equals(tagName) &&
+                foundTag.getNoteId() == noteId).toList();
+        if(tags.isEmpty()) return ResponseEntity.notFound().build();
         repo.delete(tags.getFirst());
-        return ResponseEntity.ok(tag);
+        return ResponseEntity.ok("Deleted successfully");
     }
 
     @DeleteMapping("/{id}")
