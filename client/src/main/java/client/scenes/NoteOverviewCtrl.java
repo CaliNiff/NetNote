@@ -1,6 +1,7 @@
 package client.scenes;
 
 import client.utils.AlertUtils;
+import client.utils.ConfigUtils;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
@@ -11,6 +12,8 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
+import javafx.scene.web.WebEngine;
+import javafx.scene.text.TextFlow;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebView;
@@ -74,6 +77,23 @@ public class NoteOverviewCtrl implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        setupCollections();
+        refresh();
+        loadCss(ConfigUtils.readCss());
+    }
+
+    private void loadCss(String css){
+        WebEngine webEngine = this.markdownPreview.getEngine();
+        webEngine.documentProperty().addListener((observable, oldDoc, newDoc) -> {
+            webEngine.executeScript(
+                    "var style = document.createElement('style');" +
+                            "style.innerHTML = `" + css + "`;" +
+                            "document.head.appendChild(style);"
+            );
+        });
+    }
+
+    private void setupCollections(){
         // TODO add actual collection behavior -> non basic requirement
 
         // check if there is already a collection else make one
@@ -91,7 +111,7 @@ public class NoteOverviewCtrl implements Initializable {
         if (allCollections.isEmpty()) {
             this.selectedCollectionId = serverUtils.createCollection("Your First Collection!");
             Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
-                    "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
+                            "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
                     selectedCollectionId);
             displayNoteContent(hardCodedTestNote.getContent(), List.of());
             displayNoteTitle(hardCodedTestNote.getTitle(), List.of());
@@ -100,10 +120,10 @@ public class NoteOverviewCtrl implements Initializable {
         }
 
         collectionNames.addAll(allCollections.stream()
-                        .filter(collection -> collection.getCollectionName() != null
-                                && !collection.getCollectionName().isEmpty())
-                        .map(NoteCollection::getCollectionName)
-                        .toList()
+                .filter(collection -> collection.getCollectionName() != null
+                        && !collection.getCollectionName().isEmpty())
+                .map(NoteCollection::getCollectionName)
+                .toList()
         );
         collectionNames.add("<View All>");
         collectionNames.add("<Edit Collections>");
@@ -315,8 +335,8 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void handleListClick() {
         NoteSummary selectedItem = noteListView.getSelectionModel().getSelectedItem();
-        if (selectedItem != null) {
-            showNoteClicked(selectedItem);
+        if (selectedItem != null){
+            showNoteClicked(selectedItem.getId());
         }
     }
 
@@ -330,8 +350,12 @@ public class NoteOverviewCtrl implements Initializable {
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
         displayMarkdownPreview(noteContent);
+        displayNoteContent(noteContent, List.of());
+        displayNoteTitle(noteTitle, List.of());
+        displayMarkdownPreview(noteContent);
     }
-    public void showNoteClicked(NoteSummary noteSummary){
+
+    public void showHighlightedNoteClicked(NoteSummary noteSummary){
         saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
@@ -342,6 +366,7 @@ public class NoteOverviewCtrl implements Initializable {
         displayNoteTitle(noteTitle,noteSummary.getHighlightPointsTitle());
         displayMarkdownPreview(noteContent);
     }
+
 
     public void saveSelectedNoteContent(){
         if(selectedNote == null) return;

@@ -22,6 +22,8 @@ import java.net.URISyntaxException;
 
 import client.scenes.*;
 import client.utils.AlertUtils;
+import client.utils.ConfigUtils;
+import com.google.inject.Inject;
 import com.google.inject.Injector;
 
 import client.utils.ServerUtils;
