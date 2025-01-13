@@ -216,6 +216,11 @@ public class ServerUtils {
 		return noteList.stream().anyMatch(note -> note.getTitle().equals(title));
 	}
 
+	public boolean checkDuplicateTitles (String title, Note note){
+		List<Note> noteList = getNoteCollectionByNoteId(note.getId()).getNotes();
+		return noteList.stream().anyMatch(newNote -> newNote.getTitle().equals(title));
+	}
+
 	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {
 		return true;
 	}
