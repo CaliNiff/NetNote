@@ -269,6 +269,19 @@ public class NoteOverviewCtrl implements Initializable {
         displayMarkdownPreview(noteContent);
     }
 
+    public void showHighlightedNoteClicked(NoteSummary noteSummary){
+        saveSelectedNoteContent();
+        editButton.setVisible(true);
+        noteContentField.setEditable(true);
+        this.selectedNote = serverUtils.getNoteById(noteSummary.getId());
+        String noteTitle = selectedNote.getTitle();
+        String noteContent = selectedNote.getContent();
+        displayNoteContent(noteContent,noteSummary.getHighlightPointsContent());
+        displayNoteTitle(noteTitle,noteSummary.getHighlightPointsTitle());
+        displayMarkdownPreview(noteContent);
+    }
+
+
     public void saveSelectedNoteContent(){
         if(selectedNote == null) return;
         selectedNote.setContent(noteContentField.getText());
