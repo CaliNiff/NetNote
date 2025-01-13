@@ -73,7 +73,7 @@ public class NoteCollection {
 
     @Override
     public String toString() {
-        return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
+        return getCollectionName();
     }
 
     public Note getNoteById(long id) {

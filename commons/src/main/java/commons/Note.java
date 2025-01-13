@@ -68,7 +68,9 @@ public class Note {
         this.noteCollection = noteCollection;
     }
 
-    public NoteCollection getNoteCollection(NoteCollection noteCollection) {return noteCollection;}
+    public NoteCollection getNoteCollection() {
+        return this.noteCollection;
+    }
 
     public List<EmbeddedFile> getAttachedFiles(){
         return attachedFiles;

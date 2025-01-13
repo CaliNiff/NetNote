@@ -72,8 +72,10 @@ public class EditTitleCtrl {
             alertUtils.emptyNoteTitleWarning();
             return;
         }
-        if (serverUtils.checkDuplicateTitles(title)) {
+
+        if (serverUtils.checkDuplicateTitles(title, serverUtils.getAllCollectionsByName(title).get(0))) {
             alertUtils.duplicateTitleError();
+            return;
         }
 
         selectedNote.setTitle(title);

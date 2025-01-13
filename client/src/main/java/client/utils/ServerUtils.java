@@ -176,9 +176,34 @@ public class ServerUtils {
 		return true;
 	}
 
-	// TODO fix collection id
-	public boolean checkDuplicateTitles (String title){
-		List<Note> noteList = this.getNoteCollectionById(1).getNotes();
+	public void uploadFile(String name, EmbeddedFile file, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files")
+					.request(APPLICATION_JSON)
+					.post(Entity.entity(file, MediaType.APPLICATION_JSON), EmbeddedFile.class);
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't upload file");
+		}
+	}
+
+	public void deleteFile(long fileID, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files/{fileID}")
+					.resolveTemplate("id", id)
+					.resolveTemplate("fileID", fileID)
+					.request(APPLICATION_JSON)
+					.delete();
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't delete file");
+		}
+	}
+
+	public boolean checkDuplicateTitles (String title, NoteCollection collection){
+		List<Note> noteList = collection.getNotes();
 		return noteList.stream().anyMatch(note -> note.getTitle().equals(title));
 	}
 
