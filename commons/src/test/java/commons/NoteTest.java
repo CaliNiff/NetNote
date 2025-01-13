@@ -12,7 +12,6 @@ public class NoteTest {
         Note note1 = new Note();
         assertNotSame(note1,note);
         assertEquals(note,note1);
-
         note.setTitle("222");
         assertNotEquals(note,note1);
     }

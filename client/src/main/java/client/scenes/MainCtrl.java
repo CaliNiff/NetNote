@@ -22,13 +22,12 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.util.Pair;
 
-import java.util.List;
-
 public class MainCtrl {
     private Stage primaryStage;
     private Stage addNoteStage;
     private Stage editTitleStage;
     private Stage collectionOverviewStage;
+    private Stage addCollectionStage;
 
     private NoteOverviewCtrl noteOverviewCtrl;
     private Scene noteOverview;
@@ -42,6 +41,9 @@ public class MainCtrl {
     private CollectionOverviewCtrl collectionOverviewCtrl;
     private Scene collectionOverview;
 
+    private AddCollectionCtrl addCollectionCtrl;
+    private Scene addCollection;
+
     private ServerUtils serverUtils;
 
     public void initialize(Stage primaryStage,
@@ -49,7 +51,8 @@ public class MainCtrl {
                            Pair<NoteOverviewCtrl, Parent> noteOverview,
                            Pair<AddNoteCtrl, Parent> addNote,
                            Pair<EditTitleCtrl, Parent> editTitle,
-                           Pair<CollectionOverviewCtrl, Parent> collectionOverview) {
+                           Pair<CollectionOverviewCtrl, Parent> collectionOverview,
+                           Pair<AddCollectionCtrl, Parent> addCollection) {
         this.primaryStage = primaryStage;
         this.noteOverviewCtrl = noteOverview.getKey();
         this.noteOverview = new Scene(noteOverview.getValue());
@@ -59,6 +62,8 @@ public class MainCtrl {
         this.editTitle = new Scene(editTitle.getValue());
         this.collectionOverviewCtrl = collectionOverview.getKey();
         this.collectionOverview = new Scene(collectionOverview.getValue());
+        this.addCollectionCtrl = addCollection.getKey();
+        this.addCollection = new Scene(addCollection.getValue());
         this.serverUtils = serverUtils;
 
         showNoteOverview();
@@ -83,7 +88,7 @@ public class MainCtrl {
         addNoteStage.setScene(addNote);
 
         if (collectionId == 0){
-            addNoteCtrl.setCollectionTitle("<default>", collectionId);
+            addNoteCtrl.setCollectionTitle(noteOverviewCtrl.getDefaultCollectionName(), collectionId);
         }else {
             addNoteCtrl.setCollectionTitle(serverUtils.getNoteCollectionById(collectionId).getCollectionName(),
                     collectionId);
@@ -117,6 +122,7 @@ public class MainCtrl {
         collectionOverviewStage.setTitle("Edit Collections");
         collectionOverviewStage.setScene(collectionOverview);
         collectionOverviewStage.show();
+        collectionOverviewCtrl.refresh();
     }
 
     public void closeCollectionOverview(){
@@ -124,14 +130,39 @@ public class MainCtrl {
         collectionOverviewStage = null;
     }
 
+    public void showAddCollection(){
+        addCollectionStage = new Stage();
+        addCollectionStage.setTitle("Add New Collection");
+        addCollectionStage.setScene(addCollection);
+        addCollectionStage.show();
+    }
+
+    public void closeAddCollection(long id) {
+        addCollectionStage.close();
+        addCollectionStage = null;
+        if (id != -1) collectionOverviewCtrl.displayCollection(serverUtils.getNoteCollectionById(id));
+    }
+
     public void refreshOverview(){
         noteOverviewCtrl.refresh();
     }
 
+    public void refreshCollectionOverview() {
+        collectionOverviewCtrl.refresh();
+    }
+
+    public String getDefaultCollectionName() {
+        return noteOverviewCtrl.getDefaultCollectionName();
+    }
+
+    public void setDefaultCollectionName(String defaultCollectionName) {
+        noteOverviewCtrl.setDefaultCollectionName(defaultCollectionName);
+    }
+
     public void loadNoteContent(String content) {
-        noteOverviewCtrl.displayNoteContent(content, List.of());
+        noteOverviewCtrl.displayNoteContent(content);
     }
     public void loadNoteTitle(String title) {
-        noteOverviewCtrl.displayNoteTitle(title, List.of());
+        noteOverviewCtrl.displayNoteTitle(title);
     }
 }

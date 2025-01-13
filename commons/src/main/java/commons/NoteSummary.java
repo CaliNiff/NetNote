@@ -11,7 +11,7 @@ public class NoteSummary {
      * create an empty note summary with default values
      */
     public NoteSummary(){
-        id = 0;
+        id = -1;
         title = null;
         highlightPointsContent = new ArrayList<>();
         highlightPointsTitle = new ArrayList<>();
@@ -29,6 +29,12 @@ public class NoteSummary {
         highlightPointsTitle = new ArrayList<>();
     }
 
+    public NoteSummary(long id){
+        this.id = id;
+        this.title = "";
+        this.highlightPointsTitle = new ArrayList<>();
+        this.highlightPointsContent = new ArrayList<>();
+    }
 
     public NoteSummary(String title, long id,List<Range> highlightPointsTitle, 
                        List<Range> highlightPointsContent) {
