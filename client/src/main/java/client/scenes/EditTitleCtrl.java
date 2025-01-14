@@ -3,6 +3,7 @@ package client.scenes;
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
 import commons.Note;
+import commons.NoteCollection;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -72,8 +73,12 @@ public class EditTitleCtrl {
             alertUtils.emptyNoteTitleWarning();
             return;
         }
-        if (serverUtils.checkDuplicateTitles(title)) {
+
+        var collection = serverUtils.getNoteCollectionByNoteId(selectedNote.getId());
+
+        if (serverUtils.checkDuplicateTitles(title,collection)) {
             alertUtils.duplicateTitleError();
+            return;
         }
 
         selectedNote.setTitle(title);
