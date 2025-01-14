@@ -13,24 +13,24 @@ public class SearchCtrlTest {
 
 
     @Test
-    public void BasicTest() {
+    public void basicTests() {
         sut = new SearchCtrl(null,new SearchQuery("xx",true,true));
         assertEquals(List.of(new Range(1,3), new Range(4,6)), sut.allPoints(List.of(1,4)));
     }
 
     @Test
-    public void InterTwinedTest() {
+    public void intertwinedTests() {
         sut = new SearchCtrl(null,new SearchQuery("xxx ",true,true));
         assertEquals(List.of(new Range(0,6)),sut.allPoints(List.of(0,2)));
     }
 
     @Test
-    public void SuperInterTwinedTest() {
+    public void superInterTwinedTests() {
         sut = new SearchCtrl(null,new SearchQuery("xxx   ",true,true));
         assertEquals(List.of(new Range(0,10)),sut.allPoints(List.of(0,1,2,3,4)));
     }
     @Test
-    public void DisjointTest() {
+    public void disjointTests() {
         sut = new SearchCtrl(null,new SearchQuery("xxx",true,true));
         assertEquals(List.of(new Range(0,3), new Range(4,7)),sut.allPoints(List.of(0,4)));
     }

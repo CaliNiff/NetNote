@@ -16,7 +16,7 @@ public class SearchQueryTest {
     }
 
     @Test
-    void TrivialTests(){
+    void testTrivialMethods(){
 
         assertEquals("query",searchQuery.getSearchBar());
         assertEquals("Query2",searchQuery2.getSearchBar());
@@ -27,7 +27,7 @@ public class SearchQueryTest {
     }
 
     @Test
-    void IdentityTests(){
+    void testIdentity(){
         assertNotEquals(searchQuery,searchQuery2);
         assertEquals(new SearchQuery("query",true,false),searchQuery);
         assertNotEquals(searchQuery.hashCode(),searchQuery2.hashCode());
