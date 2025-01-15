@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class SearchUtilsTest {
 
     @Test
-    void searchMatchesTrueTests() {
+    void testSearchMatches_Test() {
         Assertions.assertTrue(SearchUtils.checkSearchMatch("a Example","Example",2));
         Assertions.assertTrue(SearchUtils.checkSearchMatch( " Paul", "Paul",1));
         Assertions.assertTrue(SearchUtils.checkSearchMatch( "Amogus", "Amogus",0));
@@ -17,7 +17,7 @@ public class SearchUtilsTest {
     }
 
     @Test
-    void searchMatchesFalseTests() {
+    void testSearchMatches_False() {
         Assertions.assertFalse(SearchUtils.checkSearchMatch("Example","Example",2));
         Assertions.assertFalse(SearchUtils.checkSearchMatch( " Paul", "Paul",0));
         Assertions.assertFalse(SearchUtils.checkSearchMatch( "PaulLevanovskiPlm", "PaulLevanosvki",0));
@@ -27,7 +27,7 @@ public class SearchUtilsTest {
     }
 
     @Test
-    void isWhiteSpaceTests() {
+    void testIsWhiteSpace() {
         Assertions.assertTrue(SearchUtils.isWhiteSpace(' '));
         Assertions.assertTrue(SearchUtils.isWhiteSpace('\n'));
         Assertions.assertTrue(SearchUtils.isWhiteSpace('\r'));
@@ -37,7 +37,7 @@ public class SearchUtilsTest {
     }
 
     @Test
-    void checkPrefixSuffixTrueTests(){
+    void testCheckPrefixSuffix_True(){
         Assertions.assertTrue(SearchUtils.checkPrefixSuffix("Example", "Example",0));
         Assertions.assertTrue(SearchUtils.checkPrefixSuffix(" Example ", "Example",1));
         Assertions.assertTrue(SearchUtils.checkPrefixSuffix(" Example\n", "Example",1));
@@ -48,7 +48,7 @@ public class SearchUtilsTest {
     }
 
     @Test
-    void checkPrefixSuffixFalseTests(){
+    void testCheckPrefixSuffix_False(){
         Assertions.assertFalse(SearchUtils.checkPrefixSuffix("Examples", "Example",0));
         Assertions.assertFalse(SearchUtils.checkPrefixSuffix("sExample", "Example",1));
         Assertions.assertFalse(SearchUtils.checkPrefixSuffix("notMatchExample", "Example", 3));
@@ -56,7 +56,7 @@ public class SearchUtilsTest {
     }
 
     @Test
-    void MatchCaseTest() {
+    void testMatchCase() {
         var v = SearchUtils.search("eXamPLe", "ExAmPle", true, false);
         ArrayList<Integer> v_check = new ArrayList<>(List.of());
         assertEquals(v_check, v);
@@ -75,7 +75,7 @@ public class SearchUtilsTest {
     }
 
     @Test
-    void wholeWordTest() {
+    void testWholeWord() {
         var v = SearchUtils.search("eXamPLe", "ExAmPle", true, true);
         ArrayList<Integer> v_check = new ArrayList<>(List.of());
         assertEquals(v_check, v);
@@ -98,7 +98,7 @@ public class SearchUtilsTest {
     }
 
     @Test
-    void MultipleWordsTest() {
+    void testMultipleWords() {
         var v = SearchUtils.search("ax\nEx el ex Exs", "Ex", false, false);
         ArrayList<Integer> v_check = new ArrayList<>(List.of(3, 9, 12));
         assertEquals(v_check,v);
@@ -117,7 +117,7 @@ public class SearchUtilsTest {
     }
 
     @Test
-    void edgeCaseTest() {
+    void testEdgeCases() {
         var v = SearchUtils.search("", "Test", false, false);
         ArrayList<Integer> v_check = new ArrayList<>(List.of());
         assertEquals(v_check, v);

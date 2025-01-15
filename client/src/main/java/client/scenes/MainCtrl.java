@@ -98,11 +98,11 @@ public class MainCtrl {
     }
 
     public void showEditTitle(Note selectedNote){
+        editTitleCtrl.setSelectedNote(selectedNote);
         editTitleStage = new Stage();
         editTitleStage.setTitle("Edit note title");
         editTitleStage.setScene(editTitle);
         editTitleStage.show();
-        editTitleCtrl.setSelectedNote(selectedNote);
     }
 
     public void closeEditTitle(long id){

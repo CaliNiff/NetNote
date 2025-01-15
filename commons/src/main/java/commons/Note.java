@@ -41,6 +41,27 @@ public class Note {
         attachedFiles = new ArrayList<>();
     }
 
+    public Note(String title, String content, NoteCollection noteCollection){
+        this.title = title;
+        this.content = content;
+        this.noteCollection = noteCollection;
+        attachedFiles = new ArrayList<>();
+    }
+
+
+    //These next constructors are made solely for testing
+    //Feel free to remove these comments if you ever use them anywhere else
+    public Note(String title, String content, long id) {
+        this.title = title;
+        this.content = content;
+        this.id = id;
+        attachedFiles = new ArrayList<>();
+    }
+
+    public Note(long id){
+        this.id = id;
+    }
+
     public void setTitle(String title){
         this.title = title;
     }
@@ -100,4 +121,8 @@ public class Note {
     public String toString() {
         return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
     }
+
+
+
+
 }

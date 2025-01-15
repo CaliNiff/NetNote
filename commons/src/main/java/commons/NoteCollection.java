@@ -37,6 +37,12 @@ public class NoteCollection {
         this.notes = notes;
     }
 
+    public NoteCollection(String collectionName, long id){
+        this.collectionName = collectionName;
+        this.id = id;
+        this.notes = new ArrayList<>();
+    }
+
     public void setCollectionName(String collectionName){
         this.collectionName = collectionName;
     }
