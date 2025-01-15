@@ -15,6 +15,8 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
 
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.Region?>
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="635.0" prefWidth="1191.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
    <top>
       <VBox alignment="BOTTOM_CENTER" onKeyTyped="#startSearch" prefHeight="58.0" prefWidth="639.0" style="-fx-background-color: gray;" BorderPane.alignment="CENTER">
@@ -143,7 +145,19 @@
                </font>
             </TextArea>
             <TextField />
+            <HBox spacing="10" alignment="CENTER" style="-fx-padding: 7;">
+               <ScrollPane styleClass="fileScrollBar" stylesheets="@../config/style.css" vbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-padding: 0;">
+                  <content>
+                     <HBox fx:id="fileContainer" spacing="5" alignment="CENTER_LEFT">
+                     </HBox>
+                  </content>
+               </ScrollPane>
+
+               <Region HBox.hgrow="ALWAYS" />
+               <Button fx:id="addFileButton" mnemonicParsing="false" text="+" onAction="#addFile" style="-fx-padding: 10;" />
+            </HBox>
          </children>
       </VBox>
    </center>
+
 </BorderPane>
