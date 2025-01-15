@@ -2,9 +2,9 @@ package client.scenes;
 
 import client.utils.SearchUtils;
 import client.utils.ServerUtils;
-import commons.*;
 
-import commons.SearchQuery;
+
+import commons.*;
 import jakarta.inject.Inject;
 import javafx.scene.control.TextArea;
 import javafx.scene.text.Text;
@@ -17,6 +17,7 @@ public class SearchCtrl {
     private final ServerUtils serverUtils;
     private final SearchQuery searchBar;
     private List<NoteSummary> searchList;
+    private NoteCollection noteCollection;
 
     private static String highlightPrefix = "==";
     private static String highlightSuffix = "==";
@@ -25,10 +26,18 @@ public class SearchCtrl {
      * @param serverUtils the server-client contact
      */
     @Inject
-    public SearchCtrl(ServerUtils serverUtils, SearchQuery searchBar) {
+    public SearchCtrl(ServerUtils serverUtils, SearchQuery searchBar, NoteCollection noteCollection) {
         this.serverUtils = serverUtils;
         this.searchBar = searchBar;
+        this.noteCollection = noteCollection;
         searchList = new ArrayList<>();
+    }
+    /**
+     * get the list of search matches found
+     * @return the list
+     */
+    public List<NoteSummary> getSearchList() {
+        return searchList;
     }
 
     public static TextFlow createHighlightedLabel(String content, List<Range> highlights) {
@@ -69,7 +78,6 @@ public class SearchCtrl {
         textFlow.getChildren().addAll(textFlow1.getChildren());
         return textFlow1;
     }
-
     public static String highlightCover(String text) {
         return highlightPrefix + text + highlightSuffix;
     }
@@ -81,35 +89,23 @@ public class SearchCtrl {
         textArea.deselect();
     }
 
-    /**
-     * get the list of search matches found
-     * @return the list
-     */
-    public List<NoteSummary> getSearchList() {
-        return searchList;
-    }
+
 
     /**
      * modifies the list of notes on the front end depending on the search input
      */
     void search() {
         searchList = new ArrayList<>();
-
-        List<NoteCollection> noteList = serverUtils.getAllCollections();
-        for (NoteCollection noteCollection : noteList) {
-            List<Note> notes = noteCollection.getNotes();
-            for (Note note : notes) {
-                List<Integer> resultTitle = SearchUtils.search(note.getTitle(), searchBar);
-                List<Integer> resultContent = SearchUtils.search(note.getContent(), searchBar);
-                if (!resultTitle.isEmpty() || !resultContent.isEmpty()) {
-                    note.setTitle(note.getTitle() + " (" + (resultTitle.size() + resultContent.size()) + " found)");
-                    NoteSummary noteSummary = new NoteSummary(note,allPoints(resultTitle),allPoints(resultContent));
-                    searchList.add(noteSummary);
-                }
+        List<Note> notes = noteCollection.getNotes();
+        for (Note note : notes) {
+            List<Integer> resultTitle = SearchUtils.search(note.getTitle(), searchBar);
+            List<Integer> resultContent = SearchUtils.search(note.getContent(), searchBar);
+            if (!resultTitle.isEmpty() || !resultContent.isEmpty()) {
+                note.setTitle(note.getTitle() + " (" + (resultTitle.size() + resultContent.size()) + " found)");
+                NoteSummary noteSummary = new NoteSummary(note,allPoints(resultTitle),allPoints(resultContent));
+                searchList.add(noteSummary);
             }
         }
-        //For now this just takes the first NoteCollection it finds (i.e. Main Collection)
-        //TODO: modify the code below to work for multiple note collections once they're implemented
     }
 
     List<Range> allPoints(List <Integer> startingPoints)

@@ -11,6 +11,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+import java.util.List;
+
 public class EditTitleCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
@@ -35,6 +37,7 @@ public class EditTitleCtrl {
 
     @FXML
     public void initialize() {
+        noteTitle.setPromptText(getTitle());
         noteTitle.setText(getTitle());
         noteTitle.sceneProperty().addListener((_, _, newValue) -> {
             if (newValue != null) {
@@ -75,7 +78,6 @@ public class EditTitleCtrl {
         }
 
         var collection = serverUtils.getNoteCollectionByNoteId(selectedNote.getId());
-
         if (serverUtils.checkDuplicateTitles(title,collection)) {
             alertUtils.duplicateTitleError();
             return;

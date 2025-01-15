@@ -142,6 +142,8 @@ public class NoteOverviewCtrl implements Initializable {
                 newScene.setOnKeyPressed(this::handleKeyPress);
             }
         });
+
+        searchBar.setPromptText("Search for notes inside this collection...");
     }
 
     public void handleKeyPress(KeyEvent event) {
@@ -319,12 +321,14 @@ public class NoteOverviewCtrl implements Initializable {
     public void startSearch() {
         refresh();
         if (searchBar.getCharacters().toString().isEmpty()) {
+
             return;
         }
         SearchCtrl searchCtrl = new SearchCtrl(serverUtils,
                 new SearchQuery(searchBar.getCharacters().toString(),
                                 matchCase.isSelected(),
-                                matchWholeWord.isSelected()));
+                                matchWholeWord.isSelected()),
+                serverUtils.getNoteCollectionById(selectedCollectionId));
         searchCtrl.search();
         noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }

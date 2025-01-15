@@ -6,13 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import server.database.INoteCollectionRepository;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.mockito.Mockito.*;
@@ -37,7 +36,6 @@ public class NoteCollectionControllerTest {
     void setup() {
         collection1 = new NoteCollection("Collection 1",1);
         collection2 = new NoteCollection("Collection 2",2);
-
         MockitoAnnotations.openMocks(this);
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
@@ -77,7 +75,7 @@ public class NoteCollectionControllerTest {
 
     @Test
     void testGetCollectionsByName() throws Exception {
-        when(repo.findAllByCollectionName("Collection 1")).thenReturn(Arrays.asList(collection1));
+        when(repo.findAllByCollectionName("Collection 1")).thenReturn(Collections.singletonList(collection1));
 
         mockMvc.perform(get("/api/collection/search")
                         .param("query", "Collection 1"))
