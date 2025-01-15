@@ -1,8 +1,7 @@
 package commons;
 
-
-
 import jakarta.persistence.*;
+
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -25,7 +24,7 @@ public class EmbeddedFile {
         // for object mapper
     }
 
-    public EmbeddedFile(String name, String type, MultipartFile content){
+    public EmbeddedFile(String name, String type){
         this.name = name;
         this.type = type;
     }

@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.ConnectException;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.rmi.server.ExportException;
 import java.util.ArrayList;
@@ -23,20 +24,32 @@ import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.GenericType;
+import org.springframework.web.multipart.MultipartFile;
 
 public class FileUtils {
 
     private static final String SERVER = "http://localhost:8080/";
     private static final String downloadPath = System.getProperty("user.home") + "/Downloads";
 
-    public void uploadFile(EmbeddedFile file, long noteID){
+    public void uploadFile(File file, long noteID){
+
+        String name = file.getName();
+        String extension = "";
+        int lastDotIndex = name.lastIndexOf('.');
+        if (lastDotIndex > 0 && lastDotIndex < name.length() - 1) {
+            extension = name.substring(lastDotIndex + 1);
+        }
+        name = (lastDotIndex > 0) ? name.substring(0, lastDotIndex) : name;
+
         try {
-            ClientBuilder.newClient(new ClientConfig())
+            Response s = ClientBuilder.newClient(new ClientConfig())
                     .target(SERVER)
-                    .path("api/files/{noteID}")
+                    .path("api/files/upload/{noteID}/{name}/{extension}")
                     .resolveTemplate("noteID", noteID)
-                    .request(APPLICATION_JSON)
-                    .post(Entity.entity(file, MediaType.APPLICATION_JSON), EmbeddedFile.class);
+                    .resolveTemplate("name", name)
+                    .resolveTemplate("extension", extension)
+                    .request(MediaType.APPLICATION_JSON)
+                    .post(Entity.entity(Files.readAllBytes(file.toPath()), MediaType.APPLICATION_OCTET_STREAM));
         } catch (Exception e){
             System.out.println("Sorry, couldn't upload file");
         }
@@ -67,9 +80,11 @@ public class FileUtils {
 
         // Save the file locally
         byte[] fileContent = response.readEntity(byte[].class);
-        File outputFile = new File(downloadPath, file.getFileName() + file.getFileType());
+        System.out.println(fileContent.length);
+        File outputFile = new File(downloadPath, file.getFileName() + "." + file.getFileType());
         try (FileOutputStream outputStream = new FileOutputStream(outputFile)) {
             outputStream.write(fileContent);
+            System.out.println("The file was downloaded");
         } catch (Exception e) {
             System.out.print("Couldn't save the file you requested");
         }
@@ -84,9 +99,9 @@ public class FileUtils {
                     .resolveTemplate("noteID", noteID)
                     .resolveTemplate("fileID", file.getId())
                     .request(APPLICATION_JSON)
-                    .put(Entity.entity(newName, MediaType.APPLICATION_JSON), Note.class);
+                    .put(Entity.entity(newName, MediaType.TEXT_PLAIN), Note.class);
         } catch (Exception e){
-            System.out.println("Sorry, couldn't delete file");
+            System.out.println(e.getMessage());
         }
     }
 }
