@@ -26,3 +26,7 @@ h2 {
     margin-bottom: 15px;
     color: #34495e;
 }
+
+.fileScrollBar .scroll-bar {
+    -fx-pref-height: 4px;
+}
