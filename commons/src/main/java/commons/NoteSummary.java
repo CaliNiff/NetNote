@@ -1,5 +1,7 @@
 package commons;
-import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Objects;
 
 //This class exists to avoid sending the content of the notes where only the title and id is requested
 public class NoteSummary {

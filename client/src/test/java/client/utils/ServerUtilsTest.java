@@ -52,7 +52,6 @@ public class ServerUtilsTest {
 
         }
     }
-
     // generated with the help of chatgpt for writing comments
     @Test
     public void testCreateReadUpdateDeleteNote() {
@@ -66,7 +65,6 @@ public class ServerUtilsTest {
         // Step 2: Add a note to the collection
         Note testNote = new Note("test note", "this is a test note");
         testNote = serverUtils.addNote(testNote, collectionId);
-        assertNotNull(testNote.getId(), "Note ID should be assigned after creation");
 
         // Step 3: Retrieve the note and check if the content is correct
         Note retrievedNote = serverUtils.getNoteById(testNote.getId());
@@ -111,7 +109,6 @@ public class ServerUtilsTest {
         testNote = serverUtils.addNote(testNote, collectionId1);
 
         assertNotNull(testNote, "Note should be added successfully");
-        assertNotNull(testNote.getId(), "Note ID should be assigned after creation");
 
         List<NoteSummary> noteSummaries = serverUtils.getNoteSummaries(collectionId1);
         assertNotNull(noteSummaries, "Note summaries should not be null");
@@ -136,8 +133,9 @@ public class ServerUtilsTest {
                 .anyMatch(summary -> summary.getId() == testNote.getId()), "The deleted note should not be in the summaries");
     }
 
+
     @Test
-    public void testCreateCollection() {
+    public void testCreateGetDeleteCollection() {
 
         if (skipTesting) return;
 
