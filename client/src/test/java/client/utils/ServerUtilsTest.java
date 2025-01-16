@@ -94,14 +94,14 @@ public class ServerUtilsTest {
         // Step 5: Update the note's date
         Date date = new Date();
         testNote.setDate(date);
-        for (int i=1; i<=10000; i++){} // wait some time, wait method kinda breaks this for some reason
+        for (int i=1; i<=50000; i++){} // wait some time, wait method kinda breaks this for some reason
         updatedNote = serverUtils.updateNote(testNote.getId(), testNote);
         assertNotNull(updatedNote, "Updated note should not be null");
         assertEquals(date,updatedNote.getDate(), "Note's last modified date should be updated");
 
         // Step 5a: Don't allow outdated changes on the Note
         date = new Date();
-        for (int i=1; i<=10000; i++){}
+        for (int i=1; i<=50000; i++){}
         testNote.setContentWithTimestamp("updatedContent");
         updatedNote = serverUtils.updateNote(testNote.getId(), testNote);
         testNote.setContent("outdatedContent");
