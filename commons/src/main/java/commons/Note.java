@@ -12,6 +12,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
@@ -63,6 +64,14 @@ public class Note {
         this.title = title;
         this.content = content;
         this.noteCollection = noteCollection;
+        attachedFiles = new ArrayList<>();
+        date = new Date();
+    }
+    public Note(String title, String content, NoteCollection noteCollection, long id){
+        this.title = title;
+        this.content = content;
+        this.noteCollection = noteCollection;
+        this.id = id;
         attachedFiles = new ArrayList<>();
         date = new Date();
     }
@@ -171,8 +180,11 @@ public class Note {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Note note = (Note) o;
+        return getId() == note.getId();
     }
 
     @Override

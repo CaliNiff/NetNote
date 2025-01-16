@@ -90,14 +90,7 @@ public class NoteOverviewCtrl implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        Timer timer = new Timer();
-
-        TimerTask task = new TimerTask() {
-            @Override
-            public void run() {
-                System.out.println("Method executed: " + System.currentTimeMillis());
-            }
-        };
+        //Timer timer = new Timer();
         setupCollections();
         refresh();
         loadCss(ConfigUtils.readCss());
@@ -298,8 +291,14 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE DISPLAY FUNCTIONS
      */
     public void edit(){
-        mainCtrl.showEditTitle(selectedNote);
-        refresh();
+        selectedNote = serverUtils.getNoteById(selectedNote.getId());
+        if (selectedNote == null){
+            noteDeleted();
+        }
+        else {
+            mainCtrl.showEditTitle(selectedNote);
+            refresh();
+        }
     }
 
     public void displayNoteContent(String content) {
@@ -333,6 +332,12 @@ public class NoteOverviewCtrl implements Initializable {
         if(charCountSinceUpdate < 10) return;
         charCountSinceUpdate = 0;
         saveSelectedNoteContent();
+        if (selectedNote == null){
+            noteDeleted();
+        }
+        else{
+            showNoteClicked(selectedNote.getId());
+        }
     }
 
     /**
@@ -373,15 +378,27 @@ public class NoteOverviewCtrl implements Initializable {
         editButton.setVisible(true);
         noteContentField.setEditable(true);
         this.selectedNote = serverUtils.getNoteById(noteId);
-        String noteTitle = selectedNote.getTitle();
-        String noteContent = selectedNote.getContent();
-        displayNoteContent(noteContent);
-        displayNoteTitle(noteTitle);
-        displayMarkdownPreview(noteContent);
-        displayNoteContent(noteContent, List.of());
-        displayNoteTitle(noteTitle, List.of());
-        displayMarkdownPreview(noteContent);
-        updateFileList();
+        if (selectedNote != null) {
+            String noteTitle = selectedNote.getTitle();
+            String noteContent = selectedNote.getContent();
+            displayNoteContent(noteContent);
+            displayNoteTitle(noteTitle);
+            displayMarkdownPreview(noteContent);
+            displayNoteContent(noteContent);
+            displayNoteTitle(noteTitle);
+            displayMarkdownPreview(noteContent);
+            updateFileList();
+        }
+        else{
+            noteDeleted();
+        }
+    }
+
+    public void noteDeleted(){
+        AlertUtils alert = new AlertUtils();
+        alert.noteRemovedAlert();
+        refresh();
+        showWelcomeMessage();
     }
 
     public void showHighlightedNoteClicked(NoteSummary noteSummary){
@@ -402,7 +419,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void saveSelectedNoteContent(){
         if(selectedNote == null) return;
         selectedNote.setContent(noteContentField.getText());
-        serverUtils.updateNote(selectedNote.getId(),selectedNote);
+        selectedNote = serverUtils.updateNoteContent(selectedNote.getId(),selectedNote);
     }
 
     public void showWelcomeMessage(){

@@ -54,7 +54,9 @@ public class ServerUtils {
 				.request(APPLICATION_JSON)
 				.get(Note.class);
 	}
-
+	public List<Note> getNotesByCollectionId(long collectionId) {
+		return getNoteCollectionById(collectionId).getNotes();
+	}
 	public Note addNote(Note note, long collectionId) {
 		if (!collectionExists(collectionId)) {
 			throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
@@ -68,15 +70,34 @@ public class ServerUtils {
 	}
 
 	public Note updateNote(long id, Note note){
-		if (getNoteById(id).getDate().before(note.getDate())) {
-			return ClientBuilder.newClient(new ClientConfig())
-					.target(SERVER)
-					.path("api/notes/{id}")
-					.resolveTemplate("id", id)
-					.request(APPLICATION_JSON)
-					.put(Entity.entity(note, APPLICATION_JSON), Note.class);
+		Note serverNote = getNoteById(id);
+		if (serverNote != null) {
+			if (serverNote.getDate().before(note.getDate())) {
+				return ClientBuilder.newClient(new ClientConfig())
+						.target(SERVER)
+						.path("api/notes/{id}")
+						.resolveTemplate("id", id)
+						.request(APPLICATION_JSON)
+						.put(Entity.entity(note, APPLICATION_JSON), Note.class);
+			}
 		}
-		return getNoteById(id);
+		return serverNote;
+	}
+	public Note updateNoteContent(long id, Note note){
+		Note serverNote = getNoteById(id);
+		if (serverNote != null) {
+			if (serverNote.getDate().before(note.getDate())) {
+				serverNote.setContent(note.getContent());
+				note = serverNote;
+				return ClientBuilder.newClient(new ClientConfig())
+						.target(SERVER)
+						.path("api/notes/{id}")
+						.resolveTemplate("id", id)
+						.request(APPLICATION_JSON)
+						.put(Entity.entity(note, APPLICATION_JSON), Note.class);
+			}
+		}
+		return serverNote;
 	}
 	public void updateNoteTitle(long id, String title) {
 		ClientBuilder.newClient(new ClientConfig())
