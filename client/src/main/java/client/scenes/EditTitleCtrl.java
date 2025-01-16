@@ -77,8 +77,7 @@ public class EditTitleCtrl {
             return;
         }
 
-        var collection = serverUtils.getNoteCollectionByNoteId(selectedNote.getId());
-        if (serverUtils.checkDuplicateTitles(title,collection)) {
+        if (serverUtils.checkDuplicateTitles(title,  selectedNote)) {
             alertUtils.duplicateTitleError();
             return;
         }

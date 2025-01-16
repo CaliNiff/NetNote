@@ -74,6 +74,8 @@ public class MainCtrl {
         primaryStage.setOnCloseRequest(event -> {
             noteOverviewCtrl.saveSelectedNoteContent();
         });
+        serverUtils.removeTag(2L);
+
     }
 
     public void showNoteOverview(){

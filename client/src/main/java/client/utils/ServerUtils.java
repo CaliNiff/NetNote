@@ -22,10 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import commons.EmbeddedFile;
-import commons.Note;
-import commons.NoteCollection;
-import commons.NoteSummary;
+import commons.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
@@ -170,6 +167,33 @@ public class ServerUtils {
 				.get(NoteCollection.class);
 	}
 
+	public Tag addTag(Tag tag){
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/tags")
+				.request(APPLICATION_JSON)
+				.post(Entity.entity(tag, APPLICATION_JSON), Tag.class);
+	}
+
+	public Response removeTag(Long noteId, String tagName) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/tags/{noteId}/{tagName}")
+				.resolveTemplate("noteId", noteId)
+				.resolveTemplate("tagName", tagName)
+				.request(APPLICATION_JSON)
+				.delete();
+	}
+
+	public Response removeTag(Long noteId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/tags/{noteId}")
+				.resolveTemplate("noteId", noteId)
+				.request(APPLICATION_JSON)
+				.delete();
+	}
+
 	public boolean isServerAvailable() {
 		try {
 			ClientBuilder.newClient(new ClientConfig()) //
@@ -213,6 +237,11 @@ public class ServerUtils {
 	public boolean checkDuplicateTitles (String title, NoteCollection collection){
 		List<Note> noteList = collection.getNotes();
 		return noteList.stream().anyMatch(note -> note.getTitle().equals(title));
+	}
+
+	public boolean checkDuplicateTitles (String title, Note note){
+		List<Note> noteList = getNoteCollectionByNoteId(note.getId()).getNotes();
+		return noteList.stream().anyMatch(newNote -> newNote.getTitle().equals(title));
 	}
 
 	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {
