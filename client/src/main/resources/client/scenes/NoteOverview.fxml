@@ -13,6 +13,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
@@ -161,6 +162,12 @@
                         <Font size="24.0" />
                      </font>
                   </TextArea>
+                  <HBox prefHeight="70.0">
+                     <children>
+                        <Region />
+                        <Button fx:id="addFileButton" mnemonicParsing="false" onAction="#addFile" text="Button" />
+                     </children>
+                  </HBox>
                </children>
             </VBox>
             <WebView fx:id="markdownPreview" prefHeight="562.0" prefWidth="273.0" />
