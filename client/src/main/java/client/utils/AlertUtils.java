@@ -5,6 +5,8 @@ import commons.NoteSummary;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 
+import java.util.Optional;
+
 public class AlertUtils {
     public void confirmNoteDeletionAlert(NoteSummary note, Runnable onConformation){
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
@@ -111,4 +113,17 @@ public class AlertUtils {
         alert.setContentText(message);
         alert.showAndWait();
     }
+
+    public static boolean deleteFileAlert(String name) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Delete confirmation");
+        alert.setHeaderText("Are you sure you want to delete " + name + "?");
+
+        Optional<ButtonType> answer = alert.showAndWait();
+        if (!answer.isEmpty() && answer.get() == ButtonType.OK) {
+            return true;
+        }
+        return false;
+    }
+
 }

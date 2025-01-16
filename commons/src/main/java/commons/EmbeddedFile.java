@@ -24,7 +24,7 @@ public class EmbeddedFile {
         // for object mapper
     }
 
-    public EmbeddedFile(String name, String type, MultipartFile content){
+    public EmbeddedFile(String name, String type){
         this.name = name;
         this.type = type;
     }

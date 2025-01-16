@@ -31,8 +31,9 @@ public class FileController {
         this.repo = repo;
     }
 
-    @PostMapping("/{noteId}")
-    public ResponseEntity<Note> uploadFile(@RequestBody MultipartFile file, @PathVariable long noteId) {
+    @PostMapping("/upload/{noteId}/{name}/{extension}")
+    public ResponseEntity<Note> uploadFile(@RequestBody byte[] file, @PathVariable long noteId,
+                                           @PathVariable String name, @PathVariable String extension) {
         Optional<Note> myNote = repo.findById(noteId);
         if(myNote.isEmpty()) return ResponseEntity.notFound().build();
 
@@ -43,17 +44,18 @@ public class FileController {
         if(!path.exists())
             path.mkdirs();
 
-        EmbeddedFile correspondingEmbeddedFile = new EmbeddedFile();
-        String fileName = String.valueOf(correspondingEmbeddedFile.getId());
-        Path filePath = Paths.get(directory + fileName);
-
+        EmbeddedFile correspondingEmbeddedFile = new EmbeddedFile(name, extension);
+        note.getAttachedFiles().add(correspondingEmbeddedFile);
+        repo.save(note);
+        correspondingEmbeddedFile = note.getAttachedFiles().getLast();
+        System.err.println(correspondingEmbeddedFile.getId());
+        Path filePath = Paths.get(directory + correspondingEmbeddedFile.getId());
+        System.err.println(filePath);
         try {
-            Files.write(filePath, file.getBytes());
+            Files.write(filePath, file);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
-        note.getAttachedFiles().add(correspondingEmbeddedFile);
         return ResponseEntity.ok(repo.save(note));
     }
 
@@ -64,7 +66,7 @@ public class FileController {
             return ResponseEntity.notFound().build();
         }
         Note note = myNote.get();
-        Path filePath = Paths.get("/files/" + noteId + "/" + fileID);
+        Path filePath = Paths.get("files/" + noteId + "/" + fileID);
 
         try {
             Files.deleteIfExists(filePath);
@@ -78,8 +80,10 @@ public class FileController {
 
     @GetMapping("/get/{noteId}/{fileID}")
     public ResponseEntity<byte[]> getFile(@PathVariable long noteId, @PathVariable long fileID) {
-        Path filePath = Paths.get("/files/" + noteId + "/" + fileID);
+        Path filePath = Paths.get("files/" + noteId + "/" + fileID);
+
         try {
+            System.err.println(filePath);
             byte[] fileContent = Files.readAllBytes(filePath);
             return ResponseEntity.ok().body(fileContent);
         }catch (Exception e) {
@@ -87,10 +91,10 @@ public class FileController {
         }
     }
 
-    @PutMapping("/name/{nodeId}/{fileID}")
-    public ResponseEntity<Note> updateName(@PathVariable long noteId, @PathVariable long fileID,
+    @PutMapping("/name/{noteID}/{fileID}")
+    public ResponseEntity<Note> updateName(@PathVariable long noteID, @PathVariable long fileID,
                                            @RequestBody String newName) {
-        Optional <Note> myNote = repo.findById(noteId);
+        Optional <Note> myNote = repo.findById(noteID);
         if (myNote.isEmpty()) {
             return ResponseEntity.notFound().build();
         }

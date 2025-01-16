@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.utils.AlertUtils;
 import client.utils.ConfigUtils;
+import client.utils.FileUtils;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
@@ -11,15 +12,24 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.web.WebEngine;
 import javafx.scene.text.TextFlow;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebView;
 import org.checkerframework.checker.units.qual.C;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
 
+import java.io.File;
 import java.net.URL;
 import java.util.*;
 
@@ -28,6 +38,7 @@ public class NoteOverviewCtrl implements Initializable {
     private final ServerUtils serverUtils;
     private final AlertUtils alertUtils;
     private Note selectedNote;
+    private final FileUtils fileUtils;
     // TODO remove this when collection behavior is implemented
     private long mainCollectionId;
 
@@ -54,6 +65,10 @@ public class NoteOverviewCtrl implements Initializable {
     private Label noteTitleField;
     @FXML
     private Button editButton;
+    @FXML
+    private HBox fileContainer;
+    @FXML
+    private Button addFileButton;
 
     @FXML
     private ChoiceBox<String> collectionSelector;
@@ -69,10 +84,12 @@ public class NoteOverviewCtrl implements Initializable {
      * INJECTIONS
      */
     @Inject
-    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
+    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils,
+                            FileUtils fileUtils) {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
         this.alertUtils = alertUtils;
+        this.fileUtils = fileUtils;
         tagsSelected = new ArrayList<>();
     }
 
@@ -147,6 +164,8 @@ public class NoteOverviewCtrl implements Initializable {
                 newScene.setOnKeyPressed(this::handleKeyPress);
             }
         });
+
+        searchBar.setPromptText("Search for notes inside this collection...");
     }
 
     public void handleKeyPress(KeyEvent event) {
@@ -327,6 +346,7 @@ public class NoteOverviewCtrl implements Initializable {
             showWelcomeMessage();
         });
         this.selectedNote = null;
+        updateFileList();
     }
 
 
@@ -387,12 +407,14 @@ public class NoteOverviewCtrl implements Initializable {
     public void startSearch() {
         refresh();
         if (searchBar.getCharacters().toString().isEmpty()) {
+
             return;
         }
         SearchCtrl searchCtrl = new SearchCtrl(serverUtils,
                 new SearchQuery(searchBar.getCharacters().toString(),
                                 matchCase.isSelected(),
-                                matchWholeWord.isSelected()));
+                                matchWholeWord.isSelected()),
+                serverUtils.getNoteCollectionById(selectedCollectionId));
         searchCtrl.search();
         noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }
@@ -421,6 +443,7 @@ public class NoteOverviewCtrl implements Initializable {
         displayNoteContent(noteContent, List.of());
         displayNoteTitle(noteTitle, List.of());
         displayMarkdownPreview(noteContent);
+        updateFileList();
     }
 
     public void showHighlightedNoteClicked(NoteSummary noteSummary){
@@ -433,6 +456,7 @@ public class NoteOverviewCtrl implements Initializable {
         displayNoteContent(noteContent,noteSummary.getHighlightPointsContent());
         displayNoteTitle(noteTitle,noteSummary.getHighlightPointsTitle());
         displayMarkdownPreview(noteContent);
+        updateFileList();
     }
 
 
@@ -449,6 +473,7 @@ public class NoteOverviewCtrl implements Initializable {
         displayNoteTitle(hardCodedTestNote.getTitle());
         editButton.setVisible(false);
         noteContentField.setEditable(false);
+        addFileButton.setVisible(false);
     }
 
     /**
@@ -456,5 +481,88 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void handleCollectionSelect(ActionEvent event) {
         refresh();
+    }
+
+    /**
+     * EMBEDDED FILES FUNCTIONS
+     */
+    public void addFile(){
+        if(selectedNote == null) return;
+        FileChooser fileChooser = new FileChooser();
+        File file = fileChooser.showOpenDialog(new Stage());
+        if(file == null) return;
+        fileUtils.uploadFile(file, selectedNote.getId());
+        showNoteClicked(selectedNote.getId());
+    }
+
+    public void updateFileList() {
+        fileContainer.getChildren().clear();
+        if(selectedNote == null) {
+            addFileButton.setVisible(false);
+            return;
+        }else{
+            addFileButton.setVisible(true);
+        }
+        for (EmbeddedFile file : selectedNote.getAttachedFiles()) {
+            Label label = new Label(file.getFileName() + "." + file.getFileType());
+            label.setStyle("-fx-background-color: white; -fx-border-color: white; -fx-border-radius: 10; -fx-background-radius: 10;");
+            label.setOnMouseClicked(e -> {
+                fileUtils.downloadFile(selectedNote.getId(), file);
+                showNoteClicked(selectedNote.getId());
+            });
+
+            Image editImage = new Image("/client/icons/iconita.png");
+            Image removeImage = new Image("/client/icons/remove-button.png");
+            ImageView editIcon = new ImageView(editImage);
+            ImageView removeIcon = new ImageView(removeImage);
+
+
+            editIcon.setFitHeight(25);
+            editIcon.setFitWidth(25);
+            StackPane editContainer = new StackPane(editIcon);
+            editContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+            editContainer.setOnMouseClicked(e -> {
+                editFileName(file);
+                showNoteClicked(selectedNote.getId());
+            });
+
+            removeIcon.setFitWidth(25);
+            removeIcon.setFitHeight(25);
+            StackPane removeContainer = new StackPane(removeIcon);
+            removeContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+            removeContainer.setOnMouseClicked(e -> {
+                deleteFile(file);
+                showNoteClicked(selectedNote.getId());
+            });
+
+            editIcon.setFocusTraversable(true);
+            removeIcon.setFocusTraversable(true);
+
+            HBox fileView = new HBox(0, label, editContainer, removeContainer);
+            fileView.setPadding(new Insets(4, 10, 4, 10));
+            fileView.setAlignment(Pos.CENTER_LEFT);
+            fileView.setBackground(new Background(new BackgroundFill(Color.WHITE, new CornerRadii(15), null)));
+            fileContainer.getChildren().add(fileView);
+        }
+    }
+
+    public void editFileName(EmbeddedFile file) {
+        TextInputDialog dialog = new TextInputDialog(file.getFileName());
+        dialog.setTitle("Edit the name of the file");
+        dialog.setHeaderText("Edit the name of the file");
+        dialog.setContentText("Enter new file name:");
+
+        dialog.showAndWait().ifPresent(newName -> {
+            fileUtils.changeFileName(file, selectedNote.getId(), newName);
+            showNoteClicked(selectedNote.getId());
+        });
+    }
+
+    public void deleteFile(EmbeddedFile file) {
+        boolean response = AlertUtils.deleteFileAlert(file.getFileName() + "." + file.getFileType());
+        if(response){
+            fileUtils.deleteFile(file, selectedNote.getId());
+        }
+
     }
 }
