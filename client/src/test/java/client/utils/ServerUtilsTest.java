@@ -209,6 +209,7 @@ public class ServerUtilsTest {
 
     @Test
     public void testGetNotesByCollectionId(){
+        if (skipTesting) return;
         String collectionName = "ExampleCollection";
         long collectionId = serverUtils.createCollection(collectionName);
         NoteCollection noteCollection = new NoteCollection(collectionName, collectionId);
