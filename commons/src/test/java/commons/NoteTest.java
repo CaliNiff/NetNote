@@ -2,6 +2,7 @@ package commons;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -59,5 +60,22 @@ public class NoteTest {
         assertEquals("title",note.getTitle());
         assertEquals("content",note.getContent());
         assertEquals(3,note.getId());
+    }
+
+    @Test
+    void testAllTheDateBs() {
+        Date referenceDate = new Date();
+        for (int i=1; i<=10000; i++) {} // wait a bit except the wait method is not working for some reason
+        Note note = new Note("xxx","yyy",new Date());
+
+        note.setContentWithTimestamp("content");
+        assertEquals("content",note.getContent());
+        note.setContentWithPriority("anotherContent",referenceDate);
+        assertNotEquals("anotherContent",note.getContent());
+
+        Date currentDate = note.getDate();
+
+        note.setContent("xxx");
+        assertEquals(currentDate, note.getDate());
     }
 }

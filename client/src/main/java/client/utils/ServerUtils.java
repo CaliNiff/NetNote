@@ -68,12 +68,15 @@ public class ServerUtils {
 	}
 
 	public Note updateNote(long id, Note note){
-		return ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER)
-				.path("api/notes/{id}")
-				.resolveTemplate("id", id)
-				.request(APPLICATION_JSON)
-				.put(Entity.entity(note, APPLICATION_JSON), Note.class);
+		if (getNoteById(id).getDate().before(note.getDate())) {
+			return ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}")
+					.resolveTemplate("id", id)
+					.request(APPLICATION_JSON)
+					.put(Entity.entity(note, APPLICATION_JSON), Note.class);
+		}
+		return getNoteById(id);
 	}
 	public void updateNoteTitle(long id, String title) {
 		ClientBuilder.newClient(new ClientConfig())

@@ -20,7 +20,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.web.WebEngine;
-import javafx.scene.text.TextFlow;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebView;
@@ -29,10 +28,7 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.net.URL;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Objects;
-import java.util.ResourceBundle;
+import java.util.*;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
@@ -94,6 +90,14 @@ public class NoteOverviewCtrl implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        Timer timer = new Timer();
+
+        TimerTask task = new TimerTask() {
+            @Override
+            public void run() {
+                System.out.println("Method executed: " + System.currentTimeMillis());
+            }
+        };
         setupCollections();
         refresh();
         loadCss(ConfigUtils.readCss());
@@ -204,11 +208,10 @@ public class NoteOverviewCtrl implements Initializable {
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
-        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0) {
-            if(event.getCode() == KeyCode.UP){
+        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0){
+            if (event.getCode() == KeyCode.UP) {
                 editButton.requestFocus();
-            }
-            else if(event.getCode() == KeyCode.LEFT){
+            } else if (event.getCode() == KeyCode.LEFT) {
                 noteListView.requestFocus();
             }
         }
@@ -323,7 +326,10 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void handleContentChange(){
+        if (this.selectedNote == null)
+            return;
         charCountSinceUpdate++;
+        selectedNote.setDate(new Date());
         if(charCountSinceUpdate < 10) return;
         charCountSinceUpdate = 0;
         saveSelectedNoteContent();
@@ -379,7 +385,8 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void showHighlightedNoteClicked(NoteSummary noteSummary){
-        saveSelectedNoteContent();
+        if (!noteSummary.equals(selectedNote))
+            saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
         this.selectedNote = serverUtils.getNoteById(noteSummary.getId());
