@@ -4,15 +4,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
 import jakarta.persistence.*;
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
@@ -187,9 +184,14 @@ public class Note {
         return getId() == note.getId();
     }
 
+    /**
+     * hash-code is basically pointless since we already have an id as a primary key
+     * but for convention's sake, we will just hash it by doing a modulo with a big prime number
+     * @return the hash code (which is just an int version of the id)
+     */
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        return (int)(id % 1000000007);
     }
 
     @Override

@@ -28,19 +28,18 @@ public class NoteTest {
 
     @Test
     void testIdentity(){
-        Note note = new Note("otherNote","otherContent");
-        Note note1 = new Note("theTitle","theContent");
-        assertNotEquals(note,note1);
+        Note note = new Note("otherNote","otherContent",1);
+        Note note1 = new Note("theTitle","theContent",2);
 
-        note.setTitle("theTitle");
-        note.setContent("theContent");
-        note.setId(note1.getId());
-        note.setNoteCollection(note1.getNoteCollection());
-        assertNotSame(note1,note);
-        assertEquals(note,note1);
-        note.setTitle("222");
+        assertNotSame(note,note1);
         assertNotEquals(note,note1);
         assertNotEquals(note.hashCode(),note1.hashCode());
+        note1.setId(1);
+        assertEquals(note,note1); // technically, only the id should separate notes between each other
+
+        note.setTitle("222");
+        assertEquals(note,note1);
+        assertEquals(note.hashCode(),note1.hashCode());
 
         note.setTitle(note1.getTitle());
         assertEquals(note.hashCode(),note1.hashCode());
