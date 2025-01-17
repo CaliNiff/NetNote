@@ -88,11 +88,11 @@ Mees has started the language switch.
 Assigning this weeks tasks** (10 min)
 **Summarize action points (by minute taker)**: Who, what, when? (3 mins)
 		
-		Calin will try fixing the bugs.
+Calin will try fixing the bugs.
 		
-		Everyone else should continue working on their chosen features and try to break down the code they wrote in the past.
+Everyone else should continue working on their chosen features and try to break down the code they wrote in the past.
 		
-		Everyone should be responsible to test their own stuff.
+Everyone should be responsible for testing their own stuff.
 		
 ### Ending
 - Feedback round: What went well and what can be improved next time?
