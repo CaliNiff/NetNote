@@ -126,4 +126,7 @@ public class AlertUtils {
         return false;
     }
 
+    public void noteRemovedAlert() {
+        showWarningAlert("Note Does Not Exist Anymore", "Please select another note.");
+    }
 }
