@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 
+import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -72,25 +73,59 @@ public class ServerUtilsTest {
         assertEquals("test note", retrievedNote.getTitle(), "Note title should match");
 
         // Step 4: Update the note's title
-        testNote.setTitle("Updated Title");
-        Note updatedNote = serverUtils.updateNote(testNote.getId(), testNote);
-        assertNotNull(updatedNote, "Updated note should not be null");
+        serverUtils.updateNoteTitle(testNote.getId(), "Updated Title");
+        Note updatedNote = serverUtils.getNoteById(testNote.getId());
         assertEquals("Updated Title", updatedNote.getTitle(), "Note title should be updated");
 
-        // Step 5: Get the note collection and ensure it's not empty
+        // Step 4a: Update the note's content
+        testNote.setContentWithTimestamp("Updated content as well");
+        serverUtils.updateNoteContent(testNote.getId(), testNote);
+        updatedNote = serverUtils.getNoteById(testNote.getId());
+        assertEquals("Updated content as well", updatedNote.getContent(),
+                "Note content should be updated");
+
+        // Step 4b: Update the note as a whole
+        testNote.setTitle("new");
+        testNote.setContentWithTimestamp("revolutionary!");
+        serverUtils.updateNote(testNote.getId(),testNote);
+        assertEquals("new",testNote.getTitle(),"Note title should be modified");
+        assertEquals("revolutionary!",testNote.getContent(), "Note content should be modified");
+
+        // Step 5: Update the note's date
+        Date date = new Date();
+        testNote.setDate(date);
+        for (int i=1; i<=50000; i++){} // wait some time, wait method kinda breaks this for some reason
+        updatedNote = serverUtils.updateNote(testNote.getId(), testNote);
+        assertNotNull(updatedNote, "Updated note should not be null");
+        assertEquals(date,updatedNote.getDate(), "Note's last modified date should be updated");
+
+        // Step 5a: Don't allow outdated changes on the Note
+        date = new Date();
+        for (int i=1; i<=50000; i++){}
+        testNote.setContentWithTimestamp("updatedContent");
+        updatedNote = serverUtils.updateNote(testNote.getId(), testNote);
+        testNote.setContent("outdatedContent");
+        testNote.setDate(date);
+        updatedNote = serverUtils.updateNote(testNote.getId(), testNote);
+
+        assertNotNull(updatedNote, "Updated note should not be null");
+        assertNotEquals("outdatedContent", updatedNote.getContent(),
+                "outdated content shouldn't make it to the list");
+
+        // Step 6: Get the note collection and ensure it's not empty
         List<NoteCollection> collections = serverUtils.getAllCollections();
         assertNotNull(collections, "Note collections should not be null");
         assertFalse(collections.isEmpty(), "Collections list should not be empty");
 
-        // Step 6: Delete the note
+        // Step 7: Delete the note
         boolean isDeleted = serverUtils.deleteNote(testNote.getId());
         assertTrue(isDeleted, "Note should be deleted successfully");
 
-        // Step 7: Attempt to retrieve the deleted note and ensure it's not found
+        // Step 8: Attempt to retrieve the deleted note and ensure it's not found
         Note deletedNote = serverUtils.getNoteById(testNote.getId());
         assertNull(deletedNote, "Deleted note should return null");
 
-        // Step 8: Finally, delete the collection
+        // Step 9: Finally, delete the collection
         String isCollectionDeleted = serverUtils.deleteNoteCollection(collectionId);
         assertEquals(isCollectionDeleted, "Note Collection with id " + collectionId + " deleted");
     }
@@ -172,4 +207,18 @@ public class ServerUtilsTest {
         assertEquals(isCollectionDeleted, "Note Collection with id " + collectionId + " deleted");
     }
 
+    @Test
+    public void testGetNotesByCollectionId(){
+        if (skipTesting) return;
+        String collectionName = "ExampleCollection";
+        long collectionId = serverUtils.createCollection(collectionName);
+        NoteCollection noteCollection = new NoteCollection(collectionName, collectionId);
+        Note note1 = new Note("title","content",noteCollection);
+        Note note2 = new Note("title2","content2",noteCollection);
+        note1 = serverUtils.addNote(note1,collectionId);
+        note2 = serverUtils.addNote(note2,collectionId);
+        note1.setNoteCollection(noteCollection);
+        note2.setNoteCollection(noteCollection);
+        assertEquals(List.of(note1,note2),serverUtils.getNotesByCollectionId(collectionId));
+    }
 }

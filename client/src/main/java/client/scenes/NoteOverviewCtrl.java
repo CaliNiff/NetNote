@@ -98,7 +98,9 @@ public class NoteOverviewCtrl implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        //Timer timer = new Timer();
         setupCollections();
+        refresh();
         loadCss(ConfigUtils.readCss());
         MarkdownParser.setOverviewCtrl(this);
     }
@@ -208,11 +210,10 @@ public class NoteOverviewCtrl implements Initializable {
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
-        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0) {
-            if(event.getCode() == KeyCode.UP){
+        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0){
+            if (event.getCode() == KeyCode.UP) {
                 editButton.requestFocus();
-            }
-            else if(event.getCode() == KeyCode.LEFT){
+            } else if (event.getCode() == KeyCode.LEFT) {
                 noteListView.requestFocus();
             }
         }
@@ -255,9 +256,10 @@ public class NoteOverviewCtrl implements Initializable {
         for (Tag tag : tagsSelected) {
             addDropdown(tag, unselectedTags);
         }
+        if(!unselectedTags.isEmpty()) addDropdown(null, unselectedTags);
 
-        if (!unselectedTags.isEmpty()) addDropdown(null, unselectedTags);
 
+        // generate clear tags button
         Button clearButton = new Button();
         clearButton.setText("Clear tags");
         clearButton.setOnAction(event -> clearTags());
@@ -355,7 +357,6 @@ public class NoteOverviewCtrl implements Initializable {
         NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
         alertUtils.confirmNoteDeletionAlert(selectedNote, () -> {
             serverUtils.deleteNote(selectedNote.getId());
-            serverUtils.removeTag(selectedNote.getId());
             refresh();
             showWelcomeMessage();
         });
@@ -377,8 +378,14 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE DISPLAY FUNCTIONS
      */
     public void edit(){
-        mainCtrl.showEditTitle(selectedNote);
-        refresh();
+        selectedNote = serverUtils.getNoteById(selectedNote.getId());
+        if (selectedNote == null){
+            noteDeleted();
+        }
+        else {
+            mainCtrl.showEditTitle(selectedNote);
+            refresh();
+        }
     }
 
     public void displayNoteContent(String content) {
@@ -405,10 +412,19 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void handleContentChange(){
+        if (this.selectedNote == null)
+            return;
         charCountSinceUpdate++;
+        selectedNote.setDate(new Date());
         if(charCountSinceUpdate < 10) return;
         charCountSinceUpdate = 0;
         saveSelectedNoteContent();
+        if (selectedNote == null){
+            noteDeleted();
+        }
+        else{
+            showNoteClicked(selectedNote.getId());
+        }
     }
 
     /**
@@ -459,17 +475,32 @@ public class NoteOverviewCtrl implements Initializable {
         editButton.setVisible(true);
         noteContentField.setEditable(true);
         this.selectedNote = serverUtils.getNoteById(noteId);
-        String noteTitle = selectedNote.getTitle();
-        String noteContent = selectedNote.getContent();
-        displayNoteContent(noteContent);
-        displayNoteTitle(noteTitle);
-        displayNoteContent(noteContent, List.of());
-        displayNoteTitle(noteTitle, List.of());
-        updateFileList();
+        if (selectedNote != null) {
+            String noteTitle = selectedNote.getTitle();
+            String noteContent = selectedNote.getContent();
+            displayNoteContent(noteContent);
+            displayNoteTitle(noteTitle);
+            displayMarkdownPreview(noteContent);
+            displayNoteContent(noteContent);
+            displayNoteTitle(noteTitle);
+            displayMarkdownPreview(noteContent);
+            updateFileList();
+        }
+        else{
+            noteDeleted();
+        }
+    }
+
+    public void noteDeleted(){
+        AlertUtils alert = new AlertUtils();
+        alert.noteRemovedAlert();
+        refresh();
+        showWelcomeMessage();
     }
 
     public void showHighlightedNoteClicked(NoteSummary noteSummary){
-        saveSelectedNoteContent();
+        if (!noteSummary.equals(selectedNote))
+            saveSelectedNoteContent();
         editButton.setVisible(true);
         noteContentField.setEditable(true);
         this.selectedNote = serverUtils.getNoteById(noteSummary.getId());
@@ -487,6 +518,7 @@ public class NoteOverviewCtrl implements Initializable {
         selectedNote.setContent(noteContentField.getText());
         serverUtils.updateNote(selectedNote.getId(),selectedNote);
         refreshTags();
+        selectedNote = serverUtils.updateNoteContent(selectedNote.getId(),selectedNote);
     }
 
     public void showWelcomeMessage(){
