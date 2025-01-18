@@ -74,16 +74,19 @@ public class NoteController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Note> updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
-        var tags = tagRepo.findAll();
-        tags = tags.stream().filter(tag -> tag.getNoteId() == updatedNote.getId()).toList();
-        for(Tag tag : tags){
-            tagRepo.delete(tag);
-        }
-        if(updatedNote.getTags() != null){
-            for(String tag : updatedNote.getTags()){
-                tagRepo.save(new Tag(tag, updatedNote.getId()));
+        if(tagRepo != null){
+            var tags = tagRepo.findAll();
+            tags = tags.stream().filter(tag -> tag.getNoteId() == updatedNote.getId()).toList();
+            for(Tag tag : tags){
+                tagRepo.delete(tag);
+            }
+            if(updatedNote.getTags() != null){
+                for(String tag : updatedNote.getTags()){
+                    tagRepo.save(new Tag(tag, updatedNote.getId()));
+                }
             }
         }
+
 
 
         return repo.findById(id)
