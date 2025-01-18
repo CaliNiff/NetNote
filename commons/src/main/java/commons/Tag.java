@@ -34,9 +34,6 @@ public class Tag {
 
     @Override
     public String toString() {
-        return "Tag{" +
-                "name='" + name + '\'' +
-                ", noteId=" + noteId +
-                '}';
+        return name;
     }
 }

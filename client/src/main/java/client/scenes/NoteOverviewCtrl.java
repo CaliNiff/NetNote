@@ -24,13 +24,13 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.web.WebView;
-import org.checkerframework.checker.units.qual.C;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
 import java.net.URL;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
@@ -75,8 +75,8 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private HBox tagBox;
-    private ArrayList<String> tagsAvailable;
-    private ArrayList<String> tagsSelected;
+    private List<Tag> tagsAvailable;
+    private List<Tag> tagsSelected;
 
 
     /**
@@ -102,6 +102,7 @@ public class NoteOverviewCtrl implements Initializable {
         setupCollections();
         refresh();
         loadCss(ConfigUtils.readCss());
+        MarkdownParser.setOverviewCtrl(this);
     }
 
     private void loadCss(String css){
@@ -231,32 +232,29 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     private void refreshTags(){
-        // TODO fetch from server
-        tagsAvailable = new ArrayList<>();
-        tagsAvailable.add("Technology");
-        tagsAvailable.add("Science");
-        tagsAvailable.add("Education");
-        tagsAvailable.add("Health");
-        tagsAvailable.add("Travel");
-        tagsAvailable.add("Sports");
-        tagsAvailable.add("Entertainment");
-        tagsAvailable.add("Finance");
-        tagsAvailable.add("Lifestyle");
-        tagsAvailable.add("Environment");
-
-        // TODO add an alert for the user
-        tagsSelected.removeIf(tag -> !tagsAvailable.contains(tag));
+        tagsAvailable = serverUtils.getTags();
+        List<String> availableTagNames = tagsAvailable.stream()
+                .map(Tag::getName)
+                .toList();
+        tagsSelected.removeIf(tag -> !availableTagNames.contains(tag.getName()));
         generateTagDropdowns();
     }
 
     public void generateTagDropdowns(){
         tagBox.getChildren().clear();
 
-        List<String> unselectedTags = new ArrayList<>(tagsAvailable);
-        unselectedTags.removeAll(tagsSelected);
-        // generate dropdown
-        for(String tags : tagsSelected){
-            addDropdown(tags, unselectedTags);
+        List<Tag> unselectedTags = new ArrayList<>(tagsAvailable);
+        Set<String> seenNames = new HashSet<>();
+        unselectedTags.removeIf(tag -> !seenNames.add(tag.getName()));
+
+        Set<String> selectedTagNames = tagsSelected.stream()
+                .map(Tag::getName)
+                .collect(Collectors.toSet());
+
+        unselectedTags.removeIf(tag -> selectedTagNames.contains(tag.getName()));
+
+        for (Tag tag : tagsSelected) {
+            addDropdown(tag, unselectedTags);
         }
         if(!unselectedTags.isEmpty()) addDropdown(null, unselectedTags);
 
@@ -269,23 +267,41 @@ public class NoteOverviewCtrl implements Initializable {
         tagBox.getChildren().add(clearButton);
     }
 
-    public void addDropdown(String selectedItem, List<String> unselectedTags){
-        ComboBox<String> defaultDropdown = new ComboBox<>();
-        ObservableList<String> observableTags = FXCollections.observableArrayList(unselectedTags);
+    public void addDropdown(Tag selectedItem, List<Tag> unselectedTags){
+        ComboBox<Tag> defaultDropdown = new ComboBox<>();
+        ObservableList<Tag> observableTags = FXCollections.observableArrayList(unselectedTags);
         defaultDropdown.setItems(observableTags);
-        if(selectedItem != null) defaultDropdown.getSelectionModel().select(selectedItem);
+        if (selectedItem != null) defaultDropdown.getSelectionModel().select(selectedItem);
         defaultDropdown.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
-            if(oldValue != null) tagsSelected.remove(oldValue);
+            if (oldValue != null) tagsSelected.remove(oldValue);
             tagsSelected.add(newValue);
+            updateAvailableTagsForSelection();
             generateTagDropdowns();
+            setNoteListViewItems(noteListView.getItems());
         });
         tagBox.getChildren().add(defaultDropdown);
     }
 
+    public void updateAvailableTagsForSelection(){
+        Set<String> selectedTagNames = tagsSelected.stream()
+                .map(Tag::getName)
+                .collect(Collectors.toSet());
+
+        List<Tag> unselectedTags = new ArrayList<>(tagsAvailable);
+        unselectedTags.removeIf(tag -> selectedTagNames.contains(tag.getName()));
+
+        List<Tag> unselectedTagsCopy = new ArrayList<>(unselectedTags);
+        for (Tag selectedTag : tagsSelected) {
+            unselectedTagsCopy.removeIf(tag -> tag.getName().equals(selectedTag.getName()));
+        }
+
+        tagsSelected.forEach(tag -> unselectedTags.removeIf(availableTag -> !availableTag.getName().equals(tag.getName())));
+    }
+
     public void clearTags(){
-        System.out.println("Clear tags");
         tagsSelected = new ArrayList<>();
-        generateTagDropdowns();
+        setNoteListViewItems(noteListView.getItems());
+        refresh();
     }
 
     public void refreshCollections(){
@@ -294,7 +310,7 @@ public class NoteOverviewCtrl implements Initializable {
         if (selectedCollection.equals("<View All>")) {
             ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
                     serverUtils.getAllNoteSummaries());
-            noteListView.setItems(notes);
+            setNoteListViewItems(notes);
             selectedCollectionId = 0;
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
             mainCtrl.showCollectionOverview();
@@ -303,7 +319,7 @@ public class NoteOverviewCtrl implements Initializable {
                 selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
                 ObservableList<NoteSummary> items = FXCollections.observableArrayList(
                         serverUtils.getNoteSummaries(this.selectedCollectionId));
-                noteListView.setItems(items);
+                setNoteListViewItems(items);
             } catch (NullPointerException | NoSuchElementException e ) {
                 try {
                     collectionSelector.getSelectionModel().select(serverUtils.getAllCollections().getFirst().getCollectionName());
@@ -430,7 +446,17 @@ public class NoteOverviewCtrl implements Initializable {
                                 matchWholeWord.isSelected()),
                 serverUtils.getNoteCollectionById(selectedCollectionId));
         searchCtrl.search();
-        noteListView.setItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
+        setNoteListViewItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
+    }
+
+    private void setNoteListViewItems(ObservableList<NoteSummary> summaries){
+        if(tagsSelected.isEmpty() || summaries.isEmpty()){
+            noteListView.setItems(summaries);
+            return;
+        }
+
+        // TODO filter tags
+        noteListView.setItems(summaries);
     }
 
 
@@ -454,10 +480,8 @@ public class NoteOverviewCtrl implements Initializable {
             String noteContent = selectedNote.getContent();
             displayNoteContent(noteContent);
             displayNoteTitle(noteTitle);
-            displayMarkdownPreview(noteContent);
             displayNoteContent(noteContent);
             displayNoteTitle(noteTitle);
-            displayMarkdownPreview(noteContent);
             updateFileList();
         }
         else{
@@ -490,7 +514,8 @@ public class NoteOverviewCtrl implements Initializable {
     public void saveSelectedNoteContent(){
         if(selectedNote == null) return;
         selectedNote.setContent(noteContentField.getText());
-        selectedNote = serverUtils.updateNoteContent(selectedNote.getId(),selectedNote);
+        selectedNote = serverUtils.updateNote(selectedNote.getId(),selectedNote);
+        refreshTags();
     }
 
     public void showWelcomeMessage(){
@@ -523,6 +548,10 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void updateFileList() {
+        if(fileContainer == null) {
+            return;
+        }
+
         fileContainer.getChildren().clear();
         if(selectedNote == null) {
             addFileButton.setVisible(false);
@@ -590,6 +619,11 @@ public class NoteOverviewCtrl implements Initializable {
         if(response){
             fileUtils.deleteFile(file, selectedNote.getId());
         }
+    }
 
+    public void setNoteTags(List<String> tags){
+        if(selectedNote != null){
+            selectedNote.setTags(tags);
+        }
     }
 }

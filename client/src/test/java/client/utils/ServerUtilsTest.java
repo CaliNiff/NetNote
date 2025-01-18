@@ -79,7 +79,7 @@ public class ServerUtilsTest {
 
         // Step 4a: Update the note's content
         testNote.setContentWithTimestamp("Updated content as well");
-        serverUtils.updateNoteContent(testNote.getId(), testNote);
+        serverUtils.updateNote(testNote.getId(), testNote);
         updatedNote = serverUtils.getNoteById(testNote.getId());
         assertEquals("Updated content as well", updatedNote.getContent(),
                 "Note content should be updated");

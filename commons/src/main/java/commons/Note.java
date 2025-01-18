@@ -30,6 +30,15 @@ public class Note {
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
 
+    private List<String> tags;
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
 
     // Contains our attached files
     @OneToMany(fetch = FetchType.EAGER, cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
@@ -186,11 +195,6 @@ public class Note {
         return getId() == note.getId();
     }
 
-    /**
-     * hash-code is basically pointless since we already have an id as a primary key
-     * but for convention's sake, we will just hash it by doing a modulo with a big prime number
-     * @return the hash code (which is just an int version of the id)
-     */
     @Override
     public int hashCode() {
         return (int)(id % 1000000007);
@@ -200,7 +204,4 @@ public class Note {
     public String toString() {
         return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
     }
-
-
-
 }

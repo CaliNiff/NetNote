@@ -82,7 +82,7 @@ public class ServerUtils {
 	}
 	public Note updateNoteContent(long id, Note note){
 		Note serverNote = getNoteById(id);
-		if (serverNote != null) {
+		if (serverNote != null && serverNote.getDate() != null) {
 			if (serverNote.getDate().before(note.getDate())) {
 				serverNote.setContent(note.getContent());
 				note = serverNote;
@@ -216,6 +216,14 @@ public class ServerUtils {
 				.resolveTemplate("noteId", noteId)
 				.request(APPLICATION_JSON)
 				.delete();
+	}
+
+	public List<Tag> getTags(){
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/tags")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<Tag>>() {});
 	}
 
 	public boolean isServerAvailable() {
