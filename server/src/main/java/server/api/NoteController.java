@@ -78,9 +78,12 @@ public class NoteController {
         for(Tag tag : tags){
             tagRepo.delete(tag);
         }
-        for(String tag : updatedNote.getTags()){
-            tagRepo.save(new Tag(tag, updatedNote.getId()));
+        if(updatedNote.getTags() != null){
+            for(String tag : updatedNote.getTags()){
+                tagRepo.save(new Tag(tag, updatedNote.getId()));
+            }
         }
+
 
         return repo.findById(id)
                 .map(existingNote -> {
