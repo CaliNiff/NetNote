@@ -439,10 +439,8 @@ public class NoteOverviewCtrl implements Initializable {
         String noteContent = selectedNote.getContent();
         displayNoteContent(noteContent);
         displayNoteTitle(noteTitle);
-        displayMarkdownPreview(noteContent);
         displayNoteContent(noteContent, List.of());
         displayNoteTitle(noteTitle, List.of());
-        displayMarkdownPreview(noteContent);
         updateFileList();
     }
 
