@@ -496,6 +496,10 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void updateFileList() {
+        if(fileContainer == null) {
+            return;
+        }
+
         fileContainer.getChildren().clear();
         if(selectedNote == null) {
             addFileButton.setVisible(false);
