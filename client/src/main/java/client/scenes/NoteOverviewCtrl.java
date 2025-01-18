@@ -480,10 +480,8 @@ public class NoteOverviewCtrl implements Initializable {
             String noteContent = selectedNote.getContent();
             displayNoteContent(noteContent);
             displayNoteTitle(noteTitle);
-            displayMarkdownPreview(noteContent);
             displayNoteContent(noteContent);
             displayNoteTitle(noteTitle);
-            displayMarkdownPreview(noteContent);
             updateFileList();
         }
         else{
@@ -516,9 +514,8 @@ public class NoteOverviewCtrl implements Initializable {
     public void saveSelectedNoteContent(){
         if(selectedNote == null) return;
         selectedNote.setContent(noteContentField.getText());
-        serverUtils.updateNote(selectedNote.getId(),selectedNote);
+        selectedNote = serverUtils.updateNote(selectedNote.getId(),selectedNote);
         refreshTags();
-        selectedNote = serverUtils.updateNoteContent(selectedNote.getId(),selectedNote);
     }
 
     public void showWelcomeMessage(){

@@ -82,7 +82,7 @@ public class ServerUtils {
 	}
 	public Note updateNoteContent(long id, Note note){
 		Note serverNote = getNoteById(id);
-		if (serverNote != null) {
+		if (serverNote != null && serverNote.getDate() != null) {
 			if (serverNote.getDate().before(note.getDate())) {
 				serverNote.setContent(note.getContent());
 				note = serverNote;
