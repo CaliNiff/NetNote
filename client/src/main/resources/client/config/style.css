@@ -30,3 +30,11 @@ h2 {
 .fileScrollBar .scroll-bar {
     -fx-pref-height: 4px;
 }
+
+.tag {
+    color: #007BFF;
+    background-color: #E9F7FF;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-weight: bold;
+}

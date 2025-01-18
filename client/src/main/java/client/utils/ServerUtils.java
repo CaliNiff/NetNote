@@ -194,6 +194,14 @@ public class ServerUtils {
 				.delete();
 	}
 
+	public List<Tag> getTags(){
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/tags")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<Tag>>() {});
+	}
+
 	public boolean isServerAvailable() {
 		try {
 			ClientBuilder.newClient(new ClientConfig()) //

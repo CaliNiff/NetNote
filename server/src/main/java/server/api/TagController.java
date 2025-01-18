@@ -38,4 +38,9 @@ public class TagController {
         }
         return ResponseEntity.ok("Deleted successfully");
     }
+
+    @GetMapping()
+    public ResponseEntity<List<Tag>> getAllTags(){
+        return ResponseEntity.ok(repo.findAll());
+    }
 }

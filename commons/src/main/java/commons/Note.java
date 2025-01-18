@@ -30,6 +30,16 @@ public class Note {
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
 
+    private List<String> tags;
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
+
     // Contains our attached files
     @OneToMany(fetch = FetchType.EAGER, cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
     private List<EmbeddedFile> attachedFiles;
@@ -127,8 +137,4 @@ public class Note {
     public String toString() {
         return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
     }
-
-
-
-
 }
