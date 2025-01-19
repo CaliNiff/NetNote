@@ -16,8 +16,7 @@ test:
     image: maven:3.9.9-amazoncorretto-23
     stage: test
     script:
-      - apt-get update && apt-get install -y tar
-      - ./mvnw test
+      - mvn -B -ntp clean test
     artifacts:
       when: always
       paths:
