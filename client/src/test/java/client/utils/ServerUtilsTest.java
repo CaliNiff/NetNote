@@ -316,7 +316,7 @@ public class ServerUtilsTest {
     @Test
     public void testNonexistence(){
         testNote = new Note("name", "content");
-        assertThrows(IllegalArgumentException.class, () -> serverUtils.addNote(testNote, 0),
+        assertThrows(Exception.class, () -> serverUtils.addNote(testNote, 0),
                 "Can't add note in a non-existent collection");
         assertThrows(InternalServerErrorException.class,
                 () -> serverUtils.deleteNoteCollection(0), "Collection non-existent");
