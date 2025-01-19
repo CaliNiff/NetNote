@@ -18,7 +18,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.web.WebView?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="635.0" prefWidth="994.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#handleKeyPress" prefHeight="635.0" prefWidth="994.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
    <top>
       <VBox alignment="BOTTOM_CENTER" onKeyTyped="#startSearch" prefHeight="140.0" prefWidth="994.0" style="-fx-background-color: gray;" BorderPane.alignment="CENTER">
          <children>
@@ -40,7 +40,7 @@
                         <Insets right="10.0" />
                      </HBox.margin>
                   </Label>
-                  <TextField fx:id="searchBar" alignment="CENTER" onKeyTyped="#startSearch" HBox.hgrow="SOMETIMES">
+                  <TextField fx:id="searchBar" alignment="CENTER" onKeyPressed="#handleKeyPress" onKeyTyped="#startSearch" HBox.hgrow="SOMETIMES">
                      <opaqueInsets>
                         <Insets />
                      </opaqueInsets>
@@ -112,7 +112,7 @@
          <items>
             <VBox prefHeight="562.0" prefWidth="274.0" style="-fx-background-color: LightGray;">
                <children>
-                  <ListView fx:id="noteListView" onMouseClicked="#handleListClick" style="-fx-background-color: lightGray;" VBox.vgrow="ALWAYS" />
+                  <ListView fx:id="noteListView" onKeyPressed="#handleKeyPress" onMouseClicked="#handleListClick" style="-fx-background-color: lightGray;" VBox.vgrow="ALWAYS" />
                   <HBox alignment="CENTER">
                      <children>
                         <Button mnemonicParsing="false" onAction="#addNote" text="Add note" />
@@ -170,9 +170,8 @@
                   </HBox>
                </children>
             </VBox>
-            <WebView fx:id="markdownPreview" prefHeight="562.0" prefWidth="273.0" />
+            <WebView fx:id="markdownPreview" onKeyPressed="#handleKeyPress" prefHeight="562.0" prefWidth="273.0" />
          </items>
       </SplitPane>
    </center>
 </BorderPane>
-

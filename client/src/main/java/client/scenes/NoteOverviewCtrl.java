@@ -15,6 +15,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.image.Image;
@@ -221,57 +222,74 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void handleKeyPress(KeyEvent event) {
-        if (event.getCode() == KeyCode.ESCAPE) {
+        KeyCode code = event.getCode();
+        if (code == KeyCode.ESCAPE) {
             searchBar.requestFocus();
-        } else if (searchBar.getCaretPosition() == searchBar.getLength() &&
-                searchBar.isFocused()){
-            searchBar.addEventFilter(KeyEvent.KEY_PRESSED, event1 -> {
-                if (event1.getCode() == KeyCode.RIGHT) {
-                    if (searchBar.getCaretPosition() == searchBar.getText().length()) {
-                        event1.consume();
-                        matchCase.requestFocus();
-                    }
-                }
-                else if (event1.getCode() == KeyCode.DOWN) {
-                    if (searchBar.getCaretPosition() == searchBar.getText().length()) {
-                        event1.consume();
-                        noteListView.requestFocus();
-                    }
-                }
-            });
-        } else if (matchCase.isFocused() && event.getCode() == KeyCode.LEFT) {
+            return;
+        }
+        if (searchBar.isFocused()) {
+            handleSearchBarKeyPress(event);
+        } else if (matchCase.isFocused() && code == KeyCode.LEFT) {
             searchBar.requestFocus();
-        } else if (event.isControlDown() && event.getCode() == KeyCode.R) {
-            refresh();
-        }
-        else if (noteListView.isFocused()
-                && event.isControlDown() && event.getCode() == KeyCode.N) {
-            addNote();
-        }
-        else if (noteListView.isFocused()
-                && event.isControlDown() && event.getCode() == KeyCode.DELETE) {
-            removeNote();
+        } else if (event.isControlDown()) {
+            handleControlKeyPress(event);
+        } else if (noteListView.isFocused()) {
+            handleNoteListKeyPress(event);
+        } else if (noteContentField.isFocused()) {
+            handleNoteContentKeyPress(event);
+        } else if (event.isAltDown() && code == KeyCode.C) {
+            collectionSelector.show();
             event.consume();
         }
-        else if ((noteListView.isFocused() || noteContentField.isFocused())
-                && event.isControlDown() && event.getCode() == KeyCode.E) {
-            edit();
+    }
+    private void handleSearchBarKeyPress(KeyEvent event) {
+        if (searchBar.getCaretPosition() == searchBar.getLength()) {
+            addEventFilterForKey(searchBar, event.getCode(), KeyCode.RIGHT, () -> matchCase.requestFocus());
+            addEventFilterForKey(searchBar, event.getCode(), KeyCode.DOWN, () -> noteListView.requestFocus());
         }
-        else if (noteListView.isFocused() &&
-                noteListView.getSelectionModel().getSelectedItem() != null &&
+    }
+    private void handleControlKeyPress(KeyEvent event) {
+        KeyCode code = event.getCode();
+
+        if (code == KeyCode.R) {
+            refresh();
+        } else if (noteListView.isFocused() && code == KeyCode.N) {
+            addNote();
+        } else if (noteListView.isFocused() && code == KeyCode.DELETE) {
+            removeNote();
+            event.consume();
+        } else if ((noteListView.isFocused() || noteContentField.isFocused()) && code == KeyCode.E) {
+            edit();
+            event.consume();
+        }
+    }
+    private void handleNoteListKeyPress(KeyEvent event) {
+        if (noteListView.getSelectionModel().getSelectedItem() != null &&
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
-        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0) {
-            if (event.getCode() == KeyCode.UP) {
+    }
+
+    private void handleNoteContentKeyPress(KeyEvent event) {
+        KeyCode code = event.getCode();
+
+        if (noteContentField.getCaretPosition() == 0) {
+            if (code == KeyCode.UP) {
                 editButton.requestFocus();
-            } else if (event.getCode() == KeyCode.LEFT) {
+            } else if (code == KeyCode.LEFT) {
                 noteListView.requestFocus();
             }
         }
-        else if (event.isAltDown() && event.getCode() == KeyCode.C) {
-                collectionSelector.show();
-                event.consume();
+    }
+
+    private void addEventFilterForKey(Node node, KeyCode eventCode, KeyCode targetCode, Runnable action) {
+        if (eventCode == targetCode) {
+            node.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if (event.getCode() == targetCode) {
+                    event.consume();
+                    action.run();
+                }
+            });
         }
     }
 
@@ -656,44 +674,39 @@ public class NoteOverviewCtrl implements Initializable {
                 showNoteClicked(selectedNote.getId());
             });
 
-            HBox fileView = gethBox(file, label);
+            Image editImage = new Image("/client/icons/iconita.png");
+            Image removeImage = new Image("/client/icons/remove-button.png");
+            ImageView editIcon = new ImageView(editImage);
+            ImageView removeIcon = new ImageView(removeImage);
+
+
+            editIcon.setFitHeight(25);
+            editIcon.setFitWidth(25);
+            StackPane editContainer = new StackPane(editIcon);
+            editContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+            editContainer.setOnMouseClicked(e -> {
+                editFileName(file);
+                showNoteClicked(selectedNote.getId());
+            });
+
+            removeIcon.setFitWidth(25);
+            removeIcon.setFitHeight(25);
+            StackPane removeContainer = new StackPane(removeIcon);
+            removeContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+            removeContainer.setOnMouseClicked(e -> {
+                deleteFile(file);
+                showNoteClicked(selectedNote.getId());
+            });
+
+            editIcon.setFocusTraversable(true);
+            removeIcon.setFocusTraversable(true);
+
+            HBox fileView = new HBox(0, label, editContainer, removeContainer);
             fileView.setPadding(new Insets(4, 10, 4, 10));
             fileView.setAlignment(Pos.CENTER_LEFT);
             fileView.setBackground(new Background(new BackgroundFill(Color.WHITE, new CornerRadii(15), null)));
             fileContainer.getChildren().add(fileView);
         }
-    }
-
-    private HBox gethBox(EmbeddedFile file, Label label) {
-        Image editImage = new Image("/client/icons/iconita.png");
-        Image removeImage = new Image("/client/icons/remove-button.png");
-        ImageView editIcon = new ImageView(editImage);
-        ImageView removeIcon = new ImageView(removeImage);
-
-
-        editIcon.setFitHeight(25);
-        editIcon.setFitWidth(25);
-        StackPane editContainer = new StackPane(editIcon);
-        editContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
-        editContainer.setOnMouseClicked(e -> {
-            editFileName(file);
-            showNoteClicked(selectedNote.getId());
-        });
-
-        removeIcon.setFitWidth(25);
-        removeIcon.setFitHeight(25);
-        StackPane removeContainer = new StackPane(removeIcon);
-        removeContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
-        removeContainer.setOnMouseClicked(e -> {
-            deleteFile(file);
-            showNoteClicked(selectedNote.getId());
-        });
-
-        editIcon.setFocusTraversable(true);
-        removeIcon.setFocusTraversable(true);
-
-        HBox fileView = new HBox(0, label, editContainer, removeContainer);
-        return fileView;
     }
 
     public void editFileName(EmbeddedFile file) {
