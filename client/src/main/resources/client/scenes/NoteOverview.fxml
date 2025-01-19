@@ -107,39 +107,6 @@
          </padding>
       </VBox>
    </top>
-   <left>
-      <VBox prefHeight="562.0" prefWidth="274.0" style="-fx-background-color: LightGray;" BorderPane.alignment="CENTER">
-         <children>
-            <ListView fx:id="noteListView" onKeyPressed="#handleKeyPress" onMouseClicked="#handleListClick" prefHeight="517.0" prefWidth="274.0" style="-fx-background-color: lightGray;" />
-            <HBox alignment="CENTER" prefHeight="55.0" prefWidth="274.0">
-               <children>
-                  <Button mnemonicParsing="false" onAction="#addNote" text="Add note" />
-                  <Button mnemonicParsing="false" onAction="#removeNote" text="Remove note">
-                     <opaqueInsets>
-                        <Insets />
-                     </opaqueInsets>
-                     <HBox.margin>
-                        <Insets left="10.0" right="10.0" />
-                     </HBox.margin>
-                  </Button>
-                  <Button mnemonicParsing="false" onAction="#refresh" text="Refresh" />
-               </children>
-            </HBox>
-         </children>
-      </VBox>
-   </left>
-   <right>
-      <VBox BorderPane.alignment="CENTER">
-         <children>
-            <WebView fx:id="markdownPreview" prefHeight="539.0" prefWidth="274.0" />
-            <TextArea editable="false" prefHeight="142.0" prefWidth="274.0" text="CTRL+R refresh, CTRL+N add note, &#10;CTRL+E edit title, ALT+C view collections&#10;ESC search or exit popup, &#10;CTRL+DELETE remove note " wrapText="true">
-               <font>
-                  <Font name="System Bold" size="12.0" />
-               </font>
-            </TextArea>
-         </children>
-      </VBox>
-   </right>
    <center>
       <SplitPane dividerPositions="0.2590725806451613, 0.7429435483870968" prefHeight="200.0" prefWidth="1163.0" BorderPane.alignment="CENTER">
          <items>
@@ -208,3 +175,4 @@
       </SplitPane>
    </center>
 </BorderPane>
+
