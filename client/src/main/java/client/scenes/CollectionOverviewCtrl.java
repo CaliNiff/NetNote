@@ -11,8 +11,11 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.text.Text;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.ResourceBundle;
 
 public class CollectionOverviewCtrl implements Initializable {
@@ -22,9 +25,18 @@ public class CollectionOverviewCtrl implements Initializable {
     private final AlertUtils alertUtils;
 
     private NoteCollection selectedCollection;
+    private boolean isRefreshing = false;
 
     @FXML
     private ListView<NoteCollection> collectionList;
+    @FXML
+    private TextField collectionName;
+    @FXML
+    private TextField collectionID;
+    @FXML
+    private TextField serverName;
+    @FXML
+    private Text collectionStatus;
 
     @Inject
     public CollectionOverviewCtrl(NoteOverviewCtrl noteOverviewCtrl, MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
@@ -37,12 +49,22 @@ public class CollectionOverviewCtrl implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         ObservableList<NoteCollection> allCollections = FXCollections.observableArrayList(serverUtils.getAllCollections());
         collectionList.setItems(allCollections);
+        collectionList.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (!isRefreshing && newValue != null) {
+                refresh();
+            }
+        });
+        if (!allCollections.isEmpty()) {
+            collectionList.getSelectionModel().select(allCollections.getFirst());
+            refresh();
+        }
         noteOverviewCtrl.refresh();
         refresh();
     }
 
     public void addCollection() {
         mainCtrl.showAddCollection();
+        refresh();
     }
 
     public void removeCollection() {
@@ -78,9 +100,30 @@ public class CollectionOverviewCtrl implements Initializable {
     }
 
     public void refresh() {
+        isRefreshing = true;
+
         ObservableList<NoteCollection> allCollections = FXCollections.observableArrayList(serverUtils.getAllCollections());
         collectionList.setItems(allCollections);
+
+        NoteCollection selectedCollection = collectionList.getSelectionModel().getSelectedItem();
+        if (selectedCollection != null) {
+            collectionName.setText(selectedCollection.getCollectionName());
+            collectionID.setText(String.valueOf(selectedCollection.getId()));
+            // TODO: Servers???
+            serverName.setText("Local server :("); // Placeholder for server name
+            collectionStatus.setText(
+                    serverUtils.collectionExists(selectedCollection.getId()) ?
+                            "Status: Collection Exists! " : "Status: Collection Does Not Exist!");
+        } else {
+            collectionName.clear();
+            collectionID.clear();
+            serverName.clear();
+            collectionStatus.setText("Status: No Collection Selected");
+        }
+
+        isRefreshing = false;
     }
+
 
     public void makeDefault() {
         NoteCollection selectedNoteCollection = collectionList.getSelectionModel().getSelectedItem();
@@ -96,9 +139,21 @@ public class CollectionOverviewCtrl implements Initializable {
     }
 
     public void save() {
-        System.out.println("Save Collection Updates");
-        // TODO
+        String newName = collectionName.getText();
+        if (collectionList.getSelectionModel().isEmpty()) {
+            alertUtils.noCollectiomSelectedWarning();
+        }
+        else if (newName == null || newName.isEmpty()) {
+            alertUtils.emptyNoteCollectionTitleWarning();
+        }
+        else {
+            serverUtils.updateNoteCollectionName(collectionList.getSelectionModel().getSelectedItem().getId(), newName);
+            refresh();
+            noteOverviewCtrl.refresh();
+            collectionList.getSelectionModel().select(serverUtils.getAllCollectionsByName(newName).getFirst());
+        }
     }
+
 
     public void cancel() {
         noteOverviewCtrl.refresh();

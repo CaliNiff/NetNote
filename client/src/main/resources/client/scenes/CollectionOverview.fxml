@@ -62,7 +62,7 @@
                                     <Insets right="20.0" />
                                  </HBox.margin>
                               </Text>
-                              <TextField fx:id="collectonName" />
+                              <TextField fx:id="collectionName" />
                            </children>
                         </HBox>
                         <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
@@ -72,7 +72,7 @@
                                     <Insets right="20.0" />
                                  </HBox.margin>
                               </Text>
-                              <TextField fx:id="collectionID" />
+                              <TextField fx:id="collectionID" editable="false" />
                            </children>
                         </HBox>
                         <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
@@ -82,7 +82,7 @@
                                     <Insets right="20.0" />
                                  </HBox.margin>
                               </Text>
-                              <TextField fx:id="serverName" />
+                              <TextField fx:id="serverName" editable="false" />
                            </children>
                         </HBox>
                         <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">

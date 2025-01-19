@@ -86,7 +86,7 @@ public class AlertUtils {
     }
 
     public void noCollectiomSelectedWarning() {
-        showWarningAlert("No Collection Selected", "Please select a collection to remove.");
+        showWarningAlert("No Collection Selected", "Please select a collection.");
     }
 
     public void collectionNotFoundError(){

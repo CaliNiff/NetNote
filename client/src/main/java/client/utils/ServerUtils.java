@@ -80,6 +80,17 @@ public class ServerUtils {
 		}
 		return serverNote;
 	}
+
+	public NoteCollection updateNoteCollectionName(long id, String newName) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{id}/{name}")
+				.resolveTemplate("id", id)
+				.resolveTemplate("name", newName)
+				.request(APPLICATION_JSON)
+				.put(Entity.entity(newName, APPLICATION_JSON), NoteCollection.class);
+	}
+
 	public Note updateNoteContent(long id, Note note){
 		Note serverNote = getNoteById(id);
 		if (serverNote != null && serverNote.getDate() != null) {
