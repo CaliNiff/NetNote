@@ -46,6 +46,12 @@ public class NoteOverviewCtrl implements Initializable {
     private String defaultCollectionName;
     private static final Preferences preferences = Preferences.userNodeForPackage(NoteOverviewCtrl.class);
 
+
+    private static final String LAST_OPENED_COLLECTION_KEY = "lastOpenedCollectionId";
+    private static final String LAST_OPENED_NOTE_KEY = "lastOpenedNoteId";
+    private long lastOpenedCollectionId = -1; // Default to -1 or an invalid ID
+    private long lastOpenedNoteId = -1;       // Default to -1 or an invalid ID
+
     @FXML
     private WebView markdownPreview;
 
@@ -100,13 +106,57 @@ public class NoteOverviewCtrl implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        //Timer timer = new Timer();
+        // Retrieve the last opened collection and note IDs from preferences
+        lastOpenedCollectionId = preferences.getLong(LAST_OPENED_COLLECTION_KEY, -1);
+        lastOpenedNoteId = preferences.getLong(LAST_OPENED_NOTE_KEY, -1);
         defaultCollectionName = preferences.get("defaultCollectionName", "<default>");
+
+        // Set up collections first
         setupCollections();
+
+        // Check if the last opened collection ID is valid
+        if (lastOpenedCollectionId != -1) {
+            if (lastOpenedCollectionId == -2) {
+                // If the last opened collection is "<view all>", select the "view all" option
+                collectionSelector.getSelectionModel().select("<view all>");
+                System.out.println("Restoring to 'View All' collection.");
+            } else {
+                // If it's a valid collection ID, select the collection by name
+                NoteCollection lastOpenedCollection = serverUtils.getNoteCollectionById(lastOpenedCollectionId);
+                if (lastOpenedCollection != null) {
+                    collectionSelector.getSelectionModel().select(lastOpenedCollection.getCollectionName());
+                    System.out.println("Restoring to collection: " + lastOpenedCollection.getCollectionName());
+                } else {
+                    // If the collection doesn't exist (maybe deleted or invalid), select "<view all>"
+                    collectionSelector.getSelectionModel().select("<view all>");
+                    preferences.putLong(LAST_OPENED_COLLECTION_KEY, -1);  // Clear the invalid ID
+                    System.out.println("Invalid collection, restoring to 'View All'.");
+                }
+            }
+            refresh();
+        } else {
+            // If no valid collection was stored, select "<view all>" as the default
+            collectionSelector.getSelectionModel().select("<view all>");
+            System.out.println("No valid collection stored, selecting 'View All'.");
+        }
+
+        // Select the last opened note, if available
+        if (lastOpenedNoteId != -1) {
+            showNoteClicked(lastOpenedNoteId);
+            System.out.println("Restoring to note ID: " + lastOpenedNoteId);
+        } else {
+            showWelcomeMessage(); // Or show a default note
+            System.out.println("No valid note stored, showing welcome message.");
+        }
+
+        // Make sure to refresh UI and load other necessary configurations
         refresh();
         loadCss(ConfigUtils.readCss());
         MarkdownParser.setOverviewCtrl(this);
     }
+
+
+
 
     private void loadCss(String css){
         WebEngine webEngine = this.markdownPreview.getEngine();
@@ -230,8 +280,43 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE LIST BUTTONS
      */
     public void refresh() {
-        refreshCollections();
-        refreshTags();
+        if (collectionSelector.getSelectionModel().getSelectedItem() != null) {
+            refreshCollections();
+            refreshTags();
+            setLastOpenedCollection();
+        }
+        if (noteListView.getSelectionModel().getSelectedItem() != null) {
+            setLastOpenedNote();
+        }
+    }
+
+
+    public void setLastOpenedCollection() {
+        String selectedCollectionName = collectionSelector.getSelectionModel().getSelectedItem();
+
+        if (selectedCollectionName != null) {
+            if (selectedCollectionName.equals("<View All>")) {
+                lastOpenedCollectionId = -2;
+                preferences.putLong(LAST_OPENED_COLLECTION_KEY, lastOpenedCollectionId);
+            } else {
+                lastOpenedCollectionId = serverUtils.getAllCollectionsByName(selectedCollectionName).getFirst().getId();
+                preferences.putLong(LAST_OPENED_COLLECTION_KEY, lastOpenedCollectionId);
+            }
+        } else {
+            preferences.putLong(LAST_OPENED_COLLECTION_KEY, -1);
+        }
+    }
+
+
+
+    public void setLastOpenedNote() {
+        NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
+        if (selectedNote != null) {
+            lastOpenedNoteId = selectedNote.getId();
+            preferences.putLong(LAST_OPENED_NOTE_KEY, lastOpenedNoteId);
+        } else {
+            System.out.println("No note selected.");
+        }
     }
 
     private void refreshTags(){
