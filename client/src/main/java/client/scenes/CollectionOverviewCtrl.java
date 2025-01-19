@@ -146,7 +146,18 @@ public class CollectionOverviewCtrl implements Initializable {
         else if (newName == null || newName.isEmpty()) {
             alertUtils.emptyNoteCollectionTitleWarning();
         }
+        else if (newName.equals(collectionList.getSelectionModel().getSelectedItem().getCollectionName())) {
+            return;
+        }
+        else if (serverUtils.getAllCollections().stream().anyMatch(c -> c.getCollectionName().equals(newName))) {
+            alertUtils.showErrorAlert("Collections Already Exists!",
+                    "A collection with this name already exists, please select a unique name.");
+        }
         else {
+            if (collectionList.getSelectionModel().getSelectedItem().getCollectionName().
+                    equals(mainCtrl.getDefaultCollectionName())) {
+                mainCtrl.setDefaultCollectionName(newName);
+            }
             serverUtils.updateNoteCollectionName(collectionList.getSelectionModel().getSelectedItem().getId(), newName);
             refresh();
             noteOverviewCtrl.refresh();
