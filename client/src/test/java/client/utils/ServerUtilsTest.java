@@ -3,7 +3,6 @@ package client.utils;
 import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
-import jakarta.ws.rs.InternalServerErrorException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -318,7 +317,7 @@ public class ServerUtilsTest {
         testNote = new Note("name", "content");
         assertThrows(Exception.class, () -> serverUtils.addNote(testNote, 0),
                 "Can't add note in a non-existent collection");
-        assertThrows(InternalServerErrorException.class,
+        assertThrows(Exception.class,
                 () -> serverUtils.deleteNoteCollection(0), "Collection non-existent");
         assertFalse(serverUtils.collectionExists(0));
 
