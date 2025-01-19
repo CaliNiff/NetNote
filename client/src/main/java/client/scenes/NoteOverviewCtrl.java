@@ -5,6 +5,7 @@ import client.utils.ConfigUtils;
 import client.utils.FileUtils;
 import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
+import java.util.prefs.Preferences;
 import com.google.inject.Inject;
 import commons.*;
 import javafx.collections.FXCollections;
@@ -42,7 +43,8 @@ public class NoteOverviewCtrl implements Initializable {
     private long mainCollectionId;
 
     private long selectedCollectionId;
-    private String defaultCollectionName = "<default>";
+    private String defaultCollectionName;
+    private static final Preferences preferences = Preferences.userNodeForPackage(NoteOverviewCtrl.class);
 
     @FXML
     private WebView markdownPreview;
@@ -99,6 +101,7 @@ public class NoteOverviewCtrl implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         //Timer timer = new Timer();
+        defaultCollectionName = preferences.get("defaultCollectionName", "<default>");
         setupCollections();
         refresh();
         loadCss(ConfigUtils.readCss());
@@ -371,6 +374,7 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void setDefaultCollectionName(String defaultCollectionName) {
         this.defaultCollectionName = defaultCollectionName.trim();
+        preferences.put("defaultCollectionName", this.defaultCollectionName);
     }
 
 

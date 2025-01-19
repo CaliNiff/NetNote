@@ -147,7 +147,8 @@ public class CollectionOverviewCtrl implements Initializable {
             alertUtils.emptyNoteCollectionTitleWarning();
         }
         else if (newName.equals(collectionList.getSelectionModel().getSelectedItem().getCollectionName())) {
-            return;         // Added to not interfere with next if condition
+            return;
+            // Added to not interfere with next if condition
         }
         else if (serverUtils.getAllCollections().stream().anyMatch(c -> c.getCollectionName().equals(newName))) {
             alertUtils.showErrorAlert("Collections Already Exists!",
