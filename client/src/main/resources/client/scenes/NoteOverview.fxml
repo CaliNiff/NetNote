@@ -64,7 +64,7 @@
                         <Font size="14.0" />
                      </font>
                   </CheckBox>
-                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#startSearch" prefHeight="20.0" prefWidth="155.0" text="Check All Collections">
+                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#checkingAllCollections" prefHeight="20.0" prefWidth="155.0" text="Check All Collections">
                      <font>
                         <Font size="14.0" />
                      </font>

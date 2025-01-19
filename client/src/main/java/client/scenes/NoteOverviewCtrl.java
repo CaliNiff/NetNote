@@ -505,12 +505,23 @@ public class NoteOverviewCtrl implements Initializable {
         }
     }
 
+
+    public void checkingAllCollections(){
+        if (checkAllCollections.isSelected()){
+            searchBar.setPromptText("Search for notes across all collections...");
+        }
+        else{
+            searchBar.setPromptText("Search for notes inside this collection...");
+        }
+        startSearch();
+    }
     /**
      * SEARCH IMPLEMENTATION
      * Attached to the search bar
      * Called for every key press while on the search bar
      * Looks for matches in all note collections (for both title and content of each note)
      * modifies noteListView into only containing summaries of notes that have at least one match
+     * changes the title to also contain the amount of matches found
      */
     public void startSearch() {
         if (searchBar.getCharacters().toString().isEmpty()) {
