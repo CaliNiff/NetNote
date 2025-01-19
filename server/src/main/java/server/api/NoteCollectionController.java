@@ -48,6 +48,15 @@ public class NoteCollectionController {
         return repo.findAllByCollectionName(query);
     }
 
+    @PutMapping("/{id}/{name}")
+    public NoteCollection updateNoteCollectionName(@PathVariable long id, @PathVariable String name) {
+        NoteCollection noteCollection = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("NoteCollection not found with id: " + id));
+        noteCollection.setCollectionName(name);
+        return repo.save(noteCollection);
+    }
+
+
 
     /**
      * Create collection makes a collection using the name.

@@ -86,7 +86,7 @@ public class AlertUtils {
     }
 
     public void noCollectiomSelectedWarning() {
-        showWarningAlert("No Collection Selected", "Please select a collection to remove.");
+        showWarningAlert("No Collection Selected", "Please select a collection.");
     }
 
     public void collectionNotFoundError(){
@@ -98,6 +98,11 @@ public class AlertUtils {
                 "The selected title already exists in the collection. Please choose a valid collection.");
     }
 
+    public void blacklistedCollectionName() {
+        showErrorAlert("Blacklisted Collection Name!",
+                "This collection name is not allowed, sorry for the inconvenience.\nPlease select another name.");
+    }
+
     public void showErrorAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
@@ -106,7 +111,7 @@ public class AlertUtils {
         alert.showAndWait();
     }
 
-    private void showWarningAlert(String title, String message) {
+    public void showWarningAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle(title);
         alert.setHeaderText(null);
