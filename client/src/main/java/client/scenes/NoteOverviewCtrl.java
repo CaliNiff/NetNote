@@ -200,6 +200,7 @@ public class NoteOverviewCtrl implements Initializable {
         else if (noteListView.isFocused()
                 && event.isControlDown() && event.getCode() == KeyCode.DELETE) {
             removeNote();
+            event.consume();
         }
         else if ((noteListView.isFocused() || noteContentField.isFocused())
                 && event.isControlDown() && event.getCode() == KeyCode.E) {
@@ -210,18 +211,18 @@ public class NoteOverviewCtrl implements Initializable {
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
-        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0){
+        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0) {
             if (event.getCode() == KeyCode.UP) {
                 editButton.requestFocus();
             } else if (event.getCode() == KeyCode.LEFT) {
                 noteListView.requestFocus();
             }
         }
+        else if (event.isAltDown() && event.getCode() == KeyCode.C) {
+                collectionSelector.show();
+                event.consume();
+        }
     }
-
-    private void cycleToNextCollection() {
-    }
-
 
     /**
      * NOTE LIST BUTTONS
