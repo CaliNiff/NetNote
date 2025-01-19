@@ -95,10 +95,10 @@ public class AddNoteCtrl {
         Note newNote = new Note(title,noteContent);
 
         if (collectionId == 0) {
-            if (serverUtils.getAllCollectionsByName("<default>").isEmpty()) {
-                collectionId = serverUtils.createCollection("<default>");
+            if (serverUtils.getAllCollectionsByName(mainCtrl.getDefaultCollectionName()).isEmpty()) {
+                collectionId = serverUtils.createCollection(mainCtrl.getDefaultCollectionName());
             }else {
-                collectionId = serverUtils.getAllCollectionsByName("<default>").get(0).getId();
+                collectionId = serverUtils.getAllCollectionsByName(mainCtrl.getDefaultCollectionName()).get(0).getId();
             }
         }
 
@@ -106,7 +106,7 @@ public class AddNoteCtrl {
             alertUtils.collectionNotFoundError();
             return;
         }
-        if(serverUtils.checkDuplicateTitles(title)) {
+        if(serverUtils.checkDuplicateTitles(title, serverUtils.getNoteCollectionById(collectionId))) {
             alertUtils.duplicateTitleError();
             return;
         }

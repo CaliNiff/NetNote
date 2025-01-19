@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.springframework.web.multipart.MultipartFile;
+
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
 @Entity
@@ -15,8 +17,6 @@ public class EmbeddedFile {
 
     private String name;
     private String type;
-    private byte[] content;
-
 
 
     @SuppressWarnings("unused")
@@ -24,10 +24,9 @@ public class EmbeddedFile {
         // for object mapper
     }
 
-    public EmbeddedFile(String name, String type, byte[] content){
+    public EmbeddedFile(String name, String type){
         this.name = name;
         this.type = type;
-        this.content = content;
     }
 
     public long getId() {
@@ -53,15 +52,6 @@ public class EmbeddedFile {
     public void setFileType(String type) {
         this.type = type;
     }
-
-    public byte[] getContent() {
-        return content;
-    }
-
-    public void setContent(byte[] content) {
-        this.content = content;
-    }
-
 
     @Override
     public boolean equals(Object obj) {

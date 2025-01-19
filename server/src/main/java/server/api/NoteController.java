@@ -1,31 +1,35 @@
 package server.api;
 
-import commons.EmbeddedFile;
-import commons.Note;
-import commons.NoteCollection;
-import commons.NoteSummary;
+import commons.*;
+import org.aspectj.weaver.ast.Not;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.INoteCollectionRepository;
 import server.database.INoteRepository;
+import server.database.ITagRepository;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/notes")
 public class NoteController {
     private final INoteRepository repo;
     private final INoteCollectionRepository colRepo;
+    private final ITagRepository tagRepo;
 
-    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository) {
+    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository, ITagRepository tagRepo) {
         this.repo = repo;
         this.colRepo = collectionRepository;
+        this.tagRepo = tagRepo;
     }
 
     @GetMapping("/summaries")
@@ -38,6 +42,12 @@ public class NoteController {
     @GetMapping("/{id}")
     public Note getNoteById(@PathVariable long id){
         return repo.findById(id).orElse(null);
+    }
+
+    @GetMapping("/col/{id}")
+    public NoteCollection getNoteCollectionByNoteId(@PathVariable long id){
+        String collectionName = repo.findById(id).get().getNoteCollection().getCollectionName();
+        return colRepo.findAllByCollectionName(collectionName).getFirst();
     }
 
     /**
@@ -64,10 +74,26 @@ public class NoteController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Note> updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
+        if(tagRepo != null){
+            var tags = tagRepo.findAll();
+            tags = tags.stream().filter(tag -> tag.getNoteId() == updatedNote.getId()).toList();
+            for(Tag tag : tags){
+                tagRepo.delete(tag);
+            }
+            if(updatedNote.getTags() != null){
+                for(String tag : updatedNote.getTags()){
+                    tagRepo.save(new Tag(tag, updatedNote.getId()));
+                }
+            }
+        }
+
+
+
         return repo.findById(id)
                 .map(existingNote -> {
                     existingNote.setTitle(updatedNote.getTitle());
                     existingNote.setContent(updatedNote.getContent());
+                    existingNote.setDate(updatedNote.getDate());
                     Note savedNote = repo.save(existingNote);
                     return ResponseEntity.ok(savedNote);
                 })
@@ -106,49 +132,5 @@ public class NoteController {
                     return ResponseEntity.ok(savedNote);
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    @PostMapping("{noteId}/files")
-    public ResponseEntity<Note> uploadFile(@RequestBody EmbeddedFile file, @PathVariable long noteId) {
-        Optional <Note> myNote = repo.findById(noteId);
-        if(myNote.isEmpty()) return ResponseEntity.notFound().build();
-
-        Note note = myNote.get();
-
-        String directory = "files/notes/" + noteId + "/";
-        File path = new File(directory);
-        if(!path.exists())
-            path.mkdirs();
-
-        String fileName = String.valueOf(file.getId());
-
-        Path filePath = Paths.get(directory + fileName);
-        try {
-            Files.write(filePath, file.getContent());
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        note.getAttachedFiles().add(file.getId());
-        return ResponseEntity.ok(repo.save(note));
-    }
-
-    @DeleteMapping("{noteId}/files/{fileID}")
-    public ResponseEntity<Note> uploadFile(@PathVariable long noteId, @PathVariable long fileID) {
-        Optional <Note> myNote = repo.findById(noteId);
-        if (myNote.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        Note note = myNote.get();
-        note.removeFile(fileID);
-        Path filePath = Paths.get("/files/notes/" + noteId + "/" + fileID);
-        try {
-            Files.deleteIfExists(filePath);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        // Update the note
-        return ResponseEntity.ok(repo.save(note));
     }
 }
