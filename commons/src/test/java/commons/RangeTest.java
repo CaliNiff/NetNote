@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RangeTest {
 
     @Test
-    void TrivialTests(){
+    void testTrivialMethods(){
         Range range = new Range(2,3);
         assertEquals(2,range.getStartPoint());
         assertEquals(3,range.getEndPoint());
@@ -19,7 +19,7 @@ public class RangeTest {
     }
 
     @Test
-    void IdentityTests(){
+    void testIdentity(){
         Range range = new Range(5,7);
         assertNotEquals(new Range(5,5),range);
         assertNotEquals(new Range(7,7),range);

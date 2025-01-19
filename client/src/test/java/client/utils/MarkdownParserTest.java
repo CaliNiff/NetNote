@@ -11,7 +11,7 @@ class MarkdownParserTest {
     }
 
     @Test
-    void headerTests(){
+    void testHeaders(){
 
         assertEquals("<h1>headerExample</h1>\n",MarkdownParser.parse("# headerExample"));
         assertEquals("<h2>headerExample</h2>\n",MarkdownParser.parse("## headerExample"));
@@ -22,7 +22,7 @@ class MarkdownParserTest {
     }
 
     @Test
-    void textStyleTests(){
+    void textTextStyle(){
         assertEquals(paragraph("<em>italicExample</em>"),MarkdownParser.parse("_italicExample_"));
         assertEquals(paragraph("<em>italicExample</em>"),MarkdownParser.parse("*italicExample*"));
         assertEquals(paragraph("<strong>boldExample</strong>"),MarkdownParser.parse("__boldExample__"));
@@ -30,7 +30,7 @@ class MarkdownParserTest {
     }
 
     @Test
-    void incorrectFormattingTests(){
+    void testIncorrectFormatting(){
         assertEquals(paragraph("#headerExample"),MarkdownParser.parse("#headerExample"));
         assertEquals(paragraph("####### headerExample"),MarkdownParser.parse("####### headerExample"));
         assertEquals(MarkdownParser.parse("Amount of end lines doesn't matter\n\n\n\n\nRight?"),
@@ -41,13 +41,13 @@ class MarkdownParserTest {
     }
 
     @Test
-    void escapeSequenceTests(){
+    void testEscapeSequence(){
         assertEquals(paragraph("_i_"),MarkdownParser.parse("\\_i\\_"));
         assertEquals(paragraph("\\"),MarkdownParser.parse("\\"));
     }
 
     @Test
-    void otherTests(){
+    void testMisc(){
         assertEquals("<p>Just a paragraph</p>\n", MarkdownParser.parse("Just a paragraph"));
     }
     @Test

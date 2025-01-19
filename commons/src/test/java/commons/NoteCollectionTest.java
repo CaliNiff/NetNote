@@ -9,14 +9,18 @@ import static org.junit.jupiter.api.Assertions.*;
 public class NoteCollectionTest {
 
     @Test
-    void SpecificConstructorTests(){
+    void testSpecificConstructors(){
         NoteCollection noteCollection = new NoteCollection("String");
         assertNotNull(noteCollection.getNotes());
         assertEquals(new NoteCollection("String", List.of()),noteCollection);
+
+        noteCollection = new NoteCollection("collection",10);
+        assertEquals("collection",noteCollection.getCollectionName());
+        assertEquals(10,noteCollection.getId());
     }
 
     @Test
-    void TrivialTests(){
+    void testTrivialMethods(){
         NoteCollection noteCollection = new NoteCollection("collection",
                 List.of(new Note("title","content"),new Note()));
         assertEquals(List.of(new Note("title","content"),new Note()), noteCollection.getNotes());
@@ -24,7 +28,7 @@ public class NoteCollectionTest {
     }
 
     @Test
-    void OtherTests(){
+    void testEdgeCases(){
         NoteCollection noteCollection = new NoteCollection ("collection");
         Note note0 = new Note("x","y");
         note0.setId(0);
