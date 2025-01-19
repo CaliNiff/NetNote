@@ -25,17 +25,23 @@ public class AddCollectionCtrl {
 
     public void add() {
         String title = this.noteCollectionTitle.getText();
-
         if (title.isEmpty()) {
             alertUtils.emptyNoteCollectionTitleWarning();
-            return;
         }
-
-        serverUtils.createCollection(title);
-        noteCollectionTitle.clear();
-        mainCtrl.refreshCollectionOverview();
-        mainCtrl.closeAddCollection(serverUtils.getAllCollectionsByName(title).get(0).getId());
-        mainCtrl.refreshOverview();
+        else if (serverUtils.getAllCollections().stream().anyMatch(c -> c.getCollectionName().equals(title))) {
+            alertUtils.showErrorAlert("Collections Already Exists!",
+                    "A collection with this name already exists.\nPlease select a unique name.");
+        }
+        else if (title.equals("<View All>") || title.equals("<Edit Collections>")) {
+            alertUtils.blacklistedCollectionName();
+        }
+        else {
+            serverUtils.createCollection(title);
+            noteCollectionTitle.clear();
+            mainCtrl.refreshCollectionOverview();
+            mainCtrl.closeAddCollection(serverUtils.getAllCollectionsByName(title).getFirst().getId());
+            mainCtrl.refreshOverview();
+        }
     }
 
     public void cancel(ActionEvent actionEvent) {
