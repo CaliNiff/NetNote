@@ -139,19 +139,22 @@ public class CollectionOverviewCtrl implements Initializable {
     }
 
     public void save() {
-        String newName = collectionName.getText();
+        String newName = collectionName.getText().trim();
         if (collectionList.getSelectionModel().isEmpty()) {
             alertUtils.noCollectiomSelectedWarning();
         }
-        else if (newName == null || newName.isEmpty()) {
+        else if (newName.isEmpty()) {
             alertUtils.emptyNoteCollectionTitleWarning();
         }
         else if (newName.equals(collectionList.getSelectionModel().getSelectedItem().getCollectionName())) {
-            return;
+            return;         // Added to not interfere with next if condition
         }
         else if (serverUtils.getAllCollections().stream().anyMatch(c -> c.getCollectionName().equals(newName))) {
             alertUtils.showErrorAlert("Collections Already Exists!",
-                    "A collection with this name already exists, please select a unique name.");
+                    "A collection with this name already exists.\nPlease select a unique name.");
+        }
+        else if (newName.equals("<View All>") || newName.equals("<Edit Collections>")) {
+            alertUtils.blacklistedCollectionName();
         }
         else {
             if (collectionList.getSelectionModel().getSelectedItem().getCollectionName().
