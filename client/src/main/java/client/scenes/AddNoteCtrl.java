@@ -9,7 +9,6 @@ import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
-import java.beans.EventHandler;
 
 
 public class AddNoteCtrl {
@@ -98,7 +97,7 @@ public class AddNoteCtrl {
             if (serverUtils.getAllCollectionsByName(mainCtrl.getDefaultCollectionName()).isEmpty()) {
                 collectionId = serverUtils.createCollection(mainCtrl.getDefaultCollectionName());
             }else {
-                collectionId = serverUtils.getAllCollectionsByName(mainCtrl.getDefaultCollectionName()).get(0).getId();
+                collectionId = serverUtils.getAllCollectionsByName(mainCtrl.getDefaultCollectionName()).getFirst().getId();
             }
         }
 

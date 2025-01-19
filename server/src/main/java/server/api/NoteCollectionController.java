@@ -1,10 +1,6 @@
 package server.api;
 
-import commons.Note;
 import commons.NoteCollection;
-import commons.NoteSummary;
-import commons.Tag;
-import org.aspectj.weaver.ast.Not;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

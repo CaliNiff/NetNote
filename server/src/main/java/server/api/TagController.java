@@ -23,7 +23,7 @@ public class TagController {
     public ResponseEntity<String> removeTag(@PathVariable Long noteId, @PathVariable String tagName) {
         List<Tag> tags = repo.findAll();
         tags = tags.stream().filter(foundTag -> foundTag.getName().equals(tagName) &&
-                foundTag.getNoteId() == noteId).toList();
+                foundTag.getNoteId().equals(noteId)).toList();
         if(tags.isEmpty()) return ResponseEntity.notFound().build();
         repo.delete(tags.getFirst());
         return ResponseEntity.ok("Deleted successfully");
@@ -33,9 +33,7 @@ public class TagController {
     public ResponseEntity<String> removeAllTagsInNote(@PathVariable("id") Long noteId) {
         List<Tag> tags = repo.findAll();
         tags = tags.stream().filter(foundTag -> foundTag.getNoteId().equals(noteId)).toList();
-        for(Tag tag : tags){
-            repo.delete(tag);
-        }
+        repo.deleteAll(tags);
         return ResponseEntity.ok("Deleted successfully");
     }
 

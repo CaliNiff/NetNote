@@ -160,13 +160,11 @@ public class NoteOverviewCtrl implements Initializable {
 
     private void loadCss(String css){
         WebEngine webEngine = this.markdownPreview.getEngine();
-        webEngine.documentProperty().addListener((observable, oldDoc, newDoc) -> {
-            webEngine.executeScript(
-                    "var style = document.createElement('style');" +
-                            "style.innerHTML = `" + css + "`;" +
-                            "document.head.appendChild(style);"
-            );
-        });
+        webEngine.documentProperty().addListener((_, _, _) -> webEngine.executeScript(
+                "var style = document.createElement('style');" +
+                        "style.innerHTML = `" + css + "`;" +
+                        "document.head.appendChild(style);"
+        ));
     }
 
     private void setupCollections(){
@@ -208,7 +206,7 @@ public class NoteOverviewCtrl implements Initializable {
         collectionSelector.getSelectionModel().select(
                 serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
 
-        noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
+        noteContentField.textProperty().addListener((_, _, currentText) -> {
             displayMarkdownPreview(currentText);
             handleContentChange();
         });
@@ -351,7 +349,7 @@ public class NoteOverviewCtrl implements Initializable {
         // generate clear tags button
         Button clearButton = new Button();
         clearButton.setText("Clear tags");
-        clearButton.setOnAction(event -> clearTags());
+        clearButton.setOnAction(_ -> clearTags());
 
         tagBox.getChildren().add(clearButton);
     }
@@ -361,7 +359,7 @@ public class NoteOverviewCtrl implements Initializable {
         ObservableList<Tag> observableTags = FXCollections.observableArrayList(unselectedTags);
         defaultDropdown.setItems(observableTags);
         if (selectedItem != null) defaultDropdown.getSelectionModel().select(selectedItem);
-        defaultDropdown.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        defaultDropdown.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
             if (oldValue != null) tagsSelected.remove(oldValue);
             tagsSelected.add(newValue);
             updateAvailableTagsForSelection();
@@ -384,7 +382,8 @@ public class NoteOverviewCtrl implements Initializable {
             unselectedTagsCopy.removeIf(tag -> tag.getName().equals(selectedTag.getName()));
         }
 
-        tagsSelected.forEach(tag -> unselectedTags.removeIf(availableTag -> !availableTag.getName().equals(tag.getName())));
+        tagsSelected.forEach(tag -> unselectedTags.
+                removeIf(availableTag -> !availableTag.getName().equals(tag.getName())));
     }
 
     public void clearTags(){
@@ -422,7 +421,7 @@ public class NoteOverviewCtrl implements Initializable {
 
         collectionNames.clear();
         collectionNames.addAll(serverUtils.getAllCollections().stream()
-                .map(c -> (c.getCollectionName()))
+                .map(NoteCollection::getCollectionName)
                 .toList());
         collectionNames.add("<View All>");
         collectionNames.add("<Edit Collections>");
@@ -657,39 +656,44 @@ public class NoteOverviewCtrl implements Initializable {
                 showNoteClicked(selectedNote.getId());
             });
 
-            Image editImage = new Image("/client/icons/iconita.png");
-            Image removeImage = new Image("/client/icons/remove-button.png");
-            ImageView editIcon = new ImageView(editImage);
-            ImageView removeIcon = new ImageView(removeImage);
-
-
-            editIcon.setFitHeight(25);
-            editIcon.setFitWidth(25);
-            StackPane editContainer = new StackPane(editIcon);
-            editContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
-            editContainer.setOnMouseClicked(e -> {
-                editFileName(file);
-                showNoteClicked(selectedNote.getId());
-            });
-
-            removeIcon.setFitWidth(25);
-            removeIcon.setFitHeight(25);
-            StackPane removeContainer = new StackPane(removeIcon);
-            removeContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
-            removeContainer.setOnMouseClicked(e -> {
-                deleteFile(file);
-                showNoteClicked(selectedNote.getId());
-            });
-
-            editIcon.setFocusTraversable(true);
-            removeIcon.setFocusTraversable(true);
-
-            HBox fileView = new HBox(0, label, editContainer, removeContainer);
+            HBox fileView = gethBox(file, label);
             fileView.setPadding(new Insets(4, 10, 4, 10));
             fileView.setAlignment(Pos.CENTER_LEFT);
             fileView.setBackground(new Background(new BackgroundFill(Color.WHITE, new CornerRadii(15), null)));
             fileContainer.getChildren().add(fileView);
         }
+    }
+
+    private HBox gethBox(EmbeddedFile file, Label label) {
+        Image editImage = new Image("/client/icons/iconita.png");
+        Image removeImage = new Image("/client/icons/remove-button.png");
+        ImageView editIcon = new ImageView(editImage);
+        ImageView removeIcon = new ImageView(removeImage);
+
+
+        editIcon.setFitHeight(25);
+        editIcon.setFitWidth(25);
+        StackPane editContainer = new StackPane(editIcon);
+        editContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+        editContainer.setOnMouseClicked(e -> {
+            editFileName(file);
+            showNoteClicked(selectedNote.getId());
+        });
+
+        removeIcon.setFitWidth(25);
+        removeIcon.setFitHeight(25);
+        StackPane removeContainer = new StackPane(removeIcon);
+        removeContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+        removeContainer.setOnMouseClicked(e -> {
+            deleteFile(file);
+            showNoteClicked(selectedNote.getId());
+        });
+
+        editIcon.setFocusTraversable(true);
+        removeIcon.setFocusTraversable(true);
+
+        HBox fileView = new HBox(0, label, editContainer, removeContainer);
+        return fileView;
     }
 
     public void editFileName(EmbeddedFile file) {

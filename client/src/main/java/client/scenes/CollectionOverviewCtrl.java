@@ -3,10 +3,8 @@ package client.scenes;
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
 import commons.NoteCollection;
-import commons.NoteSummary;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableArray;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -15,7 +13,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.text.Text;
 
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.ResourceBundle;
 
 public class CollectionOverviewCtrl implements Initializable {
@@ -39,7 +36,8 @@ public class CollectionOverviewCtrl implements Initializable {
     private Text collectionStatus;
 
     @Inject
-    public CollectionOverviewCtrl(NoteOverviewCtrl noteOverviewCtrl, MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
+    public CollectionOverviewCtrl(NoteOverviewCtrl noteOverviewCtrl, MainCtrl mainCtrl,
+                                  ServerUtils serverUtils, AlertUtils alertUtils) {
         this.noteOverviewCtrl = noteOverviewCtrl;
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
@@ -47,9 +45,10 @@ public class CollectionOverviewCtrl implements Initializable {
     }
 
     public void initialize(URL location, ResourceBundle resources) {
-        ObservableList<NoteCollection> allCollections = FXCollections.observableArrayList(serverUtils.getAllCollections());
+        ObservableList<NoteCollection> allCollections =
+                FXCollections.observableArrayList(serverUtils.getAllCollections());
         collectionList.setItems(allCollections);
-        collectionList.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        collectionList.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
             if (!isRefreshing && newValue != null) {
                 refresh();
             }
@@ -102,7 +101,8 @@ public class CollectionOverviewCtrl implements Initializable {
     public void refresh() {
         isRefreshing = true;
 
-        ObservableList<NoteCollection> allCollections = FXCollections.observableArrayList(serverUtils.getAllCollections());
+        ObservableList<NoteCollection> allCollections =
+                FXCollections.observableArrayList(serverUtils.getAllCollections());
         collectionList.setItems(allCollections);
 
         NoteCollection selectedCollection = collectionList.getSelectionModel().getSelectedItem();
@@ -127,9 +127,8 @@ public class CollectionOverviewCtrl implements Initializable {
 
     public void makeDefault() {
         NoteCollection selectedNoteCollection = collectionList.getSelectionModel().getSelectedItem();
-        alertUtils.confirmCollectionMakeDefault(selectedNoteCollection, () -> {
-            mainCtrl.setDefaultCollectionName(selectedNoteCollection.getCollectionName());
-        });
+        alertUtils.confirmCollectionMakeDefault(selectedNoteCollection, () ->
+                mainCtrl.setDefaultCollectionName(selectedNoteCollection.getCollectionName()));
         refresh();
     }
 

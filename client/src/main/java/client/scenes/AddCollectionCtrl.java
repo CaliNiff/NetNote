@@ -2,7 +2,6 @@ package client.scenes;
 
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
-import commons.NoteCollection;
 import jakarta.inject.Inject;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;

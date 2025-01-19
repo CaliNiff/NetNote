@@ -2,15 +2,9 @@ package server.api;
 
 import commons.EmbeddedFile;
 import commons.Note;
-import commons.NoteCollection;
-import commons.NoteSummary;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import server.database.INoteCollectionRepository;
 import server.database.INoteRepository;
 
 import java.io.File;
@@ -18,7 +12,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -42,6 +35,7 @@ public class FileController {
         String directory = "files/" + noteId + "/";
         File path = new File(directory);
         if(!path.exists())
+            //noinspection ResultOfMethodCallIgnored
             path.mkdirs();
 
         EmbeddedFile correspondingEmbeddedFile = new EmbeddedFile(name, extension);
