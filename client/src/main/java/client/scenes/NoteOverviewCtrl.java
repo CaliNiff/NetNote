@@ -158,13 +158,11 @@ public class NoteOverviewCtrl implements Initializable {
 
     private void loadCss(String css){
         WebEngine webEngine = this.markdownPreview.getEngine();
-        webEngine.documentProperty().addListener((observable, oldDoc, newDoc) -> {
-            webEngine.executeScript(
-                    "var style = document.createElement('style');" +
-                            "style.innerHTML = `" + css + "`;" +
-                            "document.head.appendChild(style);"
-            );
-        });
+        webEngine.documentProperty().addListener((_, _, _) -> webEngine.executeScript(
+                "var style = document.createElement('style');" +
+                        "style.innerHTML = `" + css + "`;" +
+                        "document.head.appendChild(style);"
+        ));
     }
 
     private void setupCollections(){
@@ -206,7 +204,7 @@ public class NoteOverviewCtrl implements Initializable {
         collectionSelector.getSelectionModel().select(
                 serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
 
-        noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
+        noteContentField.textProperty().addListener((_, _, currentText) -> {
             displayMarkdownPreview(currentText);
             handleContentChange();
         });
@@ -240,59 +238,62 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     public void handleKeyPress(KeyEvent event) {
-        if (event.getCode() == KeyCode.ESCAPE) {
+        KeyCode code = event.getCode();
+        if (code == KeyCode.ESCAPE) {
             searchBar.requestFocus();
-        } else if (searchBar.getCaretPosition() == searchBar.getLength() &&
-                searchBar.isFocused()){
-            searchBar.addEventFilter(KeyEvent.KEY_PRESSED, event1 -> {
-                if (event1.getCode() == KeyCode.RIGHT) {
-                    if (searchBar.getCaretPosition() == searchBar.getText().length()) {
-                        event1.consume();
-                        matchCase.requestFocus();
-                    }
-                }
-                else if (event1.getCode() == KeyCode.DOWN) {
-                    if (searchBar.getCaretPosition() == searchBar.getText().length()) {
-                        event1.consume();
-                        noteListView.requestFocus();
-                    }
-                }
-            });
-        } else if (matchCase.isFocused() && event.getCode() == KeyCode.LEFT) {
+        } else if (matchCase.isFocused() && code == KeyCode.LEFT) {
             searchBar.requestFocus();
-        } else if (event.isControlDown() && event.getCode() == KeyCode.R) {
-            refresh();
-        }
-        else if (noteListView.isFocused()
-                && event.isControlDown() && event.getCode() == KeyCode.N) {
-            addNote();
-        }
-        else if (noteListView.isFocused()
-                && event.isControlDown() && event.getCode() == KeyCode.DELETE) {
-            removeNote();
+        } else if (event.isControlDown()) {
+            handleControlKeyPress(event);
+        } else if (event.isAltDown() && code == KeyCode.C) {
+            collectionSelector.show();
             event.consume();
         }
-        else if ((noteListView.isFocused() || noteContentField.isFocused())
-                && event.isControlDown() && event.getCode() == KeyCode.E) {
-            edit();
+    }
+    public void handleSearchBarKeyPress(KeyEvent event) {
+        if (searchBar.getCaretPosition() == searchBar.getLength()) {
+            if (event.getCode() == KeyCode.RIGHT) {
+                matchCase.requestFocus();
+                event.consume();
+            } else if (event.getCode() == KeyCode.DOWN) {
+                noteListView.requestFocus();
+                event.consume();
+            }
         }
-        else if (noteListView.isFocused() &&
-                noteListView.getSelectionModel().getSelectedItem() != null &&
+    }
+    public void handleControlKeyPress(KeyEvent event) {
+        KeyCode code = event.getCode();
+        if (code == KeyCode.R) {
+            refresh();
+        } else if (noteListView.isFocused() && code == KeyCode.N) {
+            addNote();
+        } else if (noteListView.isFocused() && code == KeyCode.DELETE) {
+            removeNote();
+            event.consume();
+        } else if ((noteListView.isFocused() || noteContentField.isFocused()) && code == KeyCode.E) {
+            edit();
+            event.consume();
+        }
+    }
+    public void handleNoteListKeyPress(KeyEvent event) {
+        if (noteListView.getSelectionModel().getSelectedItem() != null &&
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
-        else if (noteContentField.isFocused() && noteContentField.getCaretPosition() == 0) {
-            if (event.getCode() == KeyCode.UP) {
+        if (event.getCode() == KeyCode.ESCAPE) {searchBar.requestFocus();}
+    }
+
+    public void handleNoteContentKeyPress(KeyEvent event) {
+        KeyCode code = event.getCode();
+        if (noteContentField.getCaretPosition() == 0) {
+            if (code == KeyCode.UP) {
                 editButton.requestFocus();
-            } else if (event.getCode() == KeyCode.LEFT) {
+            } else if (code == KeyCode.LEFT) {
                 noteListView.requestFocus();
             }
         }
-        else if (event.isAltDown() && event.getCode() == KeyCode.C) {
-                collectionSelector.show();
-                event.consume();
-        }
     }
+
     /**
      * COLLECTION SELECTOR
      */
@@ -336,7 +337,8 @@ public class NoteOverviewCtrl implements Initializable {
                 setNoteListViewItems(items);
             } catch (NullPointerException | NoSuchElementException e ) {
                 try {
-                    collectionSelector.getSelectionModel().select(serverUtils.getAllCollections().getFirst().getCollectionName());
+                    collectionSelector.getSelectionModel()
+                            .select(serverUtils.getAllCollections().getFirst().getCollectionName());
                     refresh();
                 } catch (NullPointerException | NoSuchElementException ne) {
                     serverUtils.createCollection("<default>");
@@ -409,7 +411,7 @@ public class NoteOverviewCtrl implements Initializable {
         // generate clear tags button
         Button clearButton = new Button();
         clearButton.setText("Clear tags");
-        clearButton.setOnAction(event -> clearTags());
+        clearButton.setOnAction(_ -> clearTags());
 
         tagBox.getChildren().add(clearButton);
     }
@@ -419,7 +421,7 @@ public class NoteOverviewCtrl implements Initializable {
         ObservableList<Tag> observableTags = FXCollections.observableArrayList(unselectedTags);
         defaultDropdown.setItems(observableTags);
         if (selectedItem != null) defaultDropdown.getSelectionModel().select(selectedItem);
-        defaultDropdown.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        defaultDropdown.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
             if (oldValue != null) tagsSelected.remove(oldValue);
             tagsSelected.add(newValue);
             updateAvailableTagsForSelection();
@@ -442,7 +444,8 @@ public class NoteOverviewCtrl implements Initializable {
             unselectedTagsCopy.removeIf(tag -> tag.getName().equals(selectedTag.getName()));
         }
 
-        tagsSelected.forEach(tag -> unselectedTags.removeIf(availableTag -> !availableTag.getName().equals(tag.getName())));
+        tagsSelected.forEach(tag -> unselectedTags.
+                removeIf(availableTag -> !availableTag.getName().equals(tag.getName())));
     }
 
     public void clearTags(){
@@ -594,7 +597,8 @@ public class NoteOverviewCtrl implements Initializable {
         }
         for (EmbeddedFile file : selectedNote.getAttachedFiles()) {
             Label label = new Label(file.getFileName() + "." + file.getFileType());
-            label.setStyle("-fx-background-color: white; -fx-border-color: white; -fx-border-radius: 10; -fx-background-radius: 10;");
+            label.setStyle("-fx-background-color: white; " +
+                    "-fx-border-color: white; -fx-border-radius: 10; -fx-background-radius: 10;");
             label.setOnMouseClicked(e -> {
                 fileUtils.downloadFile(selectedNote.getId(), file);
                 showNoteClicked(selectedNote.getId());

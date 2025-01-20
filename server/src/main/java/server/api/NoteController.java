@@ -1,23 +1,15 @@
 package server.api;
 
 import commons.*;
-import org.aspectj.weaver.ast.Not;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.INoteCollectionRepository;
 import server.database.INoteRepository;
 import server.database.ITagRepository;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Date;
+
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+
 
 @RestController
 @RequestMapping("/api/notes")
@@ -26,7 +18,8 @@ public class NoteController {
     private final INoteCollectionRepository colRepo;
     private final ITagRepository tagRepo;
 
-    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository, ITagRepository tagRepo) {
+    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository,
+                          ITagRepository tagRepo) {
         this.repo = repo;
         this.colRepo = collectionRepository;
         this.tagRepo = tagRepo;
@@ -35,7 +28,7 @@ public class NoteController {
     @GetMapping("/summaries")
     public List<NoteSummary> getAllNoteSummaries() {
         return repo.findAll().stream()
-                .map(n -> (new NoteSummary(n)))
+                .map(NoteSummary::new)
                 .toList();
     }
 
@@ -77,9 +70,7 @@ public class NoteController {
         if(tagRepo != null){
             var tags = tagRepo.findAll();
             tags = tags.stream().filter(tag -> tag.getNoteId() == updatedNote.getId()).toList();
-            for(Tag tag : tags){
-                tagRepo.delete(tag);
-            }
+            tagRepo.deleteAll(tags);
             if(updatedNote.getTags() != null){
                 for(String tag : updatedNote.getTags()){
                     tagRepo.save(new Tag(tag, updatedNote.getId()));

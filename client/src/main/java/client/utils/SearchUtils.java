@@ -101,7 +101,8 @@ public class SearchUtils {
 
         for (int i = 0; i < logicallyMaximumStartingPoint; i++) {
             final int index = i; // Final variable for use in lambda
-            tasks.add(() -> checkPrefixSuffix(note,searchBar,index) && checkSearchMatch(note, searchBar, index) ? 1 : 0);
+            tasks.add(() -> checkPrefixSuffix(note,searchBar,index)
+                    && checkSearchMatch(note, searchBar, index) ? 1 : 0);
         }
 
         int count = 0;

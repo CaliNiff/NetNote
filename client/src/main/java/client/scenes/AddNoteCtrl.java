@@ -5,11 +5,10 @@ import client.utils.ServerUtils;
 import commons.Note;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-
-import java.beans.EventHandler;
 
 
 public class AddNoteCtrl {
@@ -51,35 +50,47 @@ public class AddNoteCtrl {
         });
     }
     public void handleKeyPress(KeyEvent keyEvent) {
-        if(keyEvent.getCode() == KeyCode.ESCAPE){
-            cancel();
-        }
-        else if(noteContent.isFocused() && noteContent.getCaretPosition() == 0
-                && keyEvent.getCode() == KeyCode.UP){
-            noteTitle.requestFocus();
-        }
-        else if(noteContent.isFocused() &&
-                noteContent.getCaretPosition() == noteContent.getText().length()){
-            noteContent.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                if(event.getCode() == KeyCode.DOWN){
-                    if (noteContent.getCaretPosition() == noteContent.getText().length()) {
-                        event.consume();
-                        addBtn.requestFocus();
-                    }
-                }
-            });
-        }
-        else if(noteTitle.isFocused() &&
-                noteTitle.getCaretPosition() == noteTitle.getText().length()){
-            noteTitle.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                if(event.getCode() == KeyCode.DOWN){
-                    if (noteTitle.getCaretPosition() == noteTitle.getText().length()) {
-                        event.consume();
-                        noteContent.requestFocus();
-                    }
-                }
-            });
+        KeyCode code = keyEvent.getCode();
 
+        if (code == KeyCode.ESCAPE) {
+            cancel();
+            return;
+        }
+        if (noteContent.isFocused()) {
+            handleNoteContentKeyPress(keyEvent, code);
+        } else if (noteTitle.isFocused()) {
+            handleNoteTitleKeyPress(keyEvent, code);
+        }
+    }
+
+    private void handleNoteContentKeyPress(KeyEvent keyEvent, KeyCode code) {
+        int caretPosition = noteContent.getCaretPosition();
+        int textLength = noteContent.getText().length();
+
+        if (caretPosition == 0 && code == KeyCode.UP) {
+            noteTitle.requestFocus();
+        } else if (caretPosition == textLength) {
+            addEventFilterForKey(noteContent, code, () -> addBtn.requestFocus());
+        }
+    }
+
+    private void handleNoteTitleKeyPress(KeyEvent keyEvent, KeyCode code) {
+        int caretPosition = noteTitle.getCaretPosition();
+        int textLength = noteTitle.getText().length();
+
+        if (caretPosition == textLength) {
+            addEventFilterForKey(noteTitle, code, () -> noteContent.requestFocus());
+        }
+    }
+
+    private void addEventFilterForKey(Node node, KeyCode eventCode, Runnable action) {
+        if (eventCode == KeyCode.DOWN) {
+            node.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if (event.getCode() == KeyCode.DOWN) {
+                    event.consume();
+                    action.run();
+                }
+            });
         }
     }
 

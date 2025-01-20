@@ -62,7 +62,7 @@
                                     <Insets right="20.0" />
                                  </HBox.margin>
                               </Text>
-                              <TextField fx:id="collectionName" />
+                              <TextField fx:id="collectionName" onKeyTyped="#enableDisableSaving" />
                            </children>
                         </HBox>
                         <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
@@ -102,7 +102,7 @@
                               <Font name="System Bold" size="12.0" />
                            </font>
                         </Button>
-                        <Button contentDisplay="CENTER" mnemonicParsing="false" onAction="#save" text="Save">
+                        <Button fx:id="saveBtn" contentDisplay="CENTER" disable="true" mnemonicParsing="false" onAction="#save" opacity="0.25" text="Save">
                            <HBox.margin>
                               <Insets left="5.0" />
                            </HBox.margin>

@@ -3,19 +3,17 @@ package client.scenes;
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
 import commons.NoteCollection;
-import commons.NoteSummary;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableArray;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.text.Text;
 
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.ResourceBundle;
 
 public class CollectionOverviewCtrl implements Initializable {
@@ -37,9 +35,12 @@ public class CollectionOverviewCtrl implements Initializable {
     private TextField serverName;
     @FXML
     private Text collectionStatus;
+    @FXML
+    private Button saveBtn;
 
     @Inject
-    public CollectionOverviewCtrl(NoteOverviewCtrl noteOverviewCtrl, MainCtrl mainCtrl, ServerUtils serverUtils, AlertUtils alertUtils) {
+    public CollectionOverviewCtrl(NoteOverviewCtrl noteOverviewCtrl, MainCtrl mainCtrl,
+                                  ServerUtils serverUtils, AlertUtils alertUtils) {
         this.noteOverviewCtrl = noteOverviewCtrl;
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
@@ -47,9 +48,10 @@ public class CollectionOverviewCtrl implements Initializable {
     }
 
     public void initialize(URL location, ResourceBundle resources) {
-        ObservableList<NoteCollection> allCollections = FXCollections.observableArrayList(serverUtils.getAllCollections());
+        ObservableList<NoteCollection> allCollections =
+                FXCollections.observableArrayList(serverUtils.getAllCollections());
         collectionList.setItems(allCollections);
-        collectionList.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+        collectionList.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) -> {
             if (!isRefreshing && newValue != null) {
                 refresh();
             }
@@ -102,13 +104,15 @@ public class CollectionOverviewCtrl implements Initializable {
     public void refresh() {
         isRefreshing = true;
 
-        ObservableList<NoteCollection> allCollections = FXCollections.observableArrayList(serverUtils.getAllCollections());
+        ObservableList<NoteCollection> allCollections =
+                FXCollections.observableArrayList(serverUtils.getAllCollections());
         collectionList.setItems(allCollections);
 
         NoteCollection selectedCollection = collectionList.getSelectionModel().getSelectedItem();
         if (selectedCollection != null) {
             collectionName.setText(selectedCollection.getCollectionName());
             collectionID.setText(String.valueOf(selectedCollection.getId()));
+            enableDisableSaving();
             // TODO: Servers???
             serverName.setText("Local server :("); // Placeholder for server name
             collectionStatus.setText(
@@ -123,13 +127,20 @@ public class CollectionOverviewCtrl implements Initializable {
 
         isRefreshing = false;
     }
-
+    public void enableDisableSaving(){
+        if (!collectionName.getText().trim().isEmpty() &&
+                !collectionName.getText().trim().
+                equals(collectionList.getSelectionModel().getSelectedItem().getCollectionName())) {
+            saveBtn.setOpacity(1); saveBtn.setDisable(false);
+        } else if (saveBtn.getOpacity() == 1) {
+            saveBtn.setOpacity(0.25); saveBtn.setDisable(true);
+        }
+    }
 
     public void makeDefault() {
         NoteCollection selectedNoteCollection = collectionList.getSelectionModel().getSelectedItem();
-        alertUtils.confirmCollectionMakeDefault(selectedNoteCollection, () -> {
-            mainCtrl.setDefaultCollectionName(selectedNoteCollection.getCollectionName());
-        });
+        alertUtils.confirmCollectionMakeDefault(selectedNoteCollection, () ->
+                mainCtrl.setDefaultCollectionName(selectedNoteCollection.getCollectionName()));
         refresh();
     }
 
@@ -145,10 +156,6 @@ public class CollectionOverviewCtrl implements Initializable {
         }
         else if (newName.isEmpty()) {
             alertUtils.emptyNoteCollectionTitleWarning();
-        }
-        else if (newName.equals(collectionList.getSelectionModel().getSelectedItem().getCollectionName())) {
-            return;
-            // Added to not interfere with next if condition
         }
         else if (serverUtils.getAllCollections().stream().anyMatch(c -> c.getCollectionName().equals(newName))) {
             alertUtils.showErrorAlert("Collections Already Exists!",

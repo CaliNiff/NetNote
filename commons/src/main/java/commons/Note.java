@@ -147,7 +147,7 @@ public class Note {
         this.noteCollection = noteCollection;
     }
 
-    // this function will always return null if used in the client use serverUtils.getNoteCollectionByNoteId(long noteid)
+    //this function will always return null if used in the client use serverUtils.getNoteCollectionByNoteId(long noteid)
     public NoteCollection getNoteCollection() {
 
         return this.noteCollection;
