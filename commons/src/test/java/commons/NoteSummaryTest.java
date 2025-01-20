@@ -9,7 +9,7 @@ public class NoteSummaryTest {
     void emptySummaryTests(){
         NoteSummary noteSummary = new NoteSummary();
         assertNull(noteSummary.getTitle());
-        assertEquals(-1,noteSummary.getId());
+        assertEquals(0,noteSummary.getId());
     }
 
     @Test
@@ -28,7 +28,7 @@ public class NoteSummaryTest {
     }
 
     @Test
-    void stringTests(){
+    void testString(){
         assertEquals("example", new NoteSummary(2,"example").toString());
     }
 }

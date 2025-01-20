@@ -1,5 +1,4 @@
 package client.scenes;
-
 import client.utils.AlertUtils;
 import client.utils.ConfigUtils;
 import client.utils.FileUtils;
@@ -16,18 +15,16 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
 import javafx.scene.web.WebEngine;
+import javafx.scene.web.WebView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.web.WebView;
+import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-
 import java.io.File;
 import java.net.URL;
 import java.util.*;
@@ -61,7 +58,8 @@ public class NoteOverviewCtrl implements Initializable {
     private CheckBox matchCase;
     @FXML
     private CheckBox matchWholeWord;
-
+    @FXML
+    private CheckBox checkAllCollections;
     @FXML
     private ListView<NoteSummary> noteListView;
 
@@ -189,8 +187,8 @@ public class NoteOverviewCtrl implements Initializable {
             Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
                             "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
                     selectedCollectionId);
-            displayNoteContent(hardCodedTestNote.getContent(), List.of());
-            displayNoteTitle(hardCodedTestNote.getTitle(), List.of());
+            displayNoteContent(hardCodedTestNote.getContent());
+            displayNoteTitle(hardCodedTestNote.getTitle());
         } else {
             this.selectedCollectionId = allCollections.getFirst().getId();
         }
@@ -481,19 +479,9 @@ public class NoteOverviewCtrl implements Initializable {
     public void displayNoteContent(String content) {
         noteContentField.setText(content);
     }
-    public void displayNoteContent(String content, List<Range> highlights) {
-        noteContentField.setText(content);
-        //SearchCtrl.createHighlight(noteContentField,highlights);
-        //noteContentField.setStyle("-fx-control-inner-background: yellow;");
-    }
 
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
-    }
-    public void displayNoteTitle(String title, List<Range> highlights) {
-        //TextFlow highlightedTitle = SearchCtrl.createHighlightedLabel(title,highlights);
-        noteTitleField.setText(title);
-        //noteTitleField.setGraphic(title);
     }
 
     public void displayMarkdownPreview(String text) {
@@ -525,16 +513,22 @@ public class NoteOverviewCtrl implements Initializable {
      * modifies noteListView into only containing summaries of notes that have at least one match
      */
     public void startSearch() {
-        refresh();
         if (searchBar.getCharacters().toString().isEmpty()) {
-
+            refreshCollections();
             return;
         }
-        SearchCtrl searchCtrl = new SearchCtrl(serverUtils,
+        List <Note> notes;
+        if (checkAllCollections.isSelected()){
+            notes = serverUtils.getAllCollections().stream()
+                    .flatMap(b -> b.getNotes().stream())
+                    .collect(Collectors.toList());
+        }
+        else{
+            notes = serverUtils.getNotesByCollectionId(selectedCollectionId);
+        }
+        SearchCtrl searchCtrl = new SearchCtrl(
                 new SearchQuery(searchBar.getCharacters().toString(),
-                                matchCase.isSelected(),
-                                matchWholeWord.isSelected()),
-                serverUtils.getNoteCollectionById(selectedCollectionId));
+                                matchCase.isSelected(), matchWholeWord.isSelected()),notes);
         searchCtrl.search();
         setNoteListViewItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
     }
@@ -586,19 +580,6 @@ public class NoteOverviewCtrl implements Initializable {
         showWelcomeMessage();
     }
 
-    public void showHighlightedNoteClicked(NoteSummary noteSummary){
-        if (!noteSummary.equals(selectedNote))
-            saveSelectedNoteContent();
-        editButton.setVisible(true);
-        noteContentField.setEditable(true);
-        this.selectedNote = serverUtils.getNoteById(noteSummary.getId());
-        String noteTitle = selectedNote.getTitle();
-        String noteContent = selectedNote.getContent();
-        displayNoteContent(noteContent,noteSummary.getHighlightPointsContent());
-        displayNoteTitle(noteTitle,noteSummary.getHighlightPointsTitle());
-        displayMarkdownPreview(noteContent);
-        updateFileList();
-    }
 
 
     public void saveSelectedNoteContent(){
