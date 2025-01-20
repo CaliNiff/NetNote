@@ -4,14 +4,6 @@ stages:
   - build
   - test
 
-build:
-  stage: build
-  script:
-    - mvn -B -ntp clean verify
-  artifacts:
-    paths:
-      - target/
-
 test:
     image: maven:3.9.9-amazoncorretto-23
     stage: test
@@ -23,6 +15,15 @@ test:
       - target/surefire-reports/
       reports:
         junit: target/surefire-reports/*.xml
+build:
+  stage: build
+  script:
+    - mvn -B -ntp clean verify
+  artifacts:
+    paths:
+      - target/
+
+
 
 
 
