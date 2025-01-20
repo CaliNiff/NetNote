@@ -15,7 +15,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.image.Image;
@@ -225,18 +224,10 @@ public class NoteOverviewCtrl implements Initializable {
         KeyCode code = event.getCode();
         if (code == KeyCode.ESCAPE) {
             searchBar.requestFocus();
-            return;
-        }
-        if (searchBar.isFocused()) {
-            handleSearchBarKeyPress(event);
         } else if (matchCase.isFocused() && code == KeyCode.LEFT) {
             searchBar.requestFocus();
         } else if (event.isControlDown()) {
             handleControlKeyPress(event);
-        } else if (noteListView.isFocused()) {
-            handleNoteListKeyPress(event);
-        } else if (noteContentField.isFocused()) {
-            handleNoteContentKeyPress(event);
         } else if (event.isAltDown() && code == KeyCode.C) {
             collectionSelector.show();
             event.consume();
@@ -244,13 +235,17 @@ public class NoteOverviewCtrl implements Initializable {
     }
     public void handleSearchBarKeyPress(KeyEvent event) {
         if (searchBar.getCaretPosition() == searchBar.getLength()) {
-            addEventFilterForKey(searchBar, event.getCode(), KeyCode.RIGHT, () -> matchCase.requestFocus());
-            addEventFilterForKey(searchBar, event.getCode(), KeyCode.DOWN, () -> noteListView.requestFocus());
+            if (event.getCode() == KeyCode.RIGHT) {
+                matchCase.requestFocus();
+                event.consume();
+            } else if (event.getCode() == KeyCode.DOWN) {
+                noteListView.requestFocus();
+                event.consume();
+            }
         }
     }
     public void handleControlKeyPress(KeyEvent event) {
         KeyCode code = event.getCode();
-
         if (code == KeyCode.R) {
             refresh();
         } else if (noteListView.isFocused() && code == KeyCode.N) {
@@ -268,6 +263,7 @@ public class NoteOverviewCtrl implements Initializable {
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
+        if (event.getCode() == KeyCode.ESCAPE) {searchBar.requestFocus();}
     }
 
     public void handleNoteContentKeyPress(KeyEvent event) {
@@ -281,16 +277,6 @@ public class NoteOverviewCtrl implements Initializable {
         }
     }
 
-    private void addEventFilterForKey(Node node, KeyCode eventCode, KeyCode targetCode, Runnable action) {
-        if (eventCode == targetCode) {
-            node.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                if (event.getCode() == targetCode) {
-                    event.consume();
-                    action.run();
-                }
-            });
-        }
-    }
 
     /**
      * NOTE LIST BUTTONS

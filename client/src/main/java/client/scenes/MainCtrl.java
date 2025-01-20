@@ -46,6 +46,7 @@ public class MainCtrl {
 
     private ServerUtils serverUtils;
 
+
     public void initialize(Stage primaryStage,
                            ServerUtils serverUtils,
                            Pair<NoteOverviewCtrl, Parent> noteOverview,

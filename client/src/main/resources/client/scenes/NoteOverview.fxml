@@ -20,7 +20,7 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#handleKeyPress" prefHeight="635.0" prefWidth="994.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
    <top>
-      <VBox alignment="BOTTOM_CENTER" onKeyTyped="#startSearch" prefHeight="140.0" prefWidth="994.0" style="-fx-background-color: gray;" BorderPane.alignment="CENTER">
+      <VBox alignment="BOTTOM_CENTER" onKeyPressed="#handleKeyPress" onKeyTyped="#startSearch" prefHeight="140.0" prefWidth="994.0" style="-fx-background-color: gray;" BorderPane.alignment="CENTER">
          <children>
             <Label alignment="CENTER" text="NetNote" textAlignment="CENTER">
                <font>
@@ -83,7 +83,7 @@
                      <HBox.margin>
                         <Insets />
                      </HBox.margin></ScrollPane>
-                  <HBox alignment="CENTER_LEFT" maxWidth="250.0" minWidth="250.0" nodeOrientation="LEFT_TO_RIGHT">
+                  <HBox alignment="CENTER_LEFT" maxWidth="250.0" minWidth="250.0" nodeOrientation="LEFT_TO_RIGHT" onKeyPressed="#handleKeyPress">
                      <children>
                         <Label prefHeight="19.0" prefWidth="69.0" text="Collection">
                            <font>
@@ -157,7 +157,7 @@
                      </VBox.margin>
                   </HBox>
                   <Separator prefHeight="5.0" prefWidth="200.0" />
-                  <TextArea fx:id="noteContentField" wrapText="true" VBox.vgrow="ALWAYS">
+                  <TextArea fx:id="noteContentField" onKeyPressed="#handleNoteContentKeyPress" wrapText="true" VBox.vgrow="ALWAYS">
                      <font>
                         <Font size="24.0" />
                      </font>
