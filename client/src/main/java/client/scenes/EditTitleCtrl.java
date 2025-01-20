@@ -47,6 +47,7 @@ public class EditTitleCtrl {
     public void handleKeyPress(KeyEvent keyEvent) {
         if(keyEvent.getCode() == KeyCode.ESCAPE){
             cancel();
+            keyEvent.consume();
         }
         else if(noteTitle.isFocused() &&
                 noteTitle.getCaretPosition() == noteTitle.getText().length()){

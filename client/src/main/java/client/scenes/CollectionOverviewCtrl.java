@@ -8,6 +8,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.text.Text;
@@ -34,6 +35,8 @@ public class CollectionOverviewCtrl implements Initializable {
     private TextField serverName;
     @FXML
     private Text collectionStatus;
+    @FXML
+    private Button saveBtn;
 
     @Inject
     public CollectionOverviewCtrl(NoteOverviewCtrl noteOverviewCtrl, MainCtrl mainCtrl,
@@ -109,6 +112,7 @@ public class CollectionOverviewCtrl implements Initializable {
         if (selectedCollection != null) {
             collectionName.setText(selectedCollection.getCollectionName());
             collectionID.setText(String.valueOf(selectedCollection.getId()));
+            enableDisableSaving();
             // TODO: Servers???
             serverName.setText("Local server :("); // Placeholder for server name
             collectionStatus.setText(
@@ -123,7 +127,15 @@ public class CollectionOverviewCtrl implements Initializable {
 
         isRefreshing = false;
     }
-
+    public void enableDisableSaving(){
+        if (!collectionName.getText().trim().isEmpty() &&
+                !collectionName.getText().trim().
+                equals(collectionList.getSelectionModel().getSelectedItem().getCollectionName())) {
+            saveBtn.setOpacity(1); saveBtn.setDisable(false);
+        } else if (saveBtn.getOpacity() == 1) {
+            saveBtn.setOpacity(0.25); saveBtn.setDisable(true);
+        }
+    }
 
     public void makeDefault() {
         NoteCollection selectedNoteCollection = collectionList.getSelectionModel().getSelectedItem();
@@ -145,10 +157,6 @@ public class CollectionOverviewCtrl implements Initializable {
         else if (newName.isEmpty()) {
             alertUtils.emptyNoteCollectionTitleWarning();
         }
-        else if (newName.equals(collectionList.getSelectionModel().getSelectedItem().getCollectionName())) {
-            return;
-            // Added to not interfere with next if condition
-        }
         else if (serverUtils.getAllCollections().stream().anyMatch(c -> c.getCollectionName().equals(newName))) {
             alertUtils.showErrorAlert("Collections Already Exists!",
                     "A collection with this name already exists.\nPlease select a unique name.");
@@ -156,7 +164,8 @@ public class CollectionOverviewCtrl implements Initializable {
         else if (newName.equals("<View All>") || newName.equals("<Edit Collections>")) {
             alertUtils.blacklistedCollectionName();
         }
-        else if (collectionList.getSelectionModel().getSelectedItem().getCollectionName().
+        else {
+            if (collectionList.getSelectionModel().getSelectedItem().getCollectionName().
                     equals(mainCtrl.getDefaultCollectionName())) {
                 mainCtrl.setDefaultCollectionName(newName);
             }
@@ -164,7 +173,7 @@ public class CollectionOverviewCtrl implements Initializable {
             refresh();
             noteOverviewCtrl.refresh();
             collectionList.getSelectionModel().select(serverUtils.getAllCollectionsByName(newName).getFirst());
-
+        }
     }
 
 
