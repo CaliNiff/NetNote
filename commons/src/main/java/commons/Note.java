@@ -148,8 +148,8 @@ public class Note {
     }
 
     // this function will always return null if used in the client use serverUtils.getNoteCollectionByNoteId(long noteid)
-    @Deprecated
     public NoteCollection getNoteCollection() {
+
         return this.noteCollection;
     }
 
