@@ -28,7 +28,7 @@ public class NoteCollectionTest {
     }
 
     @Test
-    void testEdgeCases(){
+    void testMiscMethods(){
         NoteCollection noteCollection = new NoteCollection ("collection");
         Note note0 = new Note("x","y");
         note0.setId(0);

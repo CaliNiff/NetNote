@@ -40,7 +40,8 @@ public class ServerUtils {
 				.target(SERVER)
 				.path("api/notes/summaries")
 				.request(APPLICATION_JSON)
-				.get(new GenericType<List<NoteSummary>>() {});
+				.get(new GenericType<>() {
+                });
 	}
 
 	public Note getNoteById(long id){
@@ -133,7 +134,8 @@ public class ServerUtils {
 				.path("api/notes/titles_and_ids/{collectionId}")
 				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
-				.get(new GenericType<List<NoteSummary>>() {});
+				.get(new GenericType<>() {
+                });
 		if (summaries == null) {
 			return new ArrayList<>();
 		}
@@ -154,7 +156,8 @@ public class ServerUtils {
 				.target(SERVER)
 				.path("api/collection")
 				.request(APPLICATION_JSON)
-				.get(new GenericType<List<NoteCollection>>() {});
+				.get(new GenericType<>() {
+                });
 	}
 
 	public List<NoteCollection> getAllCollectionsByName(String query) {
@@ -163,7 +166,8 @@ public class ServerUtils {
 				.path("api/collection/search")
 				.queryParam("query", query)
 				.request(APPLICATION_JSON)
-				.get(new GenericType<List<NoteCollection>>() {});
+				.get(new GenericType<>() {
+                });
 	}
 
 	public long createCollection(String collectionTitle) {

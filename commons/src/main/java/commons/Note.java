@@ -10,6 +10,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
@@ -146,7 +147,7 @@ public class Note {
         this.noteCollection = noteCollection;
     }
 
-    // this function will always return null if used in the client use serverutils.getNoteCollectionByNoteId(long noteid)
+    // this function will always return null if used in the client use serverUtils.getNoteCollectionByNoteId(long noteid)
     @Deprecated
     public NoteCollection getNoteCollection() {
         return this.noteCollection;
@@ -197,7 +198,7 @@ public class Note {
 
     @Override
     public int hashCode() {
-        return (int)(id % 1000000007);
+        return Objects.hashCode(getId());
     }
 
     @Override
