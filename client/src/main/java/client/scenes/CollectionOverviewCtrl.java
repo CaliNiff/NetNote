@@ -156,8 +156,7 @@ public class CollectionOverviewCtrl implements Initializable {
         else if (newName.equals("<View All>") || newName.equals("<Edit Collections>")) {
             alertUtils.blacklistedCollectionName();
         }
-        else {
-            if (collectionList.getSelectionModel().getSelectedItem().getCollectionName().
+        else if (collectionList.getSelectionModel().getSelectedItem().getCollectionName().
                     equals(mainCtrl.getDefaultCollectionName())) {
                 mainCtrl.setDefaultCollectionName(newName);
             }
@@ -165,7 +164,7 @@ public class CollectionOverviewCtrl implements Initializable {
             refresh();
             noteOverviewCtrl.refresh();
             collectionList.getSelectionModel().select(serverUtils.getAllCollectionsByName(newName).getFirst());
-        }
+
     }
 
 

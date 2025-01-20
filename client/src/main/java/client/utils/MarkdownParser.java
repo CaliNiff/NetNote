@@ -1,7 +1,6 @@
 package client.utils;
 
 import client.scenes.NoteOverviewCtrl;
-import javafx.stage.Stage;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 

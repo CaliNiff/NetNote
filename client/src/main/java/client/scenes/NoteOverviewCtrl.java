@@ -242,13 +242,13 @@ public class NoteOverviewCtrl implements Initializable {
             event.consume();
         }
     }
-    private void handleSearchBarKeyPress(KeyEvent event) {
+    public void handleSearchBarKeyPress(KeyEvent event) {
         if (searchBar.getCaretPosition() == searchBar.getLength()) {
             addEventFilterForKey(searchBar, event.getCode(), KeyCode.RIGHT, () -> matchCase.requestFocus());
             addEventFilterForKey(searchBar, event.getCode(), KeyCode.DOWN, () -> noteListView.requestFocus());
         }
     }
-    private void handleControlKeyPress(KeyEvent event) {
+    public void handleControlKeyPress(KeyEvent event) {
         KeyCode code = event.getCode();
 
         if (code == KeyCode.R) {
@@ -263,16 +263,15 @@ public class NoteOverviewCtrl implements Initializable {
             event.consume();
         }
     }
-    private void handleNoteListKeyPress(KeyEvent event) {
+    public void handleNoteListKeyPress(KeyEvent event) {
         if (noteListView.getSelectionModel().getSelectedItem() != null &&
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
         }
     }
 
-    private void handleNoteContentKeyPress(KeyEvent event) {
+    public void handleNoteContentKeyPress(KeyEvent event) {
         KeyCode code = event.getCode();
-
         if (noteContentField.getCaretPosition() == 0) {
             if (code == KeyCode.UP) {
                 editButton.requestFocus();
@@ -428,7 +427,8 @@ public class NoteOverviewCtrl implements Initializable {
                 setNoteListViewItems(items);
             } catch (NullPointerException | NoSuchElementException e ) {
                 try {
-                    collectionSelector.getSelectionModel().select(serverUtils.getAllCollections().getFirst().getCollectionName());
+                    collectionSelector.getSelectionModel().
+                            select(serverUtils.getAllCollections().getFirst().getCollectionName());
                     refresh();
                 } catch (NullPointerException | NoSuchElementException ne) {
                     serverUtils.createCollection("<default>");
@@ -668,7 +668,8 @@ public class NoteOverviewCtrl implements Initializable {
         }
         for (EmbeddedFile file : selectedNote.getAttachedFiles()) {
             Label label = new Label(file.getFileName() + "." + file.getFileType());
-            label.setStyle("-fx-background-color: white; -fx-border-color: white; -fx-border-radius: 10; -fx-background-radius: 10;");
+            label.setStyle("-fx-background-color: white; " +
+                    "-fx-border-color: white; -fx-border-radius: 10; -fx-background-radius: 10;");
             label.setOnMouseClicked(e -> {
                 fileUtils.downloadFile(selectedNote.getId(), file);
                 showNoteClicked(selectedNote.getId());

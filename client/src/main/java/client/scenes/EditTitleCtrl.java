@@ -3,7 +3,6 @@ package client.scenes;
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
 import commons.Note;
-import commons.NoteCollection;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -11,7 +10,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
-import java.util.List;
 
 public class EditTitleCtrl {
     private final MainCtrl mainCtrl;

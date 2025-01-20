@@ -74,8 +74,10 @@ public class AlertUtils {
     public void confirmCollectionMakeDefault(NoteCollection selectedCollection, Runnable onConformation) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Confirm Changing Default Collection");
-        alert.setHeaderText("Are you sure you want to change the default collection to: " + selectedCollection.getCollectionName() + "?");
-        alert.setContentText("This action cannot be undone.\nNote: This will not delete the previous default collection.");
+        alert.setHeaderText("Are you sure you want to change the default collection to: "
+                + selectedCollection.getCollectionName() + "?");
+        alert.setContentText("This action cannot be undone.\nNote: " +
+                "This will not delete the previous default collection.");
         alert.showAndWait().ifPresent(response -> {
             if (response != ButtonType.OK) return;
             onConformation.run();

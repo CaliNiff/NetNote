@@ -146,8 +146,6 @@ public class Note {
         this.noteCollection = noteCollection;
     }
 
-    // this function will always return null if used in the client use serverutils.getNoteCollectionByNoteId(long noteid)
-    @Deprecated
     public NoteCollection getNoteCollection() {
         return this.noteCollection;
     }
