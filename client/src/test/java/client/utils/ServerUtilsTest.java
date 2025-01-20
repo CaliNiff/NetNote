@@ -198,6 +198,31 @@ public class ServerUtilsTest {
     }
 
     @Test
+    public void testModifyNoteContent(){
+        if (skipTesting) return;
+        collectionId = serverUtils.createCollection("testCollection");
+        Date previousDate = new Date();
+        testNote = new Note("Title", "Content");
+        testNote = serverUtils.addNote(testNote,collectionId);
+        assertNotNull(testNote,"Note shouldn't be null");
+
+        testNote.setContent("differentContent");
+        testNote.setTitle("differentTitle");
+        testNote.setDate(previousDate);
+        testNote = serverUtils.updateNoteContent(testNote.getId(),testNote);
+        assertEquals("Content",testNote.getContent(), "Outdated modification shouldn't take effect");
+        assertEquals("Title",testNote.getTitle(),"Trivially, outdated modification shouldn't change title");
+
+        testNote.setContent("differentContent");
+        testNote.setTitle("differentTitle");
+        testNote.setDate(new Date());
+        testNote = serverUtils.updateNoteContent(testNote.getId(),testNote);
+        assertEquals("differentContent",testNote.getContent(), "Modification should take effect");
+
+        assertEquals("Title",testNote.getTitle(),"Title shouldn't change under any circumstance");
+    }
+
+    @Test
     public void testGetNoteSummaries() {
 
         if (skipTesting) return;
