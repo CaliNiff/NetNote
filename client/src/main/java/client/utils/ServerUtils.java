@@ -81,7 +81,6 @@ public class ServerUtils {
 		}
 		return serverNote;
 	}
-<<<<<<< HEAD
 
 	public NoteCollection updateNoteCollectionName(long id, String newName) {
 		return ClientBuilder.newClient(new ClientConfig())
@@ -109,8 +108,6 @@ public class ServerUtils {
 		}
 		return serverNote;
 	}
-=======
->>>>>>> b9ab907 (Remade everything)
 	public void updateNoteTitle(long id, String title) {
 		ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
