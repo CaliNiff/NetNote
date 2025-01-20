@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
 public class SearchQueryTest {
     private SearchQuery searchQuery;
     private SearchQuery searchQuery2;
@@ -28,9 +29,14 @@ public class SearchQueryTest {
 
     @Test
     void testIdentity(){
+
         assertNotEquals(searchQuery,searchQuery2);
-        assertEquals(new SearchQuery("query",true,false),searchQuery);
         assertNotEquals(searchQuery.hashCode(),searchQuery2.hashCode());
+
+        assertNotSame(new SearchQuery("query",true,false),searchQuery);
+        assertEquals(new SearchQuery("query",true,false),searchQuery);
+
+        assertNotSame(new SearchQuery("Query2",false,true).hashCode(),searchQuery2.hashCode());
         assertEquals(new SearchQuery("Query2",false,true).hashCode(),searchQuery2.hashCode());
     }
 }

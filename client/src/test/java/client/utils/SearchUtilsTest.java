@@ -1,144 +1,130 @@
 package client.utils;
+
+import commons.SearchQuery;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
-public class SearchUtilsTest {
 
+public class SearchUtilsTest {
+    private static SearchUtils searchUtils;
+
+    @BeforeAll
+    public static void setup(){
+        searchUtils = new SearchUtils();
+    }
     @Test
     void testSearchMatches_Test() {
-        Assertions.assertTrue(SearchUtils.checkSearchMatch("a Example","Example",2));
-        Assertions.assertTrue(SearchUtils.checkSearchMatch( " Paul", "Paul",1));
-        Assertions.assertTrue(SearchUtils.checkSearchMatch( "Amogus", "Amogus",0));
-        Assertions.assertTrue(SearchUtils.checkSearchMatch("Test123 Test", "Test123", 0));
-        Assertions.assertTrue(SearchUtils.checkSearchMatch("testing123 test", "test", 11));
+        Assertions.assertTrue(searchUtils.checkSearchMatch("a Example", "Example", 2));
+        Assertions.assertTrue(searchUtils.checkSearchMatch(" Paul", "Paul", 1));
+        Assertions.assertTrue(searchUtils.checkSearchMatch("Amogus", "Amogus", 0));
+        Assertions.assertTrue(searchUtils.checkSearchMatch("Test123 Test", "Test123", 0));
+        Assertions.assertTrue(searchUtils.checkSearchMatch("testing123 test", "test", 11));
     }
 
     @Test
     void testSearchMatches_False() {
-        Assertions.assertFalse(SearchUtils.checkSearchMatch("Example","Example",2));
-        Assertions.assertFalse(SearchUtils.checkSearchMatch( " Paul", "Paul",0));
-        Assertions.assertFalse(SearchUtils.checkSearchMatch( "PaulLevanovskiPlm", "PaulLevanosvki",0));
-        Assertions.assertFalse(SearchUtils.checkSearchMatch("a Example","Example",1));
-        Assertions.assertFalse(SearchUtils.checkSearchMatch("12345", "2345", 0));
-        Assertions.assertFalse(SearchUtils.checkSearchMatch("CaseSensitiveTest", "casesensitive", 0));
+        Assertions.assertFalse(searchUtils.checkSearchMatch("Example", "Example", 2));
+        Assertions.assertFalse(searchUtils.checkSearchMatch(" Paul", "Paul", 0));
+        Assertions.assertFalse(searchUtils.checkSearchMatch("PaulLevanovskiPlm", "PaulLevanosvki", 0));
+        Assertions.assertFalse(searchUtils.checkSearchMatch("a Example", "Example", 1));
+        Assertions.assertFalse(searchUtils.checkSearchMatch("12345", "2345", 0));
+        Assertions.assertFalse(searchUtils.checkSearchMatch("CaseSensitiveTest", "casesensitive", 0));
     }
 
     @Test
     void testIsWhiteSpace() {
-        Assertions.assertTrue(SearchUtils.isWhiteSpace(' '));
-        Assertions.assertTrue(SearchUtils.isWhiteSpace('\n'));
-        Assertions.assertTrue(SearchUtils.isWhiteSpace('\r'));
-        Assertions.assertFalse(SearchUtils.isWhiteSpace('a'));
-        Assertions.assertFalse(SearchUtils.isWhiteSpace('-'));
-        Assertions.assertFalse(SearchUtils.isWhiteSpace('_'));
+        Assertions.assertTrue(searchUtils.isWhiteSpace(' '));
+        Assertions.assertTrue(searchUtils.isWhiteSpace('\n'));
+        Assertions.assertTrue(searchUtils.isWhiteSpace('\r'));
+        Assertions.assertFalse(searchUtils.isWhiteSpace('a'));
+        Assertions.assertFalse(searchUtils.isWhiteSpace('-'));
+        Assertions.assertFalse(searchUtils.isWhiteSpace('_'));
     }
 
     @Test
-    void testCheckPrefixSuffix_True(){
-        Assertions.assertTrue(SearchUtils.checkPrefixSuffix("Example", "Example",0));
-        Assertions.assertTrue(SearchUtils.checkPrefixSuffix(" Example ", "Example",1));
-        Assertions.assertTrue(SearchUtils.checkPrefixSuffix(" Example\n", "Example",1));
-        Assertions.assertTrue(SearchUtils.checkPrefixSuffix(" \nExample", "Example",2));
-        Assertions.assertTrue(SearchUtils.checkPrefixSuffix("s Example ", " Example ",1));
-        Assertions.assertTrue(SearchUtils.checkPrefixSuffix("    Exa", "Exa", 4));
-        Assertions.assertTrue(SearchUtils.checkPrefixSuffix("   test ", "test", 3));
+    void testCheckPrefixSuffix_True() {
+        Assertions.assertTrue(searchUtils.checkPrefixSuffix("Example", "Example", 0));
+        Assertions.assertTrue(searchUtils.checkPrefixSuffix(" Example ", "Example", 1));
+        Assertions.assertTrue(searchUtils.checkPrefixSuffix(" Example\n", "Example", 1));
+        Assertions.assertTrue(searchUtils.checkPrefixSuffix(" \nExample", "Example", 2));
+        Assertions.assertTrue(searchUtils.checkPrefixSuffix("s Example ", " Example ", 1));
+        Assertions.assertTrue(searchUtils.checkPrefixSuffix("    Exa", "Exa", 4));
+        Assertions.assertTrue(searchUtils.checkPrefixSuffix("   test ", "test", 3));
     }
 
     @Test
-    void testCheckPrefixSuffix_False(){
-        Assertions.assertFalse(SearchUtils.checkPrefixSuffix("Examples", "Example",0));
-        Assertions.assertFalse(SearchUtils.checkPrefixSuffix("sExample", "Example",1));
-        Assertions.assertFalse(SearchUtils.checkPrefixSuffix("notMatchExample", "Example", 3));
-        Assertions.assertFalse(SearchUtils.checkPrefixSuffix("    no match", "match", 5));
+    void testCheckPrefixSuffix_False() {
+        Assertions.assertFalse(searchUtils.checkPrefixSuffix("Examples", "Example", 0));
+        Assertions.assertFalse(searchUtils.checkPrefixSuffix("sExample", "Example", 1));
+        Assertions.assertFalse(searchUtils.checkPrefixSuffix("notMatchExample", "Example", 3));
+        Assertions.assertFalse(searchUtils.checkPrefixSuffix("    no match", "match", 5));
     }
 
     @Test
     void testMatchCase() {
-        var v = SearchUtils.search("eXamPLe", "ExAmPle", true, false);
-        ArrayList<Integer> v_check = new ArrayList<>(List.of());
-        assertEquals(v_check, v);
+        int v = searchUtils.search("eXamPLe", new SearchQuery("ExAmPle", true, false));
+        assertEquals(0, v);
 
-        v = SearchUtils.search("ExaMplE", "ExAmPle", false, false);
-        v_check = new ArrayList<>(List.of(0));
-        assertEquals(v_check, v);
+        v = searchUtils.search("ExaMplE", new SearchQuery("ExAmPle", false, false));
+        assertEquals(1, v);
 
-        v = SearchUtils.search("HeLlO", "hello", false, false);
-        v_check = new ArrayList<>(List.of(0));
-        assertEquals(v_check, v);
+        v = searchUtils.search("HeLlO", new SearchQuery("hello", false, false));
+        assertEquals(1, v);
 
-        v = SearchUtils.search("caseTEST", "caseTest", true, false);
-        v_check = new ArrayList<>(List.of());
-        assertEquals(v_check, v);
+        v = searchUtils.search("caseTEST", new SearchQuery("caseTest", true, false));
+        assertEquals(0, v);
     }
 
     @Test
     void testWholeWord() {
-        var v = SearchUtils.search("eXamPLe", "ExAmPle", true, true);
-        ArrayList<Integer> v_check = new ArrayList<>(List.of());
-        assertEquals(v_check, v);
+        int v = searchUtils.search("eXamPLe", new SearchQuery("ExAmPle", true, true));
+        assertEquals(0, v);
 
-        v = SearchUtils.search(" ExaMplEs", "ExAmPle", false, true);
-        v_check = new ArrayList<>(List.of());
-        assertEquals(v_check, v);
+        v = searchUtils.search(" ExaMplEs", new SearchQuery("ExAmPle", false, true));
+        assertEquals(0, v);
 
-        v = SearchUtils.search(" ExaMplE\n", "ExAmPle", false, true);
-        v_check = new ArrayList<>(List.of(1));
-        assertEquals(v_check, v);
+        v = searchUtils.search(" ExaMplE\n", new SearchQuery("ExAmPle", false, true));
+        assertEquals(1, v);
 
-        v = SearchUtils.search("ExampleExample", "Example", false, false);
-        v_check = new ArrayList<>(List.of(0, 7));
-        assertEquals(v_check, v);
+        v = searchUtils.search("ExampleExample", new SearchQuery("Example", false, false));
+        assertEquals(2, v);
 
-        v = SearchUtils.search("dog cat dog", "dog", false, true);
-        v_check = new ArrayList<>(List.of(0, 8));
-        assertEquals(v_check, v);
+        v = searchUtils.search("dog cat dog", new SearchQuery("dog", false, true));
+        assertEquals(2, v);
     }
 
     @Test
     void testMultipleWords() {
-        var v = SearchUtils.search("ax\nEx el ex Exs", "Ex", false, false);
-        ArrayList<Integer> v_check = new ArrayList<>(List.of(3, 9, 12));
-        assertEquals(v_check,v);
+        int v = searchUtils.search("ax\nEx el ex Exs", new SearchQuery("Ex", false, false));
+        assertEquals(3, v);
 
-        v = SearchUtils.search(" 12312", "12", true, false );
-        v_check = new ArrayList<>(List.of(1,4));
-        assertEquals(v_check, v);
+        v = searchUtils.search(" 12312", new SearchQuery("12", true, false));
+        assertEquals(2, v);
 
-        v = SearchUtils.search("I love testing and testing is fun", "test", false, false);
-        v_check = new ArrayList<>(List.of(7, 19));
-        assertEquals(v_check, v);
+        v = searchUtils.search("I love testing and testing is fun", new SearchQuery("test", false, false));
+        assertEquals(2, v);
 
-        v = SearchUtils.search("hello world", "world", false, true);
-        v_check = new ArrayList<>(List.of(6));
-        assertEquals(v_check, v);
+        v = searchUtils.search("hello world", new SearchQuery("world", false, true));
+        assertEquals(1, v);
     }
 
     @Test
     void testEdgeCases() {
-        var v = SearchUtils.search("", "Test", false, false);
-        ArrayList<Integer> v_check = new ArrayList<>(List.of());
-        assertEquals(v_check, v);
+        int v = searchUtils.search("", new SearchQuery("Test", false, false));
+        assertEquals(0, v);
 
-        v = SearchUtils.search("SingleWord", "Single", true, false);
-        v_check = new ArrayList<>(List.of(0));
-        assertEquals(v_check, v);
+        v = searchUtils.search("SingleWord", new SearchQuery("Single", true, false));
+        assertEquals(1, v);
 
-        v = SearchUtils.search("OnlyOne", "OnlyOne", true, true);
-        v_check = new ArrayList<>(List.of(0));
-        assertEquals(v_check, v);
+        v = searchUtils.search("OnlyOne", new SearchQuery("OnlyOne", true, true));
+        assertEquals(1, v);
 
-        v = SearchUtils.search("123 456 789", "456", true, true);
-        v_check = new ArrayList<>(List.of(4));
-        assertEquals(v_check, v);
+        v = searchUtils.search("123 456 789", new SearchQuery("456", true, true));
+        assertEquals(1, v);
 
-        v = SearchUtils.search("longtextwithoutspaces", "spaces", false, true);
-        v_check = new ArrayList<>(List.of());
-        assertEquals(v_check, v);
+        v = searchUtils.search("longtextwithoutspaces", new SearchQuery("spaces", false, true));
+        assertEquals(0, v);
     }
-
 }

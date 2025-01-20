@@ -2,11 +2,10 @@ package commons;
 
 import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 @Entity
@@ -65,14 +64,22 @@ public class NoteCollection {
         return id;
     }
 
+    /**
+     * collections should be unique by id strictly
+     * @param o other collection object
+     * @return whether they are equal or not
+     */
     @Override
-    public boolean equals(Object obj) {
-        return EqualsBuilder.reflectionEquals(this, obj);
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        NoteCollection that = (NoteCollection) o;
+        return getId() == that.getId();
     }
 
     @Override
     public int hashCode() {
-        return HashCodeBuilder.reflectionHashCode(this);
+        return Objects.hashCode(getId());
     }
 
     @Override

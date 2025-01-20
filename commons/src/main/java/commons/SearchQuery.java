@@ -12,6 +12,9 @@ public class SearchQuery {
         this.matchCase = matchCase;
         this.matchWord = matchWord;
     }
+
+
+
     public String getSearchBar() {
         return searchBar;
     }
@@ -29,8 +32,8 @@ public class SearchQuery {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         SearchQuery that = (SearchQuery) o;
-        return isMatchCase() == that.isMatchCase() && isMatchWord() == that.isMatchWord() &&
-                Objects.equals(getSearchBar(), that.getSearchBar());
+        return isMatchCase() == that.isMatchCase() && isMatchWord() == that.isMatchWord()
+                && Objects.equals(getSearchBar(), that.getSearchBar());
     }
 
     @Override

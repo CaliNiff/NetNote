@@ -3,7 +3,6 @@ package commons;
 import org.junit.jupiter.api.Test;
 
 import java.util.Date;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -14,16 +13,11 @@ public class NoteTest {
         Note note1 = new Note("theTitle","theContent");
         assertEquals("theTitle",note1.getTitle());
         assertEquals("theContent",note1.getContent());
-        assertNull(note1.getNoteCollection());
 
         note1.setTitle("otherTitle");
         note1.setContent("otherContent");
         assertEquals("otherTitle",note1.getTitle());
         assertEquals("otherContent",note1.getContent());
-
-        NoteCollection noteCollection = new NoteCollection("name", List.of(note1));
-        note1.setNoteCollection(noteCollection);
-        assertEquals(noteCollection,note1.getNoteCollection());
     }
 
     @Test

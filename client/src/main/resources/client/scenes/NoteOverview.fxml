@@ -34,7 +34,7 @@
                <children>
                   <Label text="Search">
                      <font>
-                        <Font size="13.0" />
+                        <Font size="14.0" />
                      </font>
                      <HBox.margin>
                         <Insets right="10.0" />
@@ -47,18 +47,26 @@
                      <padding>
                         <Insets right="10.0" />
                      </padding>
-                  </TextField>
-                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="19.0" prefWidth="110.0" text="Match Case">
                      <font>
-                        <Font size="13.0" />
+                        <Font size="14.0" />
+                     </font>
+                  </TextField>
+                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="20.0" prefWidth="115.0" text="Match Case">
+                     <font>
+                        <Font size="14.0" />
                      </font>
                      <padding>
                         <Insets left="10.0" />
                      </padding>
                   </CheckBox>
-                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="19.0" prefWidth="143.0" text="Match Whole Word">
+                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="28.0" prefWidth="151.0" text="Match Whole Word">
                      <font>
-                        <Font size="13.0" />
+                        <Font size="14.0" />
+                     </font>
+                  </CheckBox>
+                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#checkingAllCollections" prefHeight="20.0" prefWidth="155.0" text="Check All Collections">
+                     <font>
+                        <Font size="14.0" />
                      </font>
                   </CheckBox>
                </children>
@@ -72,7 +80,7 @@
             <HBox alignment="CENTER" prefHeight="50.0" prefWidth="382.0" spacing="10.0">
                <children>
                   <Label alignment="CENTER_RIGHT" maxWidth="85.0" minWidth="85.0" text="Filter By Tag:" />
-                  <ScrollPane fx:id="tagPane" pannable="true" style="-fx-background-color: gray; -fx-background-insets: 0;" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
+                  <ScrollPane fx:id="tagPane" pannable="true" prefWidth="617.0" style="-fx-background-color: gray; -fx-background-insets: 0;" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
                      <content>
                         <HBox fx:id="tagBox" alignment="CENTER_RIGHT" spacing="10.0">
                            <padding>
@@ -90,7 +98,7 @@
                               <Font size="13.0" />
                            </font>
                         </Label>
-                        <ChoiceBox fx:id="collectionSelector" onKeyPressed="#handleKeyPress" prefHeight="25.0" prefWidth="197.0" />
+                        <ChoiceBox fx:id="collectionSelector" onContextMenuRequested="#handleCollectionSelect" onKeyPressed="#handleKeyPress" prefHeight="25.0" prefWidth="197.0" />
                      </children>
                   </HBox>
                </children>
