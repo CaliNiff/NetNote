@@ -337,7 +337,8 @@ public class NoteOverviewCtrl implements Initializable {
                 setNoteListViewItems(items);
             } catch (NullPointerException | NoSuchElementException e ) {
                 try {
-                    collectionSelector.getSelectionModel().select(serverUtils.getAllCollections().getFirst().getCollectionName());
+                    collectionSelector.getSelectionModel()
+                            .select(serverUtils.getAllCollections().getFirst().getCollectionName());
                     refresh();
                 } catch (NullPointerException | NoSuchElementException ne) {
                     serverUtils.createCollection("<default>");
