@@ -1,6 +1,7 @@
 package client.scenes;
 
 import client.utils.AlertUtils;
+import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import commons.Note;
 import jakarta.inject.Inject;
@@ -121,7 +122,7 @@ public class AddNoteCtrl {
             alertUtils.duplicateTitleError();
             return;
         }
-
+        newNote.setTags(MarkdownParser.getNoteTags(newNote.getContent()));
         long id = serverUtils.addNote(newNote, collectionId).getId();
         mainCtrl.closeAddNote(id);
         mainCtrl.refreshOverview();

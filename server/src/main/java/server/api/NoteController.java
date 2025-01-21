@@ -34,7 +34,12 @@ public class NoteController {
 
     @GetMapping("/{id}")
     public Note getNoteById(@PathVariable long id){
-        return repo.findById(id).orElse(null);
+        Note note = repo.findById(id).orElse(null);
+        if(note != null){
+            note.setTags(tagRepo.findAllByNoteId(note.getId()));
+        }
+
+        return note;
     }
 
     @GetMapping("/col/{id}")
@@ -62,24 +67,13 @@ public class NoteController {
         NoteCollection col = colRepo.findById(collectionId).orElse(null);
         note.setNoteCollection(col);
         Note savedNote = repo.save(note);
+        tagRepo.saveTagsForNote(savedNote);
         return ResponseEntity.created(null).body(savedNote);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Note> updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
-        if(tagRepo != null){
-            var tags = tagRepo.findAll();
-            tags = tags.stream().filter(tag -> tag.getNoteId() == updatedNote.getId()).toList();
-            tagRepo.deleteAll(tags);
-            if(updatedNote.getTags() != null){
-                for(String tag : updatedNote.getTags()){
-                    tagRepo.save(new Tag(tag, updatedNote.getId()));
-                }
-            }
-        }
-
-
-
+        tagRepo.refreshNoteTags(updatedNote);
         return repo.findById(id)
                 .map(existingNote -> {
                     existingNote.setTitle(updatedNote.getTitle());

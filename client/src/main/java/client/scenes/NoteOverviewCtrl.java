@@ -381,7 +381,7 @@ public class NoteOverviewCtrl implements Initializable {
         if(selectedNote == null) return;
 
         selectedNote.setContent(noteContentField.getText());
-        selectedNote = serverUtils.updateNoteContent(selectedNote.getId(),selectedNote);
+        selectedNote = serverUtils.updateNote(selectedNote.getId(),selectedNote);
         refreshTags();
     }
 

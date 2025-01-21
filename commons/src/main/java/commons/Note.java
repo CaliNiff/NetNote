@@ -31,6 +31,7 @@ public class Note {
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
 
+    @Transient
     private List<String> tags;
 
     public List<String> getTags() {
