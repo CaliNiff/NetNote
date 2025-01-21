@@ -8,6 +8,7 @@ import java.util.prefs.Preferences;
 import com.google.inject.Inject;
 import commons.*;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -29,6 +30,7 @@ import java.io.File;
 import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
@@ -81,8 +83,8 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private HBox tagBox;
-    private List<Tag> tagsAvailable;
-    private List<Tag> tagsSelected;
+    private List<String> tagsAvailable;
+    private List<String> tagsSelected;
 
 
     /**
@@ -134,7 +136,6 @@ public class NoteOverviewCtrl implements Initializable {
                     System.out.println("Invalid collection, restoring to 'View All'.");
                 }
             }
-            refresh();
         } else {
             // If no valid collection was stored, select "<view all>" as the default
             collectionSelector.getSelectionModel().select("<view all>");
@@ -208,7 +209,6 @@ public class NoteOverviewCtrl implements Initializable {
             displayMarkdownPreview(currentText);
             handleContentChange();
         });
-        refresh();
         noteListView.sceneProperty().addListener((_, _, newScene) -> {
             if (newScene != null) {
                 newScene.setOnKeyPressed(this::handleKeyPress);
@@ -306,16 +306,21 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void refresh() {
         refreshCollections();
-        refreshTags();
         startSearch();
     }
 
     private void refreshTags(){
-        tagsAvailable = serverUtils.getTags();
-        List<String> availableTagNames = tagsAvailable.stream()
-                .map(Tag::getName)
-                .toList();
-        tagsSelected.removeIf(tag -> !availableTagNames.contains(tag.getName()));
+        List<Tag> tags = new ArrayList<>();
+        for(NoteSummary sum : noteListView.getItems()){
+            Note note = serverUtils.getNoteById(sum.getId());
+            note.setTags(MarkdownParser.getNoteTags(note.getContent()));
+            for(String tag : note.getTags()){
+                tags.add(new Tag(tag, note.getId()));
+            }
+        }
+
+        tagsAvailable = tags.stream().map(Tag::getName).distinct().toList();
+        tagsSelected.removeIf(tag -> !tagsAvailable.contains(tag));
         generateTagDropdowns();
     }
 
@@ -339,10 +344,8 @@ public class NoteOverviewCtrl implements Initializable {
                 try {
                     collectionSelector.getSelectionModel()
                             .select(serverUtils.getAllCollections().getFirst().getCollectionName());
-                    refresh();
                 } catch (NullPointerException | NoSuchElementException ne) {
                     serverUtils.createCollection("<default>");
-                    refresh();
                 }
             }
         }
@@ -382,7 +385,6 @@ public class NoteOverviewCtrl implements Initializable {
 
         selectedNote.setContent(noteContentField.getText());
         selectedNote = serverUtils.updateNote(selectedNote.getId(),selectedNote);
-        refreshTags();
     }
 
 
@@ -392,17 +394,12 @@ public class NoteOverviewCtrl implements Initializable {
     public void generateTagDropdowns(){
         tagBox.getChildren().clear();
 
-        List<Tag> unselectedTags = new ArrayList<>(tagsAvailable);
-        Set<String> seenNames = new HashSet<>();
-        unselectedTags.removeIf(tag -> !seenNames.add(tag.getName()));
+        List<String> unselectedTags = new ArrayList<>();
+        for(String tag :tagsAvailable){
+            if(!tagsSelected.contains(tag)) unselectedTags.add(tag);
+        }
 
-        Set<String> selectedTagNames = tagsSelected.stream()
-                .map(Tag::getName)
-                .collect(Collectors.toSet());
-
-        unselectedTags.removeIf(tag -> selectedTagNames.contains(tag.getName()));
-
-        for (Tag tag : tagsSelected) {
+        for (String tag : tagsSelected) {
             addDropdown(tag, unselectedTags);
         }
         if(!unselectedTags.isEmpty()) addDropdown(null, unselectedTags);
@@ -416,36 +413,18 @@ public class NoteOverviewCtrl implements Initializable {
         tagBox.getChildren().add(clearButton);
     }
 
-    public void addDropdown(Tag selectedItem, List<Tag> unselectedTags){
-        ComboBox<Tag> defaultDropdown = new ComboBox<>();
-        ObservableList<Tag> observableTags = FXCollections.observableArrayList(unselectedTags);
-        defaultDropdown.setItems(observableTags);
-        if (selectedItem != null) defaultDropdown.getSelectionModel().select(selectedItem);
-        defaultDropdown.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
+    public void addDropdown(String selectedItem, List<String> unselectedTags){
+        ComboBox<String> dropdown = new ComboBox<>();
+        ObservableList<String> observableTags = FXCollections.observableArrayList(unselectedTags);
+        dropdown.setItems(observableTags);
+        if(selectedItem != null) dropdown.getSelectionModel().select(selectedItem);
+        dropdown.getSelectionModel().selectedItemProperty().addListener((_, oldValue, newValue) -> {
             if (oldValue != null) tagsSelected.remove(oldValue);
             tagsSelected.add(newValue);
-            updateAvailableTagsForSelection();
             generateTagDropdowns();
             setNoteListViewItems(noteListView.getItems());
         });
-        tagBox.getChildren().add(defaultDropdown);
-    }
-
-    public void updateAvailableTagsForSelection(){
-        Set<String> selectedTagNames = tagsSelected.stream()
-                .map(Tag::getName)
-                .collect(Collectors.toSet());
-
-        List<Tag> unselectedTags = new ArrayList<>(tagsAvailable);
-        unselectedTags.removeIf(tag -> selectedTagNames.contains(tag.getName()));
-
-        List<Tag> unselectedTagsCopy = new ArrayList<>(unselectedTags);
-        for (Tag selectedTag : tagsSelected) {
-            unselectedTagsCopy.removeIf(tag -> tag.getName().equals(selectedTag.getName()));
-        }
-
-        tagsSelected.forEach(tag -> unselectedTags.
-                removeIf(availableTag -> !availableTag.getName().equals(tag.getName())));
+        tagBox.getChildren().add(dropdown);
     }
 
     public void clearTags(){
@@ -459,7 +438,6 @@ public class NoteOverviewCtrl implements Initializable {
             selectedNote.setTags(tags);
         }
     }
-
 
     //////////// NOTES
 
@@ -512,13 +490,8 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     private void setNoteListViewItems(ObservableList<NoteSummary> summaries){
-        if(tagsSelected.isEmpty() || summaries.isEmpty()){
-            noteListView.setItems(summaries);
-            return;
-        }
-
-        // TODO filter tags
         noteListView.setItems(summaries);
+        refreshTags();
     }
 
 

@@ -67,13 +67,11 @@ public class NoteController {
         NoteCollection col = colRepo.findById(collectionId).orElse(null);
         note.setNoteCollection(col);
         Note savedNote = repo.save(note);
-        tagRepo.saveTagsForNote(savedNote);
         return ResponseEntity.created(null).body(savedNote);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Note> updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
-        tagRepo.refreshNoteTags(updatedNote);
         return repo.findById(id)
                 .map(existingNote -> {
                     existingNote.setTitle(updatedNote.getTitle());
