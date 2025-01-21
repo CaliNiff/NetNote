@@ -26,6 +26,8 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import org.yaml.snakeyaml.error.Mark;
+
 import java.io.File;
 import java.net.URL;
 import java.util.*;
@@ -155,6 +157,10 @@ public class NoteOverviewCtrl implements Initializable {
         refresh();
         loadCss(ConfigUtils.readCss());
         MarkdownParser.setOverviewCtrl(this);
+        markdownPreview.getEngine().setOnAlert(event -> {
+            String message = event.getData();
+            addSelectedTag(message);
+        });
     }
 
     private void loadCss(String css){
@@ -389,6 +395,12 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     //////////// TAGS
+
+    private void addSelectedTag(String tag){
+        if(tagsSelected.contains(tag)) return;
+        tagsSelected.add(tag);
+        refresh();
+    }
 
 
     public void generateTagDropdowns(){

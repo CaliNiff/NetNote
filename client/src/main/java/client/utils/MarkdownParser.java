@@ -26,7 +26,7 @@ public class MarkdownParser {
 
     public static String parseOutTagsAndLinks(String s){
         overviewCtrl.setNoteTags(getNoteTags(s));
-        return s.replaceAll("#(\\w+)", "<a href=\"/tags/$1\" class=\"tag\">#$1</a>");
+        return s.replaceAll("#(\\w+)", "<a href=\"/tags/$1\" class=\"tag\" onclick=\"alert('$1')\">#$1</a>");
     }
 
     public static List<String> getNoteTags(String s){
