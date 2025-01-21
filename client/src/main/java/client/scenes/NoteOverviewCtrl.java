@@ -489,10 +489,29 @@ public class NoteOverviewCtrl implements Initializable {
         markdownPreview.getEngine().loadContent(htmlText, "text/html");
     }
 
-    private void setNoteListViewItems(ObservableList<NoteSummary> summaries){
+    // this code is utter dogshit I with to never look at it again
+    private void setNoteListViewItems(ObservableList<NoteSummary> summaries) {
+        if (!tagsSelected.isEmpty()) {
+            List<Note> filteredNotes = new ArrayList<>();
+            for (NoteSummary summary : summaries) {
+                Note note = serverUtils.getNoteById(summary.getId());
+                note.setTags(MarkdownParser.getNoteTags(note.getContent()));
+                if (noteContainsAllSelectedTags(note)) {
+                    filteredNotes.add(note);
+                }
+            }
+
+            summaries.removeIf(summary -> filteredNotes.stream()
+                    .noneMatch(note -> note.getId() == summary.getId()));
+        }
         noteListView.setItems(summaries);
         refreshTags();
     }
+
+    private boolean noteContainsAllSelectedTags(Note note) {
+        return tagsSelected.stream().allMatch(tag -> note.getTags().contains(tag));
+    }
+
 
 
     /**
