@@ -154,6 +154,7 @@ public class NoteOverviewCtrl implements Initializable {
         refresh();
         loadCss(ConfigUtils.readCss());
         MarkdownParser.setOverviewCtrl(this);
+        noteListView.setStyle("-fx-font-family: System; -fx-font-size: 20px;");
     }
 
     private void loadCss(String css){
@@ -499,7 +500,6 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void displayNoteContent(String content) {
-        noteContentField.setStyle("-fx-control-inner-background: #FFF3B3;");
         noteContentField.setText(content);
     }
 

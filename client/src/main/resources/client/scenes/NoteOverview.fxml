@@ -23,7 +23,7 @@
    <top>
       <VBox alignment="BOTTOM_CENTER" onKeyPressed="#handleKeyPress" onKeyTyped="#startSearch" prefHeight="140.0" prefWidth="955.0" style="-fx-background-color: #4eabde;" BorderPane.alignment="CENTER">
          <children>
-            <Label alignment="BOTTOM_CENTER" prefHeight="73.0" prefWidth="994.0" text="NetNote" textAlignment="CENTER" textFill="#ffe299">
+            <Label alignment="BOTTOM_CENTER" prefHeight="73.0" prefWidth="994.0" text="NetNote" textAlignment="CENTER">
                <font>
                   <Font name="Cooper Black" size="41.0" />
                </font>
@@ -33,7 +33,7 @@
             </Label>
             <HBox alignment="CENTER">
                <children>
-                  <Label alignment="CENTER_RIGHT" prefHeight="27.0" prefWidth="78.0" text="Search:" textAlignment="RIGHT" wrapText="true">
+                  <Label alignment="CENTER_RIGHT" prefHeight="27.0" prefWidth="81.0" text="Search:" textAlignment="RIGHT" wrapText="true">
                      <font>
                         <Font name="Cooper Black" size="18.0" />
                      </font>
@@ -41,7 +41,7 @@
                         <Insets right="10.0" />
                      </HBox.margin>
                   </Label>
-                  <TextField fx:id="searchBar" alignment="CENTER" onKeyPressed="#handleSearchBarKeyPress" onKeyTyped="#startSearch" prefHeight="37.0" prefWidth="475.0" HBox.hgrow="SOMETIMES">
+                  <TextField fx:id="searchBar" alignment="CENTER" onKeyPressed="#handleSearchBarKeyPress" onKeyTyped="#startSearch" prefHeight="27.0" prefWidth="472.0" HBox.hgrow="SOMETIMES">
                      <opaqueInsets>
                         <Insets />
                      </opaqueInsets>
@@ -52,7 +52,7 @@
                         <Font size="18.0" />
                      </font>
                   </TextField>
-                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="21.0" prefWidth="126.0" text="Match Case">
+                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="21.0" prefWidth="133.0" text="Match Case">
                      <font>
                         <Font size="15.0" />
                      </font>
@@ -60,12 +60,12 @@
                         <Insets left="10.0" />
                      </padding>
                   </CheckBox>
-                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="27.0" prefWidth="145.0" text="Match Sequence">
+                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="27.0" prefWidth="153.0" text="Match Sequence">
                      <font>
                         <Font size="15.0" />
                      </font>
                   </CheckBox>
-                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#checkingAllCollections" prefHeight="21.0" prefWidth="172.0" text="Check All Collections">
+                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#checkingAllCollections" prefHeight="21.0" prefWidth="175.0" text="Check All Collections">
                      <font>
                         <Font size="15.0" />
                      </font>
@@ -125,23 +125,36 @@
             <VBox alignment="CENTER" prefHeight="562.0" prefWidth="295.0" style="-fx-background-color: #4ea8ef;">
                <children>
                   <ListView fx:id="noteListView" onKeyPressed="#handleNoteListKeyPress" onMouseClicked="#handleListClick" prefHeight="406.0" prefWidth="195.0" style="-fx-background-color: #d0d5f7;" VBox.vgrow="ALWAYS" />
-                  <VBox prefHeight="0.0" prefWidth="258.0" />
-                  <Button alignment="CENTER" mnemonicParsing="false" onAction="#addNote" prefHeight="25.0" prefWidth="90.0" text="Add note" />
-                  <Button mnemonicParsing="false" onAction="#removeNote" prefHeight="25.0" prefWidth="90.0" text="Remove note" wrapText="true">
-                     <opaqueInsets>
-                        <Insets />
-                     </opaqueInsets>
-                  </Button>
-                  <Button mnemonicParsing="false" onAction="#refresh" prefHeight="25.0" prefWidth="90.0" text="Refresh" />
+                  <VBox prefHeight="0.0" prefWidth="258.0">
+                     <children>
+                        <Button alignment="CENTER" mnemonicParsing="false" onAction="#addNote" prefHeight="32.0" prefWidth="2560.0" text="Create Note" VBox.vgrow="ALWAYS">
+                           <font>
+                              <Font size="15.0" />
+                           </font>
+                        </Button>
+                        <Button mnemonicParsing="false" onAction="#removeNote" prefHeight="32.0" prefWidth="2560.0" text="Remove Note" wrapText="true" VBox.vgrow="ALWAYS">
+                           <opaqueInsets>
+                              <Insets />
+                           </opaqueInsets>
+                           <font>
+                              <Font size="15.0" />
+                           </font>
+                        </Button>
+                        <Button mnemonicParsing="false" onAction="#refresh" prefHeight="32.0" prefWidth="2560.0" text="Refresh" VBox.vgrow="ALWAYS">
+                           <font>
+                              <Font size="15.0" />
+                           </font>
+                        </Button>
+                     </children></VBox>
                </children>
             </VBox>
             <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #BDFFFF;">
                <children>
                   <HBox prefHeight="41.0" prefWidth="392.0" style="-fx-background-color: #BDFFFF;">
                      <children>
-                        <Label fx:id="noteTitleField" text="NetNote">
+                        <Label fx:id="noteTitleField" text="Placeholder title">
                            <font>
-                              <Font name="Century Gothic" size="25.0" />
+                              <Font name="Century Gothic Italic" size="30.0" />
                            </font>
                            <opaqueInsets>
                               <Insets />
@@ -150,30 +163,36 @@
                               <Insets left="10.0" right="20.0" />
                            </padding>
                         </Label>
-                        <Button fx:id="editButton" mnemonicParsing="false" onAction="#edit" text="Edit" />
+                        <Button fx:id="editButton" mnemonicParsing="false" onAction="#edit" prefHeight="31.0" prefWidth="47.0" text="Edit">
+                           <font>
+                              <Font size="15.0" />
+                           </font></Button>
                      </children>
                      <VBox.margin>
                         <Insets top="10.0" />
                      </VBox.margin>
                   </HBox>
                   <Separator prefHeight="5.0" prefWidth="200.0" style="-fx-background-color: #56cfe1;" />
-                  <TextArea fx:id="noteContentField" onKeyPressed="#handleNoteContentKeyPress" wrapText="true" VBox.vgrow="ALWAYS">
+                  <TextArea fx:id="noteContentField" onKeyPressed="#handleNoteContentKeyPress" prefHeight="359.0" prefWidth="245.0" wrapText="true" VBox.vgrow="ALWAYS">
                      <font>
-                        <Font size="24.0" />
+                        <Font size="18.0" />
                      </font>
                   </TextArea>
                   <HBox prefHeight="78.0" prefWidth="511.0" style="-fx-background-color: #BDFFFF;">
                      <children>
                         <AnchorPane prefHeight="200.0" prefWidth="200.0" />
                         <Region />
-                        <Button fx:id="addFileButton" mnemonicParsing="false" onAction="#addFile" text="Button" />
+                        <Button fx:id="addFileButton" mnemonicParsing="false" onAction="#addFile" text="Button">
+                           <font>
+                              <Font size="15.0" />
+                           </font></Button>
                      </children>
                   </HBox>
                </children>
             </VBox>
             <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #32cdff;">
                <children>
-                  <WebView fx:id="markdownPreview"  onKeyPressed="#handleKeyPress" opacity="0.6" prefHeight="492.0" prefWidth="396.0" />
+                  <WebView fx:id="markdownPreview" onKeyPressed="#handleKeyPress" opacity="0.75" prefHeight="492.0" prefWidth="268.0" VBox.vgrow="ALWAYS" />
                </children>
             </VBox>
          </items>
