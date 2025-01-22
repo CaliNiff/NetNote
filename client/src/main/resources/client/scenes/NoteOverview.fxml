@@ -35,7 +35,7 @@
                <children>
                   <Label alignment="CENTER_RIGHT" prefHeight="27.0" prefWidth="81.0" text="Search:" textAlignment="RIGHT" wrapText="true">
                      <font>
-                        <Font name="Cooper Black" size="18.0" />
+                        <Font name="System Bold" size="18.0" />
                      </font>
                      <HBox.margin>
                         <Insets right="10.0" />
@@ -49,7 +49,7 @@
                         <Insets right="10.0" />
                      </padding>
                      <font>
-                        <Font size="18.0" />
+                        <Font size="17.0" />
                      </font>
                   </TextField>
                   <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="21.0" prefWidth="133.0" text="Match Case">
@@ -82,7 +82,7 @@
                <children>
                   <Label alignment="CENTER_RIGHT" maxWidth="128.0" minWidth="85.0" prefHeight="27.0" prefWidth="128.0" text="Filter By Tag:">
                      <font>
-                        <Font name="Cooper Black" size="18.0" />
+                        <Font name="System Bold" size="18.0" />
                      </font></Label>
                   <ScrollPane fx:id="tagPane" pannable="true" prefHeight="36.0" prefWidth="531.0" style="-fx-background-color: gray; -fx-background-insets: 0;" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
                      <content>
@@ -95,11 +95,11 @@
                      <HBox.margin>
                         <Insets />
                      </HBox.margin></ScrollPane>
-                  <HBox alignment="CENTER_LEFT" maxWidth="250.0" minWidth="250.0" nodeOrientation="LEFT_TO_RIGHT" prefHeight="43.0" prefWidth="250.0" onKeyPressed="#handleKeyPress">
+                  <HBox alignment="CENTER_LEFT" maxWidth="250.0" minWidth="250.0" nodeOrientation="LEFT_TO_RIGHT" onKeyPressed="#handleKeyPress" prefHeight="43.0" prefWidth="250.0">
                      <children>
                         <Label prefHeight="27.0" prefWidth="156.0" text="Collection:">
                            <font>
-                              <Font name="Cooper Black" size="18.0" />
+                              <Font name="System Bold" size="18.0" />
                            </font>
                         </Label>
                         <ChoiceBox fx:id="collectionSelector" onContextMenuRequested="#handleCollectionSelect" onKeyPressed="#handleKeyPress" prefHeight="25.0" prefWidth="197.0" />
