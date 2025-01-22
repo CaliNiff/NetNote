@@ -87,7 +87,7 @@ public class AlertUtils {
         showWarningAlert("Title cannot be empty","Please enter a title for the note collection.");
     }
 
-    public void noCollectiomSelectedWarning() {
+    public void noCollectionSelectedWarning() {
         showWarningAlert("No Collection Selected", "Please select a collection.");
     }
 
