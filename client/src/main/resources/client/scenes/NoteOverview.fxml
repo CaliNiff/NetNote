@@ -119,34 +119,22 @@
       </VBox>
    </top>
    <center>
-      <SplitPane dividerPositions="0.2590725806451613, 0.7429435483870968" prefHeight="200.0" prefWidth="1163.0" BorderPane.alignment="CENTER">
+      <SplitPane dividerPositions="0.2636180228648285, 0.7266308002689981" prefHeight="200.0" prefWidth="1163.0" style="-fx-background-color: #56cfe1;" BorderPane.alignment="CENTER">
          <items>
-            <VBox prefHeight="562.0" prefWidth="274.0" style="-fx-background-color: #5390d9;">
+            <VBox alignment="CENTER" prefHeight="562.0" prefWidth="295.0" style="-fx-background-color: #4ea8ef;">
                <children>
-                  <ListView fx:id="noteListView" onKeyPressed="#handleNoteListKeyPress" onMouseClicked="#handleListClick" style="-fx-background-color: #4eabde;" VBox.vgrow="ALWAYS" />
-                  <HBox alignment="CENTER">
-                     <children>
-                        <Button mnemonicParsing="false" onAction="#addNote" text="Add note" />
-                        <Button mnemonicParsing="false" onAction="#removeNote" text="Remove note">
-                           <opaqueInsets>
-                              <Insets />
-                           </opaqueInsets>
-                           <HBox.margin>
-                              <Insets left="10.0" right="10.0" />
-                           </HBox.margin>
-                        </Button>
-                        <Button mnemonicParsing="false" onAction="#refresh" text="Refresh" />
-                     </children>
-                     <VBox.margin>
-                        <Insets bottom="10.0" />
-                     </VBox.margin>
-                     <padding>
-                        <Insets top="10.0" />
-                     </padding>
-                  </HBox>
+                  <ListView fx:id="noteListView" onKeyPressed="#handleNoteListKeyPress" onMouseClicked="#handleListClick" prefHeight="441.0" prefWidth="258.0" style="-fx-background-color: #4eabde;" VBox.vgrow="ALWAYS" />
+                  <VBox prefHeight="0.0" prefWidth="258.0" />
+                  <Button alignment="CENTER" mnemonicParsing="false" onAction="#addNote" prefHeight="25.0" prefWidth="88.0" text="Add note" />
+                  <Button mnemonicParsing="false" onAction="#removeNote" prefHeight="25.0" prefWidth="89.0" text="Remove note" wrapText="true">
+                     <opaqueInsets>
+                        <Insets />
+                     </opaqueInsets>
+                  </Button>
+                  <Button mnemonicParsing="false" onAction="#refresh" prefHeight="25.0" prefWidth="90.0" text="Refresh" />
                </children>
             </VBox>
-            <VBox prefHeight="200.0" prefWidth="100.0">
+            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #56cfe1;">
                <children>
                   <HBox prefHeight="41.0" prefWidth="392.0" style="-fx-background-color: #64dfdf;">
                      <children>
@@ -167,7 +155,7 @@
                         <Insets top="10.0" />
                      </VBox.margin>
                   </HBox>
-                  <Separator prefHeight="5.0" prefWidth="200.0" />
+                  <Separator prefHeight="5.0" prefWidth="200.0" style="-fx-background-color: #56cfe1;" />
                   <TextArea fx:id="noteContentField" onKeyPressed="#handleNoteContentKeyPress" wrapText="true" VBox.vgrow="ALWAYS">
                      <font>
                         <Font size="24.0" />
