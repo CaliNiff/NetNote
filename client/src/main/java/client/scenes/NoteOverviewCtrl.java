@@ -499,6 +499,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void displayNoteContent(String content) {
+        noteContentField.setStyle("-fx-control-inner-background: #FFF3B3;");
         noteContentField.setText(content);
     }
 

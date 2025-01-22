@@ -11,6 +11,7 @@
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -20,21 +21,21 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#handleKeyPress" prefHeight="635.0" prefWidth="994.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
    <top>
-      <VBox alignment="BOTTOM_CENTER" onKeyPressed="#handleKeyPress" onKeyTyped="#startSearch" prefHeight="140.0" prefWidth="955.0" style="-fx-background-color: #56cfe1;" BorderPane.alignment="CENTER">
+      <VBox alignment="BOTTOM_CENTER" onKeyPressed="#handleKeyPress" onKeyTyped="#startSearch" prefHeight="140.0" prefWidth="955.0" style="-fx-background-color: #4eabde;" BorderPane.alignment="CENTER">
          <children>
-            <Label alignment="BOTTOM_CENTER" prefHeight="27.0" prefWidth="994.0" text="NetNote" textAlignment="CENTER">
+            <Label alignment="BOTTOM_CENTER" prefHeight="73.0" prefWidth="994.0" text="NetNote" textAlignment="CENTER" textFill="#ffe299">
                <font>
-                  <Font name="Britannic Bold" size="37.0" />
+                  <Font name="Cooper Black" size="41.0" />
                </font>
                <padding>
                   <Insets bottom="10.0" />
                </padding>
             </Label>
-            <HBox alignment="CENTER" style="-fx-background-color: #48bfe3;">
+            <HBox alignment="CENTER">
                <children>
-                  <Label alignment="CENTER_RIGHT" prefHeight="27.0" prefWidth="62.0" text="Search:" textAlignment="RIGHT" wrapText="true">
+                  <Label alignment="CENTER_RIGHT" prefHeight="27.0" prefWidth="78.0" text="Search:" textAlignment="RIGHT" wrapText="true">
                      <font>
-                        <Font name="System Bold" size="18.0" />
+                        <Font name="Cooper Black" size="18.0" />
                      </font>
                      <HBox.margin>
                         <Insets right="10.0" />
@@ -51,7 +52,7 @@
                         <Font size="18.0" />
                      </font>
                   </TextField>
-                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="21.0" prefWidth="117.0" text="Match Case">
+                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="21.0" prefWidth="126.0" text="Match Case">
                      <font>
                         <Font size="15.0" />
                      </font>
@@ -59,12 +60,12 @@
                         <Insets left="10.0" />
                      </padding>
                   </CheckBox>
-                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="27.0" prefWidth="140.0" text="Match Sequence">
+                  <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="27.0" prefWidth="145.0" text="Match Sequence">
                      <font>
                         <Font size="15.0" />
                      </font>
                   </CheckBox>
-                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#checkingAllCollections" prefHeight="21.0" prefWidth="168.0" text="Check All Collections">
+                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#checkingAllCollections" prefHeight="21.0" prefWidth="172.0" text="Check All Collections">
                      <font>
                         <Font size="15.0" />
                      </font>
@@ -77,13 +78,13 @@
                   <Insets bottom="10.0" left="10.0" right="10.0" />
                </padding>
             </HBox>
-            <HBox alignment="CENTER" prefHeight="50.0" prefWidth="382.0" spacing="10.0" style="-fx-background-color: #48bfe3;">
+            <HBox alignment="CENTER" prefHeight="50.0" prefWidth="382.0" spacing="10.0">
                <children>
-                  <Label alignment="CENTER_RIGHT" maxWidth="124.0" minWidth="85.0" prefHeight="27.0" prefWidth="112.0" text="Filter By Tag:">
+                  <Label alignment="CENTER_RIGHT" maxWidth="128.0" minWidth="85.0" prefHeight="27.0" prefWidth="128.0" text="Filter By Tag:">
                      <font>
-                        <Font name="System Bold" size="18.0" />
+                        <Font name="Cooper Black" size="18.0" />
                      </font></Label>
-                  <ScrollPane fx:id="tagPane" pannable="true" prefHeight="43.0" prefWidth="511.0" style="-fx-background-color: gray; -fx-background-insets: 0;" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
+                  <ScrollPane fx:id="tagPane" pannable="true" prefHeight="36.0" prefWidth="531.0" style="-fx-background-color: gray; -fx-background-insets: 0;" vbarPolicy="NEVER" HBox.hgrow="ALWAYS">
                      <content>
                         <HBox fx:id="tagBox" alignment="CENTER_RIGHT" spacing="10.0">
                            <padding>
@@ -96,9 +97,9 @@
                      </HBox.margin></ScrollPane>
                   <HBox alignment="CENTER_LEFT" maxWidth="250.0" minWidth="250.0" nodeOrientation="LEFT_TO_RIGHT" prefHeight="43.0" prefWidth="250.0" onKeyPressed="#handleKeyPress">
                      <children>
-                        <Label prefHeight="27.0" prefWidth="135.0" text="Collection:">
+                        <Label prefHeight="27.0" prefWidth="156.0" text="Collection:">
                            <font>
-                              <Font name="System Bold" size="18.0" />
+                              <Font name="Cooper Black" size="18.0" />
                            </font>
                         </Label>
                         <ChoiceBox fx:id="collectionSelector" onContextMenuRequested="#handleCollectionSelect" onKeyPressed="#handleKeyPress" prefHeight="25.0" prefWidth="197.0" />
@@ -119,14 +120,14 @@
       </VBox>
    </top>
    <center>
-      <SplitPane dividerPositions="0.2636180228648285, 0.7266308002689981" prefHeight="200.0" prefWidth="1163.0" style="-fx-background-color: #56cfe1;" BorderPane.alignment="CENTER">
+      <SplitPane dividerPositions="0.207128446536651, 0.7266308002689981" prefHeight="200.0" prefWidth="1163.0" style="-fx-background-color: #4eabde;" BorderPane.alignment="CENTER">
          <items>
             <VBox alignment="CENTER" prefHeight="562.0" prefWidth="295.0" style="-fx-background-color: #4ea8ef;">
                <children>
-                  <ListView fx:id="noteListView" onKeyPressed="#handleNoteListKeyPress" onMouseClicked="#handleListClick" prefHeight="441.0" prefWidth="258.0" style="-fx-background-color: #4eabde;" VBox.vgrow="ALWAYS" />
+                  <ListView fx:id="noteListView" onKeyPressed="#handleNoteListKeyPress" onMouseClicked="#handleListClick" prefHeight="406.0" prefWidth="195.0" style="-fx-background-color: #d0d5f7;" VBox.vgrow="ALWAYS" />
                   <VBox prefHeight="0.0" prefWidth="258.0" />
-                  <Button alignment="CENTER" mnemonicParsing="false" onAction="#addNote" prefHeight="25.0" prefWidth="88.0" text="Add note" />
-                  <Button mnemonicParsing="false" onAction="#removeNote" prefHeight="25.0" prefWidth="89.0" text="Remove note" wrapText="true">
+                  <Button alignment="CENTER" mnemonicParsing="false" onAction="#addNote" prefHeight="25.0" prefWidth="90.0" text="Add note" />
+                  <Button mnemonicParsing="false" onAction="#removeNote" prefHeight="25.0" prefWidth="90.0" text="Remove note" wrapText="true">
                      <opaqueInsets>
                         <Insets />
                      </opaqueInsets>
@@ -134,13 +135,13 @@
                   <Button mnemonicParsing="false" onAction="#refresh" prefHeight="25.0" prefWidth="90.0" text="Refresh" />
                </children>
             </VBox>
-            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #56cfe1;">
+            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #BDFFFF;">
                <children>
-                  <HBox prefHeight="41.0" prefWidth="392.0" style="-fx-background-color: #64dfdf;">
+                  <HBox prefHeight="41.0" prefWidth="392.0" style="-fx-background-color: #BDFFFF;">
                      <children>
-                        <Label fx:id="noteTitleField" text=" ">
+                        <Label fx:id="noteTitleField" text="NetNote">
                            <font>
-                              <Font size="25.0" />
+                              <Font name="Century Gothic" size="25.0" />
                            </font>
                            <opaqueInsets>
                               <Insets />
@@ -161,15 +162,20 @@
                         <Font size="24.0" />
                      </font>
                   </TextArea>
-                  <HBox prefHeight="70.0" style="-fx-background-color: #64dfdf;">
+                  <HBox prefHeight="78.0" prefWidth="511.0" style="-fx-background-color: #BDFFFF;">
                      <children>
+                        <AnchorPane prefHeight="200.0" prefWidth="200.0" />
                         <Region />
                         <Button fx:id="addFileButton" mnemonicParsing="false" onAction="#addFile" text="Button" />
                      </children>
                   </HBox>
                </children>
             </VBox>
-            <WebView fx:id="markdownPreview" onKeyPressed="#handleKeyPress" prefHeight="562.0" prefWidth="273.0" />
+            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #32cdff;">
+               <children>
+                  <WebView fx:id="markdownPreview"  onKeyPressed="#handleKeyPress" opacity="0.6" prefHeight="492.0" prefWidth="396.0" />
+               </children>
+            </VBox>
          </items>
       </SplitPane>
    </center>
