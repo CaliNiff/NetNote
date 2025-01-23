@@ -178,15 +178,14 @@
                         <Font size="18.0" />
                      </font>
                   </TextArea>
-                  <HBox prefHeight="78.0" prefWidth="511.0" style="-fx-background-color: #8ec9eb;">
-                     <children>
-                        <AnchorPane prefHeight="200.0" prefWidth="200.0" />
-                        <Region />
-                        <Button fx:id="addFileButton" mnemonicParsing="false" onAction="#addFile" text="Button">
-                           <font>
-                              <Font size="15.0" />
-                           </font></Button>
-                     </children>
+                  <HBox spacing="10" alignment="CENTER" style="-fx-padding: 7; -fx-background-color: #BDFFFF;">
+                     <ScrollPane styleClass="fileScrollBar" stylesheets="@../config/style.css" vbarPolicy="NEVER" style="-fx-background: #BDFFFF; -fx-background-color: #BDFFFF;  -fx-padding: 0;">
+                        <HBox fx:id="fileContainer" spacing="5" alignment="CENTER_LEFT" style="-fx-background-color: transparent;">
+                        </HBox>
+                     </ScrollPane>
+
+                     <Region HBox.hgrow="ALWAYS" />
+                     <Button fx:id="addFileButton" mnemonicParsing="false" text="+" onAction="#addFile" style="-fx-padding: 10;" />
                   </HBox>
                </children>
             </VBox>
