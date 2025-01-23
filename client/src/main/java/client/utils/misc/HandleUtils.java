@@ -1,16 +1,27 @@
 package client.utils.misc;
 
 import client.scenes.NoteOverviewCtrl;
+import client.utils.FileUtils;
+import commons.EmbeddedFile;
+import commons.Note;
 import commons.NoteSummary;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 
 public class HandleUtils {
     private NoteOverviewCtrl noteOverviewCtrl;
+    private FileUtils fileUtils;
 
-    public HandleUtils(NoteOverviewCtrl noteOverviewCtrl) {
+    public HandleUtils(NoteOverviewCtrl noteOverviewCtrl, FileUtils fileUtils) {
         this.noteOverviewCtrl = noteOverviewCtrl;
+        this.fileUtils = fileUtils;
     }
 
     public void noteListKeyPress(KeyEvent event, TextField searchBar, ListView<NoteSummary> noteListView) {
@@ -73,6 +84,64 @@ public class HandleUtils {
                 noteListView.requestFocus();
                 event.consume();
             }
+        }
+    }
+
+    public void updateFileList() {
+        HBox fileContainer = noteOverviewCtrl.getFileContainer();
+        Note selectedNote = noteOverviewCtrl.getSelectedNote();
+        Button addFileButton = noteOverviewCtrl.getAddFileButton();
+
+        if(fileContainer == null)   return;
+        fileContainer.getChildren().clear();
+
+        if(selectedNote == null) {
+            addFileButton.setVisible(false);
+            return;
+        }
+        addFileButton.setVisible(true);
+
+        for (EmbeddedFile file : selectedNote.getAttachedFiles()) {
+            Label label = new Label(file.getFileName() + "." + file.getFileType());
+            label.setStyle("-fx-background-color: white; " +
+                    "-fx-border-color: white; -fx-border-radius: 10; -fx-background-radius: 10;");
+            label.setOnMouseClicked(e -> {
+                fileUtils.downloadFile(selectedNote.getId(), file);
+                noteOverviewCtrl.showNoteClicked(selectedNote.getId());
+            });
+
+            Image editImage = new Image("/client/icons/iconita.png");
+            Image removeImage = new Image("/client/icons/remove-button.png");
+            ImageView editIcon = new ImageView(editImage);
+            ImageView removeIcon = new ImageView(removeImage);
+
+
+            editIcon.setFitHeight(25);
+            editIcon.setFitWidth(25);
+            StackPane editContainer = new StackPane(editIcon);
+            editContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+            editContainer.setOnMouseClicked(e -> {
+                noteOverviewCtrl.editFileName(file);
+                noteOverviewCtrl.showNoteClicked(selectedNote.getId());
+            });
+
+            removeIcon.setFitWidth(25);
+            removeIcon.setFitHeight(25);
+            StackPane removeContainer = new StackPane(removeIcon);
+            removeContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+            removeContainer.setOnMouseClicked(e -> {
+                noteOverviewCtrl.deleteFile(file);
+                noteOverviewCtrl.showNoteClicked(selectedNote.getId());
+            });
+
+            editIcon.setFocusTraversable(true);
+            removeIcon.setFocusTraversable(true);
+
+            HBox fileView = new HBox(0, label, editContainer, removeContainer);
+            fileView.setPadding(new Insets(4, 10, 4, 10));
+            fileView.setAlignment(Pos.CENTER_LEFT);
+            fileView.setBackground(new Background(new BackgroundFill(Color.WHITE, new CornerRadii(15), null)));
+            fileContainer.getChildren().add(fileView);
         }
     }
 }

@@ -12,19 +12,14 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.web.WebView;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -107,7 +102,7 @@ public class NoteOverviewCtrl implements Initializable {
 
         displayUtils = new DisplayUtils(this);
         miscUtils = new MiscUtils(mainCtrl, this, serverUtils, alertUtils);
-        handleUtils = new HandleUtils(this);
+        handleUtils = new HandleUtils(this, fileUtils);
     }
 
 
@@ -335,7 +330,7 @@ public class NoteOverviewCtrl implements Initializable {
         }
         miscUtils.removeNote(noteListView);
         selectedNote = null;
-        updateFileList();
+        handleUtils.updateFileList();
     }
 
     /**
@@ -377,7 +372,7 @@ public class NoteOverviewCtrl implements Initializable {
         saveSelectedNoteContent();
         selectedNote = serverUtils.getNoteById(noteId);
 
-        displayUtils.showNoteClicked(selectedNote);
+        displayUtils.showNoteClicked(selectedNote,fileContainer);
 
     }
 
@@ -393,62 +388,6 @@ public class NoteOverviewCtrl implements Initializable {
         if(file == null) return;
         fileUtils.uploadFile(file, selectedNote.getId());
         showNoteClicked(selectedNote.getId());
-    }
-
-    public void updateFileList() {
-        if(fileContainer == null) {
-            return;
-        }
-
-        fileContainer.getChildren().clear();
-        if(selectedNote == null) {
-            addFileButton.setVisible(false);
-            return;
-        }else{
-            addFileButton.setVisible(true);
-        }
-        for (EmbeddedFile file : selectedNote.getAttachedFiles()) {
-            Label label = new Label(file.getFileName() + "." + file.getFileType());
-            label.setStyle("-fx-background-color: white; " +
-                    "-fx-border-color: white; -fx-border-radius: 10; -fx-background-radius: 10;");
-            label.setOnMouseClicked(e -> {
-                fileUtils.downloadFile(selectedNote.getId(), file);
-                showNoteClicked(selectedNote.getId());
-            });
-
-            Image editImage = new Image("/client/icons/iconita.png");
-            Image removeImage = new Image("/client/icons/remove-button.png");
-            ImageView editIcon = new ImageView(editImage);
-            ImageView removeIcon = new ImageView(removeImage);
-
-
-            editIcon.setFitHeight(25);
-            editIcon.setFitWidth(25);
-            StackPane editContainer = new StackPane(editIcon);
-            editContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
-            editContainer.setOnMouseClicked(e -> {
-                editFileName(file);
-                showNoteClicked(selectedNote.getId());
-            });
-
-            removeIcon.setFitWidth(25);
-            removeIcon.setFitHeight(25);
-            StackPane removeContainer = new StackPane(removeIcon);
-            removeContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
-            removeContainer.setOnMouseClicked(e -> {
-                deleteFile(file);
-                showNoteClicked(selectedNote.getId());
-            });
-
-            editIcon.setFocusTraversable(true);
-            removeIcon.setFocusTraversable(true);
-
-            HBox fileView = new HBox(0, label, editContainer, removeContainer);
-            fileView.setPadding(new Insets(4, 10, 4, 10));
-            fileView.setAlignment(Pos.CENTER_LEFT);
-            fileView.setBackground(new Background(new BackgroundFill(Color.WHITE, new CornerRadii(15), null)));
-            fileContainer.getChildren().add(fileView);
-        }
     }
 
     public void editFileName(EmbeddedFile file) {
@@ -524,5 +463,17 @@ public class NoteOverviewCtrl implements Initializable {
 
     public long getSelectedCollectionId() {
         return selectedCollectionId;
+    }
+
+    public HandleUtils getHandleUtils(){
+        return handleUtils;
+    }
+
+    public commons.Note getSelectedNote() {
+        return selectedNote;
+    }
+
+    public HBox getFileContainer() {
+        return fileContainer;
     }
 }

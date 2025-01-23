@@ -7,6 +7,7 @@ import client.utils.MarkdownParser;
 import commons.Note;
 import commons.NoteSummary;
 import javafx.scene.control.ListView;
+import javafx.scene.layout.HBox;
 import javafx.scene.web.WebView;
 
 public class DisplayUtils {
@@ -39,14 +40,14 @@ public class DisplayUtils {
         showWelcomeMessage();
     }
 
-    public void showNoteClicked(Note selectedNote) {
+    public void showNoteClicked(Note selectedNote, HBox fileContainer) {
         noteOverviewCtrl.getEditButton() .setVisible(true);
         noteOverviewCtrl.getNoteContentField().setEditable(true);
 
         if (selectedNote != null) {
             displayNoteContent(selectedNote.getContent());
             displayNoteTitle(selectedNote.getTitle());
-            noteOverviewCtrl.updateFileList();
+            noteOverviewCtrl.getHandleUtils().updateFileList();
         }
         else{
             noteDeleted();
