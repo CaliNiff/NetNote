@@ -1,6 +1,8 @@
 package client.utils;
 
 import client.scenes.NoteOverviewCtrl;
+import javafx.scene.web.WebEngine;
+import javafx.scene.web.WebView;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 
@@ -37,5 +39,19 @@ public class MarkdownParser {
         overviewCtrl.setNoteTags(tags);
 
         return s.replaceAll("#(\\w+)", "<a href=\"/tags/$1\" class=\"tag\">#$1</a>");
+    }
+
+    public static void displayMarkdownPreview(WebView markdownPreview, String text) {
+        String htmlText = MarkdownParser.parse(text);
+        markdownPreview.getEngine().loadContent(htmlText, "text/html");
+    }
+
+    public static void loadCss(WebView markdownPreview, String css) {
+        WebEngine webEngine = markdownPreview.getEngine();
+        webEngine.documentProperty().addListener((_, _, _) -> webEngine.executeScript(
+                "var style = document.createElement('style');" +
+                        "style.innerHTML = `" + css + "`;" +
+                        "document.head.appendChild(style);"
+        ));
     }
 }

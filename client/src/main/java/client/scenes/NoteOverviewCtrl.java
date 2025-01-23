@@ -1,10 +1,10 @@
 package client.scenes;
-import client.utils.AlertUtils;
-import client.utils.ConfigUtils;
-import client.utils.FileUtils;
-import client.utils.MarkdownParser;
-import client.utils.ServerUtils;
+import client.utils.*;
+
+import java.util.List;
 import java.util.prefs.Preferences;
+
+import client.utils.misc.*;
 import com.google.inject.Inject;
 import commons.*;
 import javafx.collections.FXCollections;
@@ -15,16 +15,19 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
-import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.paint.Color;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+
 import java.io.File;
 import java.net.URL;
 import java.util.*;
@@ -34,11 +37,16 @@ public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
     private final AlertUtils alertUtils;
-    private Note selectedNote;
     private final FileUtils fileUtils;
-    // TODO remove this when collection behavior is implemented
+
+    private final DisplayUtils displayUtils;
+    private final MiscUtils miscUtils;
+    private final HandleUtils handleUtils;
+
+
     private long mainCollectionId;
 
+    private Note selectedNote;
     private long selectedCollectionId;
     private String defaultCollectionName;
     private static final Preferences preferences = Preferences.userNodeForPackage(NoteOverviewCtrl.class);
@@ -49,6 +57,7 @@ public class NoteOverviewCtrl implements Initializable {
     private long lastOpenedCollectionId = -1; // Default to -1 or an invalid ID
     private long lastOpenedNoteId = -1;       // Default to -1 or an invalid ID
 
+    private int charCountSinceUpdate = 0;
     @FXML
     private WebView markdownPreview;
 
@@ -65,7 +74,6 @@ public class NoteOverviewCtrl implements Initializable {
 
     @FXML
     private TextArea noteContentField;
-    private int charCountSinceUpdate = 0;
     @FXML
     private Label noteTitleField;
     @FXML
@@ -74,10 +82,9 @@ public class NoteOverviewCtrl implements Initializable {
     private HBox fileContainer;
     @FXML
     private Button addFileButton;
-
     @FXML
     private ChoiceBox<String> collectionSelector;
-    private ObservableList<String> collectionNames = FXCollections.observableArrayList();
+    private ObservableList<String> collectionNames;
 
     @FXML
     private HBox tagBox;
@@ -96,6 +103,11 @@ public class NoteOverviewCtrl implements Initializable {
         this.alertUtils = alertUtils;
         this.fileUtils = fileUtils;
         tagsSelected = new ArrayList<>();
+        collectionNames = FXCollections.observableArrayList();
+
+        displayUtils = new DisplayUtils(this);
+        miscUtils = new MiscUtils(mainCtrl, this, serverUtils, alertUtils);
+        handleUtils = new HandleUtils(this);
     }
 
 
@@ -141,75 +153,11 @@ public class NoteOverviewCtrl implements Initializable {
             System.out.println("No valid collection stored, selecting 'View All'.");
         }
 
-        // Select the last opened note, if available
-        if (lastOpenedNoteId != -1) {
-            showNoteClicked(lastOpenedNoteId);
-            System.out.println("Restoring to note ID: " + lastOpenedNoteId);
-        } else {
-            showWelcomeMessage(); // Or show a default note
-            System.out.println("No valid note stored, showing welcome message.");
-        }
-
-        // Make sure to refresh UI and load other necessary configurations
-        refresh();
-        loadCss(ConfigUtils.readCss());
-        MarkdownParser.setOverviewCtrl(this);
-        noteListView.setStyle("-fx-font-family: System; -fx-font-size: 20px;");
-    }
-
-    private void loadCss(String css){
-        WebEngine webEngine = this.markdownPreview.getEngine();
-        webEngine.documentProperty().addListener((_, _, _) -> webEngine.executeScript(
-                "var style = document.createElement('style');" +
-                        "style.innerHTML = `" + css + "`;" +
-                        "document.head.appendChild(style);"
-        ));
+        displayUtils.initializeUI(noteListView, markdownPreview);
     }
 
     private void setupCollections(){
-        // TODO add actual collection behavior -> non basic requirement
-
-        // check if there is already a collection else make one
-        List<NoteCollection> allCol = serverUtils.getAllCollections();
-        if(allCol.isEmpty()){
-            this.mainCollectionId = serverUtils.createCollection(defaultCollectionName);
-        } else {
-            this.mainCollectionId = allCol.getFirst().getId();
-        }
-        collectionSelector.setOnAction(this::handleCollectionSelect);
-
-        List<NoteCollection> allCollections = serverUtils.getAllCollections();
-
-        // Check if collections exist in the database
-        if (allCollections.isEmpty()) {
-            this.selectedCollectionId = serverUtils.createCollection("Your First Collection!");
-            Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
-                            "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
-                    selectedCollectionId);
-            displayNoteContent(hardCodedTestNote.getContent());
-            displayNoteTitle(hardCodedTestNote.getTitle());
-        } else {
-            this.selectedCollectionId = allCollections.getFirst().getId();
-        }
-
-        collectionNames.addAll(allCollections.stream()
-                .filter(collection -> collection.getCollectionName() != null
-                        && !collection.getCollectionName().isEmpty())
-                .map(NoteCollection::getCollectionName)
-                .toList()
-        );
-        collectionNames.add("<View All>");
-        collectionNames.add("<Edit Collections>");
-        collectionSelector.setItems(collectionNames);
-
-        collectionSelector.getSelectionModel().select(
-                serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
-
-        noteContentField.textProperty().addListener((_, _, currentText) -> {
-            displayMarkdownPreview(currentText);
-            handleContentChange();
-        });
-        refresh();
+        miscUtils.setupCollections(defaultCollectionName, collectionSelector, collectionNames, markdownPreview);
         noteListView.sceneProperty().addListener((_, _, newScene) -> {
             if (newScene != null) {
                 newScene.setOnKeyPressed(this::handleKeyPress);
@@ -220,18 +168,9 @@ public class NoteOverviewCtrl implements Initializable {
 
     //////////// COLLECTIONS
 
-    public String getDefaultCollectionName() {
-        return defaultCollectionName;
-    }
-
     public void setDefaultCollectionName(String defaultCollectionName) {
         this.defaultCollectionName = defaultCollectionName.trim();
         preferences.put("defaultCollectionName", this.defaultCollectionName);
-    }
-
-    public void getAllCollections(){
-        collectionSelector.setItems(FXCollections.observableArrayList(
-                serverUtils.getAllCollections().stream().map(b -> b.toString()).toList()));
     }
 
 
@@ -239,65 +178,23 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     public void handleKeyPress(KeyEvent event) {
-        KeyCode code = event.getCode();
-        if (code == KeyCode.ESCAPE) {
-            searchBar.requestFocus();
-        } else if (matchCase.isFocused() && code == KeyCode.LEFT) {
-            searchBar.requestFocus();
-        } else if (event.isControlDown()) {
-            handleControlKeyPress(event);
-        } else if (event.isAltDown() && code == KeyCode.C) {
-            collectionSelector.show();
-            event.consume();
-        }
+        handleUtils.keyPress(event,searchBar,collectionSelector,matchCase);
     }
     public void handleSearchBarKeyPress(KeyEvent event) {
-        if (searchBar.getCaretPosition() == searchBar.getLength()) {
-            if (event.getCode() == KeyCode.RIGHT) {
-                matchCase.requestFocus();
-                event.consume();
-            } else if (event.getCode() == KeyCode.DOWN) {
-                noteListView.requestFocus();
-                event.consume();
-            }
-        }
+        handleUtils.searchBarKeyPress(event, searchBar,matchCase,noteListView);
     }
     public void handleControlKeyPress(KeyEvent event) {
-        KeyCode code = event.getCode();
-        if (code == KeyCode.R) {
-            refresh();
-        } else if (noteListView.isFocused() && code == KeyCode.N) {
-            addNote();
-        } else if (noteListView.isFocused() && code == KeyCode.DELETE) {
-            removeNote();
-            event.consume();
-        } else if ((noteListView.isFocused() || noteContentField.isFocused()) && code == KeyCode.E) {
-            edit();
-            event.consume();
-        }
+        handleUtils.controlKeyPress(event,noteListView,noteContentField);
     }
+
     public void handleNoteListKeyPress(KeyEvent event) {
-        if (noteListView.getSelectionModel().getSelectedItem() != null &&
-                (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
-            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
-        }
-        if (event.getCode() == KeyCode.ESCAPE) {searchBar.requestFocus();}
+        handleUtils.noteListKeyPress(event, searchBar, noteListView);
     }
 
     public void handleNoteContentKeyPress(KeyEvent event) {
-        KeyCode code = event.getCode();
-        if (noteContentField.getCaretPosition() == 0) {
-            if (code == KeyCode.UP) {
-                editButton.requestFocus();
-            } else if (code == KeyCode.LEFT) {
-                noteListView.requestFocus();
-            }
-        }
+        handleUtils.noteContentKeyPress(event,noteContentField,editButton,noteListView);
     }
 
-    /**
-     * COLLECTION SELECTOR
-     */
     public void handleCollectionSelect(ActionEvent event) {
         refresh();
     }
@@ -321,44 +218,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void refreshCollections(){
-        String selectedCollection = collectionSelector.getSelectionModel().getSelectedItem();
-        if (selectedCollection == null || selectedCollection.isEmpty()) { return; }
-        if (selectedCollection.equals("<View All>")) {
-            ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
-                    serverUtils.getAllNoteSummaries());
-            setNoteListViewItems(notes);
-            selectedCollectionId = 0;
-        } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
-            mainCtrl.showCollectionOverview();
-        } else {
-            try {
-                selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
-                ObservableList<NoteSummary> items = FXCollections.observableArrayList(
-                        serverUtils.getNoteSummaries(this.selectedCollectionId));
-                setNoteListViewItems(items);
-            } catch (NullPointerException | NoSuchElementException e ) {
-                try {
-                    collectionSelector.getSelectionModel()
-                            .select(serverUtils.getAllCollections().getFirst().getCollectionName());
-                    refresh();
-                } catch (NullPointerException | NoSuchElementException ne) {
-                    serverUtils.createCollection("<default>");
-                    refresh();
-                }
-            }
-        }
-
-        collectionNames.clear();
-        collectionNames.addAll(serverUtils.getAllCollections().stream()
-                .map(c -> (c.getCollectionName()))
-                .toList());
-        collectionNames.add("<View All>");
-        collectionNames.add("<Edit Collections>");
-
-        if (!selectedCollection.equals("<View All>") && serverUtils.collectionExists(selectedCollectionId)) {
-            collectionSelector.getSelectionModel().select(
-                    serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
-        } else { collectionSelector.getSelectionModel().select("<View All>"); }
+        miscUtils.refreshCollections(collectionNames, collectionSelector, selectedCollectionId);
     }
 
     public void handleContentChange(){
@@ -369,12 +229,11 @@ public class NoteOverviewCtrl implements Initializable {
         if(charCountSinceUpdate < 10) return;
         charCountSinceUpdate = 0;
         saveSelectedNoteContent();
-        if (selectedNote == null){
-            noteDeleted();
-        }
-        else{
+
+        if (selectedNote == null)
+            displayUtils.noteDeleted();
+        else
             showNoteClicked(selectedNote.getId());
-        }
     }
 
     public void saveSelectedNoteContent(){
@@ -474,14 +333,8 @@ public class NoteOverviewCtrl implements Initializable {
             alertUtils.noNoteSelectedWarning();
             return;
         }
-
-        NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
-        alertUtils.confirmNoteDeletionAlert(selectedNote, () -> {
-            serverUtils.deleteNote(selectedNote.getId());
-            refresh();
-            showWelcomeMessage();
-        });
-        this.selectedNote = null;
+        miscUtils.removeNote(noteListView);
+        selectedNote = null;
         updateFileList();
     }
 
@@ -491,7 +344,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void edit(){
         selectedNote = serverUtils.getNoteById(selectedNote.getId());
         if (selectedNote == null){
-            noteDeleted();
+            displayUtils.noteDeleted();
         }
         else {
             mainCtrl.showEditTitle(selectedNote);
@@ -499,20 +352,7 @@ public class NoteOverviewCtrl implements Initializable {
         }
     }
 
-    public void displayNoteContent(String content) {
-        noteContentField.setText(content);
-    }
-
-    public void displayNoteTitle(String title) {
-        noteTitleField.setText(title);
-    }
-
-    public void displayMarkdownPreview(String text) {
-        String htmlText = MarkdownParser.parse(text);
-        markdownPreview.getEngine().loadContent(htmlText, "text/html");
-    }
-
-    private void setNoteListViewItems(ObservableList<NoteSummary> summaries){
+    public void setNoteListViewItems(ObservableList<NoteSummary> summaries){
         if(tagsSelected.isEmpty() || summaries.isEmpty()){
             noteListView.setItems(summaries);
             return;
@@ -535,40 +375,11 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void showNoteClicked(long noteId) {
         saveSelectedNoteContent();
-        editButton.setVisible(true);
-        noteContentField.setEditable(true);
-        this.selectedNote = serverUtils.getNoteById(noteId);
-        if (selectedNote != null) {
-            String noteTitle = selectedNote.getTitle();
-            String noteContent = selectedNote.getContent();
-            displayNoteContent(noteContent);
-            displayNoteTitle(noteTitle);
-            displayNoteContent(noteContent);
-            displayNoteTitle(noteTitle);
-            updateFileList();
-        }
-        else{
-            noteDeleted();
-        }
-    }
+        selectedNote = serverUtils.getNoteById(noteId);
 
-    public void noteDeleted(){
-        AlertUtils alert = new AlertUtils();
-        alert.noteRemovedAlert();
-        refresh();
-        showWelcomeMessage();
-    }
+        displayUtils.showNoteClicked(selectedNote);
 
-    public void showWelcomeMessage(){
-        Note hardCodedTestNote = new Note("Welcome to NetNote!",
-                "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
-        displayNoteContent(hardCodedTestNote.getContent());
-        displayNoteTitle(hardCodedTestNote.getTitle());
-        editButton.setVisible(false);
-        noteContentField.setEditable(false);
-        addFileButton.setVisible(false);
     }
-
 
     //////////// FILES
 
@@ -662,16 +473,10 @@ public class NoteOverviewCtrl implements Initializable {
 
     //////////// SEARCH
 
-
     public void checkingAllCollections(){
-        if (checkAllCollections.isSelected()){
-            searchBar.setPromptText("Search for notes across all collections...");
-        }
-        else{
-            searchBar.setPromptText("Search for notes inside this collection...");
-        }
-        startSearch();
+        miscUtils.checkingAllCollections(checkAllCollections.isSelected(), searchBar);
     }
+
     /**
      * SEARCH IMPLEMENTATION
      * Attached to the search bar
@@ -681,23 +486,43 @@ public class NoteOverviewCtrl implements Initializable {
      * changes the title to also contain the amount of matches found
      */
     public void startSearch() {
-        if (searchBar.getCharacters().toString().isEmpty()) {
+        if (searchBar.getCharacters().toString().isEmpty())
             refreshCollections();
-            return;
-        }
-        List <Note> notes;
-        if (checkAllCollections.isSelected() || selectedCollectionId == 0){
-            notes = serverUtils.getAllCollections().stream()
-                    .flatMap(b -> b.getNotes().stream())
-                    .collect(Collectors.toList());
-        }
-        else{
-            notes = serverUtils.getNotesByCollectionId(selectedCollectionId);
-        }
-        SearchCtrl searchCtrl = new SearchCtrl(
-                new SearchQuery(searchBar.getCharacters().toString(),
-                        matchCase.isSelected(), matchWholeWord.isSelected()),notes);
-        searchCtrl.search();
-        setNoteListViewItems(FXCollections.observableArrayList(searchCtrl.getSearchList()));
+        else
+            miscUtils.search(matchCase.isSelected(),matchWholeWord.isSelected(), checkAllCollections.isSelected(),
+                    selectedCollectionId, searchBar.getCharacters().toString());
+    }
+
+    //////////// GETTERS
+
+    public TextArea getNoteContentField() {
+        return noteContentField;
+    }
+    public Label getNoteTitleField() {
+        return noteTitleField;
+    }
+
+    public Button getEditButton() {
+        return editButton;
+    }
+
+    public Button getAddFileButton() {
+        return addFileButton;
+    }
+
+    public String getDefaultCollectionName() {
+        return defaultCollectionName;
+    }
+
+    public void setMainCollectionId(long mainCollectionId) {
+        this.mainCollectionId = mainCollectionId;
+    }
+
+    public void setSelectedCollectionId(long selectedCollectionId) {
+        this.selectedCollectionId = selectedCollectionId;
+    }
+
+    public long getSelectedCollectionId() {
+        return selectedCollectionId;
     }
 }

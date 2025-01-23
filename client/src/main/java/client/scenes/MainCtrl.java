@@ -15,6 +15,7 @@
  */
 package client.scenes;
 
+import client.utils.misc.DisplayUtils;
 import client.utils.ServerUtils;
 import commons.*;
 import javafx.scene.Parent;
@@ -45,7 +46,7 @@ public class MainCtrl {
     private Scene addCollection;
 
     private ServerUtils serverUtils;
-
+    private DisplayUtils displayUtils;
 
     public void initialize(Stage primaryStage,
                            ServerUtils serverUtils,
@@ -66,11 +67,11 @@ public class MainCtrl {
         this.addCollectionCtrl = addCollection.getKey();
         this.addCollection = new Scene(addCollection.getValue());
         this.serverUtils = serverUtils;
-
+        this.displayUtils = new DisplayUtils(noteOverviewCtrl);
         showNoteOverview();
         primaryStage.show();
 
-        noteOverviewCtrl.showWelcomeMessage();
+        displayUtils.showWelcomeMessage();
 
         primaryStage.setOnCloseRequest(_ -> noteOverviewCtrl.saveSelectedNoteContent());
         serverUtils.removeTag(2L);
@@ -161,9 +162,9 @@ public class MainCtrl {
     }
 
     public void loadNoteContent(String content) {
-        noteOverviewCtrl.displayNoteContent(content);
+        displayUtils.displayNoteContent(content);
     }
     public void loadNoteTitle(String title) {
-        noteOverviewCtrl.displayNoteTitle(title);
+        displayUtils.displayNoteTitle(title);
     }
 }
