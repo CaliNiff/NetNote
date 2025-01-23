@@ -686,7 +686,7 @@ public class NoteOverviewCtrl implements Initializable {
             return;
         }
         List <Note> notes;
-        if (checkAllCollections.isSelected()){
+        if (checkAllCollections.isSelected() || selectedCollectionId == 0){
             notes = serverUtils.getAllCollections().stream()
                     .flatMap(b -> b.getNotes().stream())
                     .collect(Collectors.toList());
