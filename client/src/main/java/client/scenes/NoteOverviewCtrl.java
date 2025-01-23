@@ -37,6 +37,7 @@ public class NoteOverviewCtrl implements Initializable {
     private final DisplayUtils displayUtils;
     private final MiscUtils miscUtils;
     private final HandleUtils handleUtils;
+    private final CollectionUtils collectionUtils;
 
 
     private long mainCollectionId;
@@ -103,6 +104,7 @@ public class NoteOverviewCtrl implements Initializable {
         displayUtils = new DisplayUtils(this);
         miscUtils = new MiscUtils(mainCtrl, this, serverUtils, alertUtils);
         handleUtils = new HandleUtils(this, fileUtils);
+        collectionUtils = new CollectionUtils(mainCtrl, this,serverUtils);
     }
 
 
@@ -152,7 +154,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     private void setupCollections(){
-        miscUtils.setupCollections(defaultCollectionName, collectionSelector, collectionNames, markdownPreview);
+        collectionUtils.setupCollections(defaultCollectionName, collectionSelector, collectionNames, markdownPreview);
         noteListView.sceneProperty().addListener((_, _, newScene) -> {
             if (newScene != null) {
                 newScene.setOnKeyPressed(this::handleKeyPress);
@@ -213,7 +215,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void refreshCollections(){
-        miscUtils.refreshCollections(collectionNames, collectionSelector, selectedCollectionId);
+        collectionUtils.refreshCollections(collectionNames, collectionSelector, selectedCollectionId);
     }
 
     public void handleContentChange(){
@@ -330,7 +332,7 @@ public class NoteOverviewCtrl implements Initializable {
         }
         miscUtils.removeNote(noteListView);
         selectedNote = null;
-        handleUtils.updateFileList();
+        miscUtils.updateFileList();
     }
 
     /**
@@ -469,11 +471,19 @@ public class NoteOverviewCtrl implements Initializable {
         return handleUtils;
     }
 
-    public commons.Note getSelectedNote() {
+    public Note getSelectedNote() {
         return selectedNote;
     }
 
     public HBox getFileContainer() {
         return fileContainer;
+    }
+
+    public MiscUtils getMiscUtils() {
+        return miscUtils;
+    }
+
+    public FileUtils getFileUtils() {
+        return fileUtils;
     }
 }

@@ -12,7 +12,6 @@ import javafx.scene.web.WebView;
 
 public class DisplayUtils {
     private NoteOverviewCtrl noteOverviewCtrl;
-
     public DisplayUtils(NoteOverviewCtrl noteOverviewCtrl){
         this.noteOverviewCtrl = noteOverviewCtrl;
     }
@@ -47,7 +46,7 @@ public class DisplayUtils {
         if (selectedNote != null) {
             displayNoteContent(selectedNote.getContent());
             displayNoteTitle(selectedNote.getTitle());
-            noteOverviewCtrl.getHandleUtils().updateFileList();
+            noteOverviewCtrl.getMiscUtils().updateFileList();
         }
         else{
             noteDeleted();
