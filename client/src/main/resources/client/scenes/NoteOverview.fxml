@@ -21,7 +21,7 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" onKeyPressed="#handleKeyPress" prefHeight="635.0" prefWidth="994.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.NoteOverviewCtrl">
    <top>
-      <VBox alignment="BOTTOM_CENTER" onKeyPressed="#handleKeyPress" onKeyTyped="#startSearch" prefHeight="140.0" prefWidth="955.0" style="-fx-background-color: #4eabde;" BorderPane.alignment="CENTER">
+      <VBox alignment="BOTTOM_CENTER" onKeyPressed="#handleKeyPress" onKeyTyped="#startSearch" prefHeight="140.0" prefWidth="955.0" style="-fx-background-color: #2b93cc;" BorderPane.alignment="CENTER">
          <children>
             <Label alignment="BOTTOM_CENTER" prefHeight="73.0" prefWidth="994.0" text="NetNote" textAlignment="CENTER">
                <font>
@@ -41,7 +41,7 @@
                         <Insets right="10.0" />
                      </HBox.margin>
                   </Label>
-                  <TextField fx:id="searchBar" alignment="CENTER" onKeyPressed="#handleSearchBarKeyPress" onKeyTyped="#startSearch" prefHeight="27.0" prefWidth="472.0" HBox.hgrow="SOMETIMES">
+                  <TextField fx:id="searchBar" alignment="CENTER" onKeyPressed="#handleSearchBarKeyPress" onKeyTyped="#startSearch" prefHeight="27.0" prefWidth="428.0" HBox.hgrow="SOMETIMES">
                      <opaqueInsets>
                         <Insets />
                      </opaqueInsets>
@@ -52,9 +52,9 @@
                         <Font size="17.0" />
                      </font>
                   </TextField>
-                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="21.0" prefWidth="133.0" text="Match Case">
+                  <CheckBox fx:id="matchCase" mnemonicParsing="false" onAction="#startSearch" prefHeight="21.0" prefWidth="127.0" text="Match Case">
                      <font>
-                        <Font size="15.0" />
+                        <Font name="System Bold" size="15.0" />
                      </font>
                      <padding>
                         <Insets left="10.0" />
@@ -62,12 +62,12 @@
                   </CheckBox>
                   <CheckBox fx:id="matchWholeWord" mnemonicParsing="false" onAction="#startSearch" prefHeight="27.0" prefWidth="153.0" text="Match Sequence">
                      <font>
-                        <Font size="15.0" />
+                        <Font name="System Bold" size="15.0" />
                      </font>
                   </CheckBox>
-                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#checkingAllCollections" prefHeight="21.0" prefWidth="175.0" text="Check All Collections">
+                  <CheckBox fx:id="checkAllCollections" mnemonicParsing="false" onAction="#checkingAllCollections" prefHeight="21.0" prefWidth="182.0" text="Check All Collections">
                      <font>
-                        <Font size="15.0" />
+                        <Font name="System Bold" size="15.0" />
                      </font>
                   </CheckBox>
                </children>
@@ -148,9 +148,9 @@
                      </children></VBox>
                </children>
             </VBox>
-            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #BDFFFF;">
+            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #8ec9eb;">
                <children>
-                  <HBox prefHeight="41.0" prefWidth="392.0" style="-fx-background-color: #BDFFFF;">
+                  <HBox prefHeight="41.0" prefWidth="392.0" style="-fx-background-color: #8ec9eb;">
                      <children>
                         <Label fx:id="noteTitleField" text="Placeholder title">
                            <font>
@@ -178,7 +178,7 @@
                         <Font size="18.0" />
                      </font>
                   </TextArea>
-                  <HBox prefHeight="78.0" prefWidth="511.0" style="-fx-background-color: #BDFFFF;">
+                  <HBox prefHeight="78.0" prefWidth="511.0" style="-fx-background-color: #8ec9eb;">
                      <children>
                         <AnchorPane prefHeight="200.0" prefWidth="200.0" />
                         <Region />
@@ -190,7 +190,7 @@
                   </HBox>
                </children>
             </VBox>
-            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #32cdff;">
+            <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #04a2b6;">
                <children>
                   <WebView fx:id="markdownPreview" onKeyPressed="#handleKeyPress" opacity="0.75" prefHeight="492.0" prefWidth="268.0" VBox.vgrow="ALWAYS" />
                </children>
