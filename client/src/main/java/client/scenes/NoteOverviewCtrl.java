@@ -223,7 +223,7 @@ public class NoteOverviewCtrl implements Initializable {
             return;
         charCountSinceUpdate++;
         selectedNote.setDate(new Date());
-        if(charCountSinceUpdate < 10) return;
+        if(charCountSinceUpdate < 7) return;
         charCountSinceUpdate = 0;
         saveSelectedNoteContent();
 
