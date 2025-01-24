@@ -331,7 +331,6 @@ public class NoteOverviewCtrl implements Initializable {
             return;
         }
         miscUtils.removeNote(noteListView);
-        selectedNote = null;
         miscUtils.updateFileList();
     }
 
@@ -374,7 +373,7 @@ public class NoteOverviewCtrl implements Initializable {
         saveSelectedNoteContent();
         selectedNote = serverUtils.getNoteById(noteId);
 
-        displayUtils.showNoteClicked(selectedNote,fileContainer);
+        displayUtils.showNoteClicked(selectedNote);
 
     }
 
@@ -455,14 +454,6 @@ public class NoteOverviewCtrl implements Initializable {
         return defaultCollectionName;
     }
 
-    public void setMainCollectionId(long mainCollectionId) {
-        this.mainCollectionId = mainCollectionId;
-    }
-
-    public void setSelectedCollectionId(long selectedCollectionId) {
-        this.selectedCollectionId = selectedCollectionId;
-    }
-
     public long getSelectedCollectionId() {
         return selectedCollectionId;
     }
@@ -485,5 +476,19 @@ public class NoteOverviewCtrl implements Initializable {
 
     public FileUtils getFileUtils() {
         return fileUtils;
+    }
+
+    //////////// SETTERS
+
+    public void setMainCollectionId(long mainCollectionId) {
+        this.mainCollectionId = mainCollectionId;
+    }
+
+    public void setSelectedCollectionId(long selectedCollectionId) {
+        this.selectedCollectionId = selectedCollectionId;
+    }
+
+    public void setSelectedNote(Note selectedNote){
+        this.selectedNote = selectedNote;
     }
 }

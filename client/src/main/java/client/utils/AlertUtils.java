@@ -99,7 +99,7 @@ public class AlertUtils {
 
     public void duplicateTitleError() {
         showErrorAlert("Title already exists",
-                "The selected title already exists in the collection. Please choose a valid collection.");
+                "The selected title already exists in the collection.\nPlease choose another title.");
     }
 
     public void blacklistedCollectionName() {

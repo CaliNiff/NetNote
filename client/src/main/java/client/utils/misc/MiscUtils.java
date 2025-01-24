@@ -48,6 +48,7 @@ public class MiscUtils {
             fileUtils.deleteNoteFiles(noteOverviewCtrl.getSelectedNote());
             serverUtils.deleteNote(selectedNote.getId());
             noteOverviewCtrl.refresh();
+            noteOverviewCtrl.setSelectedNote(null);
             displayUtils.showWelcomeMessage();
         });
     }
