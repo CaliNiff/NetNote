@@ -2,8 +2,10 @@ package client.utils;
 
 import commons.NoteCollection;
 import commons.NoteSummary;
+import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.stage.StageStyle;
 
 import java.util.Optional;
 
@@ -136,4 +138,12 @@ public class AlertUtils {
     public void noteRemovedAlert() {
         showWarningAlert("Note Does Not Exist Anymore", "Please select another note.");
     }
+
+    public static void showDownloadNotification(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setContentText(message);
+        alert.initStyle(StageStyle.UNDECORATED);
+        alert.show();
+    }
+
 }

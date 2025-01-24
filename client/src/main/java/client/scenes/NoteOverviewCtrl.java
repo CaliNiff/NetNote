@@ -102,7 +102,7 @@ public class NoteOverviewCtrl implements Initializable {
         collectionNames = FXCollections.observableArrayList();
 
         displayUtils = new DisplayUtils(this);
-        miscUtils = new MiscUtils(mainCtrl, this, serverUtils, alertUtils);
+        miscUtils = new MiscUtils(mainCtrl, this, serverUtils, alertUtils, fileUtils);
         handleUtils = new HandleUtils(this, fileUtils);
         collectionUtils = new CollectionUtils(mainCtrl, this,serverUtils);
     }

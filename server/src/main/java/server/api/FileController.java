@@ -42,9 +42,7 @@ public class FileController {
         note.getAttachedFiles().add(correspondingEmbeddedFile);
         repo.save(note);
         correspondingEmbeddedFile = note.getAttachedFiles().getLast();
-        System.err.println(correspondingEmbeddedFile.getId());
         Path filePath = Paths.get(directory + correspondingEmbeddedFile.getId());
-        System.err.println(filePath);
         try {
             Files.write(filePath, file);
         } catch (IOException e) {
@@ -68,6 +66,11 @@ public class FileController {
             throw new RuntimeException(e);
         }
 
+        File directory = new File("src/main/resources/static/files/" + noteId);
+        if(directory.list().length == 0){
+            directory.delete();
+        }
+
         note.removeFile(fileID);
         return ResponseEntity.ok(repo.save(note));
     }
@@ -77,7 +80,6 @@ public class FileController {
         Path filePath = Paths.get("src/main/resources/static/files/" + noteId + "/" + fileID);
 
         try {
-            System.err.println(filePath);
             byte[] fileContent = Files.readAllBytes(filePath);
             return ResponseEntity.ok().body(fileContent);
         }catch (Exception e) {

@@ -30,19 +30,22 @@ public class MiscUtils {
     private ServerUtils serverUtils;
     private AlertUtils alertUtils;
     private DisplayUtils displayUtils;
+    private FileUtils fileUtils;
 
     public MiscUtils(MainCtrl mainCtrl, NoteOverviewCtrl noteOverviewCtrl,
-                     ServerUtils serverUtils, AlertUtils alertUtils){
+                     ServerUtils serverUtils, AlertUtils alertUtils, FileUtils fileUtils){
         this.mainCtrl = mainCtrl;
         this.noteOverviewCtrl = noteOverviewCtrl;
         this.serverUtils = serverUtils;
         this.alertUtils = alertUtils;
+        this.fileUtils = fileUtils;
         displayUtils = new DisplayUtils(noteOverviewCtrl);
     }
 
     public void removeNote(ListView<NoteSummary> noteListView) {
         NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
         alertUtils.confirmNoteDeletionAlert(selectedNote, () -> {
+            fileUtils.deleteNoteFiles(noteOverviewCtrl.getSelectedNote());
             serverUtils.deleteNote(selectedNote.getId());
             noteOverviewCtrl.refresh();
             displayUtils.showWelcomeMessage();
@@ -91,6 +94,7 @@ public class MiscUtils {
                     "-fx-border-color: white; -fx-border-radius: 10; -fx-background-radius: 10;");
             label.setOnMouseClicked(e -> {
                 noteOverviewCtrl.getFileUtils().downloadFile(selectedNote.getId(), file);
+                alertUtils.showDownloadNotification("The download was successful");
                 noteOverviewCtrl.showNoteClicked(selectedNote.getId());
             });
 
@@ -138,8 +142,11 @@ public class MiscUtils {
             editIcon.setFocusTraversable(true);
             removeIcon.setFocusTraversable(true);
             quoteIcon.setFocusTraversable(true);
-
-            HBox fileView = new HBox(0, label, editContainer, removeContainer, quoteContainer);
+            HBox fileView;
+            if(file.getFileType().equals("png" ) || file.getFileType().equals("jpg")) {
+                fileView = new HBox(0, label, editContainer, removeContainer, quoteContainer);
+            }else{
+                fileView = new HBox(0, label, editContainer, removeContainer);            }
             fileView.setPadding(new Insets(4, 10, 4, 10));
             fileView.setAlignment(Pos.CENTER_LEFT);
             fileView.setBackground(new Background(new BackgroundFill(Color.WHITE, new CornerRadii(15), null)));
