@@ -68,11 +68,9 @@ public class FileUtils {
 
         // Save the file locally
         byte[] fileContent = response.readEntity(byte[].class);
-        System.out.println(fileContent.length);
         File outputFile = new File(downloadPath, file.getFileName() + "." + file.getFileType());
         try (FileOutputStream outputStream = new FileOutputStream(outputFile)) {
             outputStream.write(fileContent);
-            System.out.println("The file was downloaded");
         } catch (Exception e) {
             System.out.print("Couldn't save the file you requested");
         }
@@ -90,6 +88,12 @@ public class FileUtils {
                     .put(Entity.entity(newName, MediaType.TEXT_PLAIN), Note.class);
         } catch (Exception e){
             System.out.println(e.getMessage());
+        }
+    }
+
+    public void deleteNoteFiles(Note note){
+        for(EmbeddedFile file : note.getAttachedFiles()){
+            deleteFile(file, note.getId());
         }
     }
 }
