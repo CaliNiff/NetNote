@@ -71,4 +71,46 @@ public class CollectionUtils {
         });
         noteOverviewCtrl.refresh();
     }
+
+    public void refreshCollections(){
+        String selectedCollection = noteOverviewCtrl.getCollectionSelector().getSelectionModel().getSelectedItem();
+        if (selectedCollection == null || selectedCollection.isEmpty()) { return; }
+        if (selectedCollection.equals("<View All>")) {
+            ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
+                    serverUtils.getAllNoteSummaries());
+            noteOverviewCtrl.setNoteListViewItems(notes);
+            noteOverviewCtrl.setSelectedCollectionId(0);
+        } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
+            mainCtrl.showCollectionOverview();
+        } else {
+            try {
+                noteOverviewCtrl.setSelectedCollectionId(
+                        serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId());
+                ObservableList<NoteSummary> items = FXCollections.observableArrayList(
+                        serverUtils.getNoteSummaries(noteOverviewCtrl.getSelectedCollectionId()));
+                noteOverviewCtrl.setNoteListViewItems(items);
+            } catch (NullPointerException | NoSuchElementException e ) {
+                try {
+                    noteOverviewCtrl.getCollectionSelector().getSelectionModel()
+                            .select(serverUtils.getAllCollections().getFirst().getCollectionName());
+                    noteOverviewCtrl.refresh();
+                } catch (NullPointerException | NoSuchElementException ne) {
+                    serverUtils.createCollection("<default>");
+                    noteOverviewCtrl.refresh();
+                }
+            }
+        }
+        noteOverviewCtrl.getCollectionNames().clear();
+        noteOverviewCtrl.getCollectionNames().addAll(serverUtils.getAllCollections().stream()
+                .map(NoteCollection::getCollectionName)
+                .toList());
+        noteOverviewCtrl.getCollectionNames().add("<View All>");
+        noteOverviewCtrl.getCollectionNames().add("<Edit Collections>");
+
+        if (!selectedCollection.equals("<View All>") &&
+                serverUtils.collectionExists(noteOverviewCtrl.getSelectedCollectionId())) {
+            noteOverviewCtrl.getCollectionSelector().getSelectionModel().select(
+                    serverUtils.getNoteCollectionById(noteOverviewCtrl.getSelectedCollectionId()).getCollectionName());
+        } else { noteOverviewCtrl.getCollectionSelector().getSelectionModel().select("<View All>"); }
+    }
 }

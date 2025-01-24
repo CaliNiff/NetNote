@@ -116,6 +116,7 @@ public class NoteOverviewCtrl implements Initializable {
      */
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+
         // Retrieve the last opened collection and note IDs from preferences
         lastOpenedCollectionId = preferences.getLong(LAST_OPENED_COLLECTION_KEY, -1);
         lastOpenedNoteId = preferences.getLong(LAST_OPENED_NOTE_KEY, -1);
@@ -160,7 +161,6 @@ public class NoteOverviewCtrl implements Initializable {
                 newScene.setOnKeyPressed(this::handleKeyPress);
             }
         });
-        searchBar.setPromptText("Search for notes inside this collection...");
     }
 
     //////////// COLLECTIONS
@@ -200,7 +200,8 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE LIST BUTTONS
      */
     public void refresh() {
-        refreshCollections();
+        collectionUtils.refreshCollections();
+        miscUtils.checkingAllCollections();
         refreshTags();
         startSearch();
     }
@@ -212,46 +213,6 @@ public class NoteOverviewCtrl implements Initializable {
                 .toList();
         tagsSelected.removeIf(tag -> !availableTagNames.contains(tag.getName()));
         generateTagDropdowns();
-    }
-
-    public void refreshCollections(){
-            String selectedCollection = collectionSelector.getSelectionModel().getSelectedItem();
-            if (selectedCollection == null || selectedCollection.isEmpty()) { return; }
-            if (selectedCollection.equals("<View All>")) {
-                ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
-                        serverUtils.getAllNoteSummaries());
-                setNoteListViewItems(notes);
-                setSelectedCollectionId(0);
-            } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
-                mainCtrl.showCollectionOverview();
-            } else {
-                try {
-                    selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
-                    ObservableList<NoteSummary> items = FXCollections.observableArrayList(
-                            serverUtils.getNoteSummaries(getSelectedCollectionId()));
-                    setNoteListViewItems(items);
-                } catch (NullPointerException | NoSuchElementException e ) {
-                    try {
-                        collectionSelector.getSelectionModel()
-                                .select(serverUtils.getAllCollections().getFirst().getCollectionName());
-                        refresh();
-                    } catch (NullPointerException | NoSuchElementException ne) {
-                        serverUtils.createCollection("<default>");
-                        refresh();
-                    }
-                }
-            }
-            collectionNames.clear();
-            collectionNames.addAll(serverUtils.getAllCollections().stream()
-                    .map(NoteCollection::getCollectionName)
-                    .toList());
-            collectionNames.add("<View All>");
-            collectionNames.add("<Edit Collections>");
-
-            if (!selectedCollection.equals("<View All>") && serverUtils.collectionExists(selectedCollectionId)) {
-                collectionSelector.getSelectionModel().select(
-                        serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
-            } else { collectionSelector.getSelectionModel().select("<View All>"); }
     }
 
     public void handleContentChange(){
@@ -270,7 +231,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void saveSelectedNoteContent(){
-        if (!serverUtils.collectionExists(selectedCollectionId))    refreshCollections();
+        if (!serverUtils.collectionExists(selectedCollectionId))    collectionUtils.refreshCollections();
         if(selectedNote == null) return;
 
         selectedNote.setContent(noteContentField.getText());
@@ -450,7 +411,8 @@ public class NoteOverviewCtrl implements Initializable {
     //////////// SEARCH
 
     public void checkingAllCollections(){
-        miscUtils.checkingAllCollections(checkAllCollections.isSelected(), searchBar);
+        miscUtils.checkingAllCollections();
+        startSearch();
     }
 
     /**
@@ -463,7 +425,7 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void startSearch() {
         if (searchBar.getCharacters().toString().isEmpty())
-            refreshCollections();
+            collectionUtils.refreshCollections();
         else
             miscUtils.search(matchCase.isSelected(),matchWholeWord.isSelected(), checkAllCollections.isSelected(),
                     selectedCollectionId, searchBar.getCharacters().toString());
@@ -514,6 +476,7 @@ public class NoteOverviewCtrl implements Initializable {
         return fileUtils;
     }
 
+
     //////////// SETTERS
 
     public void setMainCollectionId(long mainCollectionId) {
@@ -526,5 +489,21 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void setSelectedNote(Note selectedNote){
         this.selectedNote = selectedNote;
+    }
+
+    public ChoiceBox<String> getCollectionSelector() {
+        return collectionSelector;
+    }
+
+    public ObservableList<String> getCollectionNames() {
+        return collectionNames;
+    }
+
+    public CheckBox getCheckAllCollections() {
+        return checkAllCollections;
+    }
+
+    public TextField getSearchBar() {
+        return searchBar;
     }
 }

@@ -49,12 +49,13 @@ public class MiscUtils {
         });
     }
 
-    public void checkingAllCollections(boolean selected, TextField searchBar) {
+    public void checkingAllCollections() {
+        boolean selected = noteOverviewCtrl.getCheckAllCollections().isSelected() ||
+                noteOverviewCtrl.getSelectedCollectionId() == 0;
         if (selected)
-            searchBar.setPromptText("Search for notes across all collections...");
+            noteOverviewCtrl.getSearchBar().setPromptText("Search for notes across all collections...");
         else
-            searchBar.setPromptText("Search for notes inside this collection...");
-        noteOverviewCtrl.startSearch();
+            noteOverviewCtrl.getSearchBar().setPromptText("Search for notes inside this collection...");
     }
 
     public void search(boolean matchCase, boolean matchWholeWord, boolean checkAllCollections,
