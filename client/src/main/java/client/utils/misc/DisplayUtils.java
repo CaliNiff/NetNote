@@ -7,7 +7,6 @@ import client.utils.MarkdownParser;
 import commons.Note;
 import commons.NoteSummary;
 import javafx.scene.control.ListView;
-import javafx.scene.layout.HBox;
 import javafx.scene.web.WebView;
 
 public class DisplayUtils {

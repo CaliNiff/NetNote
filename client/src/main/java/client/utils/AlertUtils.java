@@ -2,7 +2,6 @@ package client.utils;
 
 import commons.NoteCollection;
 import commons.NoteSummary;
-import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.StageStyle;
