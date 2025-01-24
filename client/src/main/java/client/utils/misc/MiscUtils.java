@@ -5,6 +5,7 @@ import client.scenes.NoteOverviewCtrl;
 import client.scenes.SearchCtrl;
 import client.utils.AlertUtils;
 import client.utils.FileUtils;
+
 import client.utils.ServerUtils;
 import commons.*;
 import javafx.collections.FXCollections;

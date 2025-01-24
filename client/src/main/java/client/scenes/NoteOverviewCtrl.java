@@ -215,7 +215,43 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void refreshCollections(){
-        collectionUtils.refreshCollections(collectionNames, collectionSelector, selectedCollectionId);
+            String selectedCollection = collectionSelector.getSelectionModel().getSelectedItem();
+            if (selectedCollection == null || selectedCollection.isEmpty()) { return; }
+            if (selectedCollection.equals("<View All>")) {
+                ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
+                        serverUtils.getAllNoteSummaries());
+                setNoteListViewItems(notes);
+                setSelectedCollectionId(0);
+            } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
+                mainCtrl.showCollectionOverview();
+            } else {
+                try {
+                    selectedCollectionId = serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId();
+                    ObservableList<NoteSummary> items = FXCollections.observableArrayList(
+                            serverUtils.getNoteSummaries(getSelectedCollectionId()));
+                    setNoteListViewItems(items);
+                } catch (NullPointerException | NoSuchElementException e ) {
+                    try {
+                        collectionSelector.getSelectionModel()
+                                .select(serverUtils.getAllCollections().getFirst().getCollectionName());
+                        refresh();
+                    } catch (NullPointerException | NoSuchElementException ne) {
+                        serverUtils.createCollection("<default>");
+                        refresh();
+                    }
+                }
+            }
+            collectionNames.clear();
+            collectionNames.addAll(serverUtils.getAllCollections().stream()
+                    .map(NoteCollection::getCollectionName)
+                    .toList());
+            collectionNames.add("<View All>");
+            collectionNames.add("<Edit Collections>");
+
+            if (!selectedCollection.equals("<View All>") && serverUtils.collectionExists(selectedCollectionId)) {
+                collectionSelector.getSelectionModel().select(
+                        serverUtils.getNoteCollectionById(selectedCollectionId).getCollectionName());
+            } else { collectionSelector.getSelectionModel().select("<View All>"); }
     }
 
     public void handleContentChange(){
