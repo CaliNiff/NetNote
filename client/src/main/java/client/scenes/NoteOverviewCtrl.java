@@ -455,11 +455,6 @@ public class NoteOverviewCtrl implements Initializable {
     public long getSelectedCollectionId() {
         return selectedCollectionId;
     }
-
-    public HandleUtils getHandleUtils(){
-        return handleUtils;
-    }
-
     public Note getSelectedNote() {
         return selectedNote;
     }
