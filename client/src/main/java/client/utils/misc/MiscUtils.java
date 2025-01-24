@@ -95,9 +95,11 @@ public class MiscUtils {
             });
 
             Image editImage = new Image("/client/icons/iconita.png");
+            Image quoteImage = new Image("/client/icons/quote.png");
             Image removeImage = new Image("/client/icons/remove-button.png");
             ImageView editIcon = new ImageView(editImage);
             ImageView removeIcon = new ImageView(removeImage);
+            ImageView quoteIcon = new ImageView(quoteImage);
 
 
             editIcon.setFitHeight(25);
@@ -118,14 +120,32 @@ public class MiscUtils {
                 noteOverviewCtrl.showNoteClicked(selectedNote.getId());
             });
 
+            quoteIcon.setFitWidth(25);
+            quoteIcon.setFitHeight(25);
+            StackPane quoteContainer = new StackPane(quoteIcon);
+            quoteContainer.setStyle("-fx-padding: 0 5 0 5; -fx-background-color: transparent;");
+            quoteContainer.setOnMouseClicked(e -> {
+                int position = noteOverviewCtrl.getNoteContentField().getCaretPosition();
+                String textAppended = "![info](http://localhost:8080/files/"
+                        + selectedNote.getId() + "/" + file.getId()+")";
+                noteOverviewCtrl.getNoteContentField().insertText(position, textAppended);
+                noteOverviewCtrl.getNoteContentField().requestFocus();
+                noteOverviewCtrl.getNoteContentField().positionCaret(position + textAppended.length());
+                noteOverviewCtrl.showNoteClicked(selectedNote.getId());
+            });
+
+
             editIcon.setFocusTraversable(true);
             removeIcon.setFocusTraversable(true);
+            quoteIcon.setFocusTraversable(true);
 
-            HBox fileView = new HBox(0, label, editContainer, removeContainer);
+            HBox fileView = new HBox(0, label, editContainer, removeContainer, quoteContainer);
             fileView.setPadding(new Insets(4, 10, 4, 10));
             fileView.setAlignment(Pos.CENTER_LEFT);
             fileView.setBackground(new Background(new BackgroundFill(Color.WHITE, new CornerRadii(15), null)));
             fileContainer.getChildren().add(fileView);
         }
+
+
     }
 }

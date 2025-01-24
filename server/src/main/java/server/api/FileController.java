@@ -32,7 +32,7 @@ public class FileController {
 
         Note note = myNote.get();
 
-        String directory = "files/" + noteId + "/";
+        String directory = "src/main/resources/static/files/" + noteId + "/";
         File path = new File(directory);
         if(!path.exists())
             //noinspection ResultOfMethodCallIgnored
@@ -60,7 +60,7 @@ public class FileController {
             return ResponseEntity.notFound().build();
         }
         Note note = myNote.get();
-        Path filePath = Paths.get("files/" + noteId + "/" + fileID);
+        Path filePath = Paths.get("src/main/resources/static/files/" + noteId + "/" + fileID);
 
         try {
             Files.deleteIfExists(filePath);
@@ -74,7 +74,7 @@ public class FileController {
 
     @GetMapping("/get/{noteId}/{fileID}")
     public ResponseEntity<byte[]> getFile(@PathVariable long noteId, @PathVariable long fileID) {
-        Path filePath = Paths.get("files/" + noteId + "/" + fileID);
+        Path filePath = Paths.get("src/main/resources/static/files/" + noteId + "/" + fileID);
 
         try {
             System.err.println(filePath);
