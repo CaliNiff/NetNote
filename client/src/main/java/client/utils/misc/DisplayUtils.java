@@ -7,7 +7,6 @@ import client.utils.MarkdownParser;
 import commons.Note;
 import commons.NoteSummary;
 import javafx.scene.control.ListView;
-import javafx.scene.layout.HBox;
 import javafx.scene.web.WebView;
 
 public class DisplayUtils {
@@ -25,7 +24,8 @@ public class DisplayUtils {
 
     public void showWelcomeMessage(){
         Note hardCodedTestNote = new Note("Welcome to NetNote!",
-                "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!");
+                "You can begin by creating a new note by pressing \"Create Note\" in the bottom left " +
+                        "or by selecting an existing one from the menu on the left!");
         displayNoteContent(hardCodedTestNote.getContent());
         displayNoteTitle(hardCodedTestNote.getTitle());
         noteOverviewCtrl.getEditButton().setVisible(false);
@@ -39,7 +39,7 @@ public class DisplayUtils {
         showWelcomeMessage();
     }
 
-    public void showNoteClicked(Note selectedNote, HBox fileContainer) {
+    public void showNoteClicked(Note selectedNote) {
         noteOverviewCtrl.getEditButton() .setVisible(true);
         noteOverviewCtrl.getNoteContentField().setEditable(true);
 
