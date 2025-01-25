@@ -4,6 +4,7 @@ import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.stage.StageStyle;
 
 import java.util.Optional;
 
@@ -87,7 +88,7 @@ public class AlertUtils {
         showWarningAlert("Title cannot be empty","Please enter a title for the note collection.");
     }
 
-    public void noCollectiomSelectedWarning() {
+    public void noCollectionSelectedWarning() {
         showWarningAlert("No Collection Selected", "Please select a collection.");
     }
 
@@ -97,7 +98,7 @@ public class AlertUtils {
 
     public void duplicateTitleError() {
         showErrorAlert("Title already exists",
-                "The selected title already exists in the collection. Please choose a valid collection.");
+                "The selected title already exists in the collection.\nPlease choose another title.");
     }
 
     public void blacklistedCollectionName() {
@@ -136,4 +137,12 @@ public class AlertUtils {
     public void noteRemovedAlert() {
         showWarningAlert("Note Does Not Exist Anymore", "Please select another note.");
     }
+
+    public static void showDownloadNotification(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setContentText(message);
+        alert.initStyle(StageStyle.UNDECORATED);
+        alert.show();
+    }
+
 }

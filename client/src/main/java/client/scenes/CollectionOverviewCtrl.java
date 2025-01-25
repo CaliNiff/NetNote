@@ -71,7 +71,7 @@ public class CollectionOverviewCtrl implements Initializable {
 
     public void removeCollection() {
         if (collectionList.getSelectionModel().isEmpty()){
-            alertUtils.noCollectiomSelectedWarning();
+            alertUtils.noCollectionSelectedWarning();
             return;
         }
 
@@ -152,7 +152,7 @@ public class CollectionOverviewCtrl implements Initializable {
     public void save() {
         String newName = collectionName.getText().trim();
         if (collectionList.getSelectionModel().isEmpty()) {
-            alertUtils.noCollectiomSelectedWarning();
+            alertUtils.noCollectionSelectedWarning();
         }
         else if (newName.isEmpty()) {
             alertUtils.emptyNoteCollectionTitleWarning();

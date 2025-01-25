@@ -39,14 +39,16 @@ public class SearchCtrl {
     /**
      * modifies the list of notes on the front end depending on the search input
      */
-    void search() {
+    public void search() {
         searchList = new ArrayList<>();
         for (Note note : notes) {
             int matches = searchUtils.search(note.getTitle(), searchBar) +
                     searchUtils.search(note.getContent(), searchBar);
             if (matches > 0) {
+                String title = note.getTitle();
                 note.setTitle(note.getTitle() + " (" + matches + " found)");
                 NoteSummary noteSummary = new NoteSummary(note);
+                note.setTitle(title);
                 searchList.add(noteSummary);
             }
         }

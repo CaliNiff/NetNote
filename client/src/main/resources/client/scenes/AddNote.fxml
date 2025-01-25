@@ -8,26 +8,33 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.AddNoteCtrl">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #2b93cc;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.AddNoteCtrl">
    <bottom>
-      <HBox alignment="CENTER" prefHeight="52.0" prefWidth="600.0" BorderPane.alignment="CENTER">
+      <HBox alignment="CENTER" prefHeight="58.0" prefWidth="600.0" style="-fx-background-color: #8ec9eb;" BorderPane.alignment="CENTER">
          <children>
             <Button fx:id="addBtn" alignment="CENTER" mnemonicParsing="false" onAction="#add" text="Add">
                <HBox.margin>
                   <Insets right="50.0" />
                </HBox.margin>
+               <font>
+                  <Font size="20.0" />
+               </font>
             </Button>
             <Button alignment="CENTER" mnemonicParsing="false" onAction="#cancel" text="Cancel">
                <HBox.margin>
                   <Insets left="50.0" />
                </HBox.margin>
+               <font>
+                  <Font size="20.0" />
+               </font>
             </Button>
          </children>
       </HBox>
    </bottom>
    <center>
-      <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
+      <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #8ec9eb;" BorderPane.alignment="CENTER">
          <children>
             <HBox alignment="CENTER" prefHeight="32.0" prefWidth="600.0">
                <children>
@@ -35,8 +42,14 @@
                      <HBox.margin>
                         <Insets right="10.0" />
                      </HBox.margin>
+                     <font>
+                        <Font name="System Bold" size="22.0" />
+                     </font>
                   </Label>
-                  <Label fx:id="collectionTitle" text="Label" />
+                  <Label fx:id="collectionTitle" text="Label">
+                     <font>
+                        <Font name="System Bold" size="22.0" />
+                     </font></Label>
                </children>
             </HBox>
             <HBox alignment="CENTER" onKeyPressed="#handleKeyPress" prefHeight="47.0" prefWidth="600.0">
@@ -45,16 +58,25 @@
                      <HBox.margin>
                         <Insets right="10.0" />
                      </HBox.margin>
+                     <font>
+                        <Font name="System Bold" size="22.0" />
+                     </font>
                   </Label>
                   <TextField fx:id="noteTitle" onKeyPressed="#handleKeyPress" />
                </children>
             </HBox>
             <HBox alignment="CENTER" prefHeight="267.0" prefWidth="600.0">
                <children>
-                  <VBox alignment="CENTER" prefHeight="246.0" prefWidth="573.0">
+                  <VBox alignment="CENTER" prefHeight="299.0" prefWidth="600.0" style="-fx-background-color: #8ec9eb;">
                      <children>
-                        <Label text="Content" />
-                        <TextArea fx:id="noteContent" onKeyPressed="#handleKeyPress" prefHeight="200.0" prefWidth="200.0" />
+                        <Label text="Content">
+                           <font>
+                              <Font name="System Bold" size="26.0" />
+                           </font></Label>
+                        <TextArea fx:id="noteContent" onKeyPressed="#handleKeyPress" prefHeight="200.0" prefWidth="200.0">
+                           <font>
+                              <Font size="18.0" />
+                           </font></TextArea>
                      </children>
                   </VBox>
                </children>
