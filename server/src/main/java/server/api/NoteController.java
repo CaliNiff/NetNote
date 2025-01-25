@@ -105,8 +105,11 @@ public class NoteController {
         return ResponseEntity.ok(summaries);
     }
 
+
     @PutMapping("/{id}/title")
     public ResponseEntity<Note> updateNoteTitleById(@PathVariable long id, @RequestBody String updatedTitle) {
+        updateLinks(id,updatedTitle);
+
         return repo.findById(id)
                 .map(existingNote -> {
                     existingNote.setTitle(updatedTitle);
@@ -114,5 +117,16 @@ public class NoteController {
                     return ResponseEntity.ok(savedNote);
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private void updateLinks(long noteId, String updatedTitle){
+        String oldTitle = repo.findById(noteId).get().getTitle();
+        List<Note> notes = repo.findAllById(linkRepo.findSourceNoteIdsByTargetNoteId(noteId));
+        for (Note note : notes) {
+            String content = note.getContent();
+            String updatedContent = content.replace("[[" + oldTitle + "]]", "[[" + updatedTitle + "]]");
+            note.setContent(updatedContent);
+        }
+        repo.saveAll(notes);
     }
 }

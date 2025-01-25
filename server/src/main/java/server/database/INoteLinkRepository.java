@@ -7,6 +7,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,4 +33,7 @@ public interface INoteLinkRepository extends JpaRepository<NoteLink, Long> {
         removeAllByNoteId(updatedNote.getId());
         this.saveAll(links);
     }
+
+    @Query("SELECT nl.sourceNoteId FROM NoteLink nl WHERE nl.targetNoteId = :targetNoteId")
+    List<Long> findSourceNoteIdsByTargetNoteId(@Param("targetNoteId") Long targetNoteId);
 }
