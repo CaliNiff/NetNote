@@ -22,6 +22,7 @@ import javafx.scene.web.WebView;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 
 import java.io.File;
@@ -160,7 +161,7 @@ public class NoteOverviewCtrl implements Initializable {
             if(type.equals("tag")){
                 addSelectedTag(title);
             } else{
-                System.out.println(title);
+                openSelectedLink(title);
             }
         });
     }
@@ -266,6 +267,17 @@ public class NoteOverviewCtrl implements Initializable {
         if(tagsSelected.contains(tag)) return;
         tagsSelected.add(tag);
         refresh();
+    }
+
+    private void openSelectedLink(String noteName){
+        if(selectedNote == null) return;
+        NoteCollection coll = serverUtils.getNoteCollectionByNoteId(selectedNote.getId());
+        Note newNote = coll.getNotes().stream()
+                .filter(note -> note.getTitle().equals(noteName))
+                .toList()
+                .getFirst();
+        noteListView.getSelectionModel().select(new NoteSummary(newNote.getId(),newNote.getTitle()));
+        handleListClick();
     }
 
 
@@ -376,9 +388,7 @@ public class NoteOverviewCtrl implements Initializable {
     public void showNoteClicked(long noteId) {
         saveSelectedNoteContent();
         selectedNote = serverUtils.getNoteById(noteId);
-
         displayUtils.showNoteClicked(selectedNote);
-
     }
 
     //////////// FILES
