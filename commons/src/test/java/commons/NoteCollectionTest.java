@@ -17,6 +17,12 @@ public class NoteCollectionTest {
         noteCollection = new NoteCollection("collection",10);
         assertEquals("collection",noteCollection.getCollectionName());
         assertEquals(10,noteCollection.getId());
+
+        noteCollection = new NoteCollection();
+        assertNotNull(noteCollection);
+        assertNull(noteCollection.getNotes());
+        assertNull(noteCollection.getCollectionName());
+        assertEquals(0L,noteCollection.getId());
     }
 
     @Test
@@ -25,6 +31,11 @@ public class NoteCollectionTest {
                 List.of(new Note("title","content"),new Note()));
         assertEquals(List.of(new Note("title","content"),new Note()), noteCollection.getNotes());
         assertEquals("collection",noteCollection.getCollectionName());
+
+        noteCollection.setId(100);
+        assertEquals(100L,noteCollection.getId());
+        noteCollection.setCollectionName("anotherName");
+        assertEquals("anotherName", noteCollection.getCollectionName());
     }
 
     @Test
@@ -43,5 +54,30 @@ public class NoteCollectionTest {
         assertEquals(note2,noteCollection.getNoteById(id2));
         assertEquals(note0,noteCollection.getNoteById(id0));
         assertEquals(note1,noteCollection.getNoteById(id1));
+    }
+
+    @Test
+    void testIdentity(){
+        NoteCollection noteCollection = new NoteCollection("Name",2);
+        NoteCollection noteCollection_Same = new NoteCollection("Name", 2);
+        NoteCollection noteCollection2_DifferentId = new NoteCollection("Name", 3);
+        NoteCollection noteCollection3_DifferentName = new NoteCollection("Names", 2);
+
+        assertNotSame(noteCollection_Same,noteCollection, "They shouldn't be same");
+        assertEquals(noteCollection_Same, noteCollection, "Same id should be equal");
+        assertEquals(noteCollection_Same.hashCode(),noteCollection.hashCode());
+
+        assertEquals(noteCollection3_DifferentName, noteCollection,
+                "Same id should be same regardless of name, " +
+                        "assume there would be an error if this would ever be a case");
+        assertEquals(noteCollection3_DifferentName.hashCode(), noteCollection.hashCode());
+
+        assertNotEquals(noteCollection2_DifferentId,noteCollection, "Id different means they're different");
+        assertNotEquals(noteCollection2_DifferentId.hashCode(),noteCollection.hashCode());
+    }
+
+    @Test
+    void testToString(){
+        assertEquals("collection's name", new NoteCollection("collection's name",69).toString());
     }
 }
