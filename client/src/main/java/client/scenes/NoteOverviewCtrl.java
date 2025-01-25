@@ -162,7 +162,6 @@ public class NoteOverviewCtrl implements Initializable {
             } else{
                 System.out.println(title);
             }
-
         });
     }
 
@@ -229,6 +228,12 @@ public class NoteOverviewCtrl implements Initializable {
         tagsAvailable = tags.stream().map(Tag::getName).distinct().toList();
         tagsSelected.removeIf(tag -> !tagsAvailable.contains(tag));
         generateTagDropdowns();
+    }
+
+    public boolean linkExists(String link){
+        if(serverUtils == null) return false;
+        NoteCollection coll = serverUtils.getNoteCollectionByNoteId(selectedNote.getId());
+        return coll.getNotes().stream().map(Note::getTitle).toList().contains(link);
     }
 
     public void handleContentChange(){

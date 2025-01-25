@@ -38,8 +38,6 @@ public class Note {
     @OneToMany(fetch = FetchType.EAGER, cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
     private List<EmbeddedFile> attachedFiles;
 
-
-
     @SuppressWarnings("unused")
     public Note() {
         // for object mapper

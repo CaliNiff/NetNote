@@ -60,7 +60,6 @@ public class DisplayUtils {
         // Make sure to refresh UI and load other necessary configurations
         noteOverviewCtrl.refresh();
         MarkdownParser.loadCss(markdownPreview, ConfigUtils.readCss());
-        MarkdownParser.setOverviewCtrl(noteOverviewCtrl);
         noteListView.setStyle("-fx-font-family: System; -fx-font-size: 20px;");
     }
 }
