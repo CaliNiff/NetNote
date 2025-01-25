@@ -116,9 +116,15 @@ public class CollectionUtils {
         collectionChanger.setItems(FXCollections.observableList(
                 serverUtils.getAllCollections().stream().map(c -> c.getCollectionName()).toList()));
         Note selectedNote = noteOverviewCtrl.getSelectedNote();
-        if (selectedNote != null) {
-            collectionChanger.getSelectionModel().select(
-                    serverUtils.getNoteCollectionByNoteId(selectedNote.getId()).getCollectionName());
+        try {
+            if (selectedNote != null) {
+                collectionChanger.getSelectionModel().select(
+                        serverUtils.getNoteCollectionByNoteId(selectedNote.getId()).getCollectionName());
+            }
+        } catch (Exception e) {
+            //TODO
+            // This still throws errors on the server because the Note Class' getCollection() method
+            // always returns null, i dont know what to do about that
         }
     }
 }
