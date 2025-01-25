@@ -3,6 +3,7 @@ image: maven:3.9.9-amazoncorretto-23
 stages:
   - build
   - test
+  - code_quality
 
 test:
     image: maven:3.9.9-amazoncorretto-23
@@ -22,6 +23,16 @@ build:
   artifacts:
     paths:
       - target/
+checkstyle:
+    image: maven:3.9.9-amazoncorretto-23
+    stage: code_quality
+    script:
+      - mvn checkstyle:check
+    artifacts:
+      when: always
+      paths:
+        - target/checkstyle-result.xml
+    allow_failure: true
 
 
 
