@@ -17,6 +17,14 @@ public class NoteSummary {
         this.id = id;
         this.title = title;
     }
+    /**
+     * create a note summary using the contents of a note (i.e. id and title)
+     * @param note the note in question
+     */
+    public NoteSummary(Note note) {
+        this.id = note.getId();
+        this.title = note.getTitle();
+    }
 
     /**
      * get the note's id
