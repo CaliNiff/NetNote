@@ -39,19 +39,12 @@ public class NoteOverviewCtrl implements Initializable {
     private final HandleUtils handleUtils;
     private final CollectionUtils collectionUtils;
 
-
     private long mainCollectionId;
 
     private Note selectedNote;
     private long selectedCollectionId;
     private String defaultCollectionName;
     private static final Preferences preferences = Preferences.userNodeForPackage(NoteOverviewCtrl.class);
-
-
-    private static final String LAST_OPENED_COLLECTION_KEY = "lastOpenedCollectionId";
-    private static final String LAST_OPENED_NOTE_KEY = "lastOpenedNoteId";
-    private long lastOpenedCollectionId = -1; // Default to -1 or an invalid ID
-    private long lastOpenedNoteId = -1;       // Default to -1 or an invalid ID
 
     private int charCountSinceUpdate = 0;
     @FXML
@@ -80,6 +73,8 @@ public class NoteOverviewCtrl implements Initializable {
     private Button addFileButton;
     @FXML
     private ChoiceBox<String> collectionSelector;
+    @FXML
+    private ChoiceBox<String> collectionChanger;
     private ObservableList<String> collectionNames;
 
     @FXML
@@ -117,39 +112,9 @@ public class NoteOverviewCtrl implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
 
-        // Retrieve the last opened collection and note IDs from preferences
-        lastOpenedCollectionId = preferences.getLong(LAST_OPENED_COLLECTION_KEY, -1);
-        lastOpenedNoteId = preferences.getLong(LAST_OPENED_NOTE_KEY, -1);
         defaultCollectionName = preferences.get("defaultCollectionName", "<default>");
 
-        // Set up collections first
         setupCollections();
-
-        // Check if the last opened collection ID is valid
-        if (lastOpenedCollectionId != -1) {
-            if (lastOpenedCollectionId == -2) {
-                // If the last opened collection is "<view all>", select the "view all" option
-                collectionSelector.getSelectionModel().select("<view all>");
-                System.out.println("Restoring to 'View All' collection.");
-            } else {
-                // If it's a valid collection ID, select the collection by name
-                NoteCollection lastOpenedCollection = serverUtils.getNoteCollectionById(lastOpenedCollectionId);
-                if (lastOpenedCollection != null) {
-                    collectionSelector.getSelectionModel().select(lastOpenedCollection.getCollectionName());
-                    System.out.println("Restoring to collection: " + lastOpenedCollection.getCollectionName());
-                } else {
-                    // If the collection doesn't exist (maybe deleted or invalid), select "<view all>"
-                    collectionSelector.getSelectionModel().select("<view all>");
-                    preferences.putLong(LAST_OPENED_COLLECTION_KEY, -1);  // Clear the invalid ID
-                    System.out.println("Invalid collection, restoring to 'View All'.");
-                }
-            }
-            refresh();
-        } else {
-            // If no valid collection was stored, select "<view all>" as the default
-            collectionSelector.getSelectionModel().select("<view all>");
-            System.out.println("No valid collection stored, selecting 'View All'.");
-        }
 
         displayUtils.initializeUI(noteListView, markdownPreview);
     }
@@ -471,6 +436,25 @@ public class NoteOverviewCtrl implements Initializable {
         return fileUtils;
     }
 
+    public ChoiceBox<String> getCollectionSelector() {
+        return collectionSelector;
+    }
+
+    public ChoiceBox<String> getCollectionChanger() {
+        return collectionChanger;
+    }
+
+    public ObservableList<String> getCollectionNames() {
+        return collectionNames;
+    }
+
+    public CheckBox getCheckAllCollections() {
+        return checkAllCollections;
+    }
+
+    public TextField getSearchBar() {
+        return searchBar;
+    }
 
     //////////// SETTERS
 
@@ -484,21 +468,5 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void setSelectedNote(Note selectedNote){
         this.selectedNote = selectedNote;
-    }
-
-    public ChoiceBox<String> getCollectionSelector() {
-        return collectionSelector;
-    }
-
-    public ObservableList<String> getCollectionNames() {
-        return collectionNames;
-    }
-
-    public CheckBox getCheckAllCollections() {
-        return checkAllCollections;
-    }
-
-    public TextField getSearchBar() {
-        return searchBar;
     }
 }
