@@ -149,23 +149,33 @@
             </VBox>
             <VBox prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: #8ec9eb;">
                <children>
-                  <HBox prefHeight="41.0" prefWidth="392.0" style="-fx-background-color: #8ec9eb;">
+                  <HBox alignment="TOP_CENTER" prefHeight="41.0" prefWidth="392.0" style="-fx-background-color: #8ec9eb;">
                      <children>
-                        <Label fx:id="noteTitleField" text="Placeholder title">
-                           <font>
-                              <Font name="Century Gothic Italic" size="30.0" />
-                           </font>
-                           <opaqueInsets>
-                              <Insets />
-                           </opaqueInsets>
-                           <padding>
-                              <Insets left="10.0" right="20.0" />
-                           </padding>
-                        </Label>
-                        <Button fx:id="editButton" mnemonicParsing="false" onAction="#edit" prefHeight="31.0" prefWidth="47.0" text="Edit">
-                           <font>
-                              <Font size="15.0" />
-                           </font></Button>
+                        <HBox prefHeight="100.0" prefWidth="200.0" HBox.hgrow="ALWAYS">
+                           <children>
+                              <Label fx:id="noteTitleField" text="Placeholder title">
+                                 <font>
+                                    <Font name="Century Gothic Italic" size="30.0" />
+                                 </font>
+                                 <opaqueInsets>
+                                    <Insets />
+                                 </opaqueInsets>
+                                 <padding>
+                                    <Insets left="10.0" right="20.0" />
+                                 </padding>
+                              </Label>
+                              <Button fx:id="editButton" mnemonicParsing="false" onAction="#edit" prefHeight="31.0" prefWidth="47.0" text="Edit">
+                                 <font>
+                                    <Font size="15.0" />
+                                 </font>
+                              </Button>
+                           </children>
+                        </HBox>
+                        <ChoiceBox fx:id="collectionChanger" prefWidth="150.0" HBox.hgrow="ALWAYS">
+                           <HBox.margin>
+                              <Insets left="20.0" right="20.0" />
+                           </HBox.margin>
+                        </ChoiceBox>
                      </children>
                      <VBox.margin>
                         <Insets top="10.0" />
