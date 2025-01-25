@@ -22,7 +22,6 @@ import javafx.scene.web.WebView;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 
 
 import java.io.File;
@@ -132,7 +131,11 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     private void setupCollections(){
-        collectionUtils.setupCollections(defaultCollectionName, collectionNames, collectionSelector, collectionChanger, markdownPreview);
+        collectionUtils.setupCollections(defaultCollectionName,
+                collectionNames,
+                collectionSelector,
+                collectionChanger,
+                markdownPreview);
         noteListView.sceneProperty().addListener((_, _, newScene) -> {
             if (newScene != null) {
                 newScene.setOnKeyPressed(this::handleKeyPress);

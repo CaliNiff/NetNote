@@ -1,7 +1,6 @@
 package client.scenes;
 
 import client.utils.AlertUtils;
-import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import commons.Note;
 import jakarta.inject.Inject;

@@ -6,9 +6,6 @@ import org.springframework.web.bind.annotation.*;
 import server.database.INoteCollectionRepository;
 import server.database.INoteRepository;
 import server.database.INoteLinkRepository;
-
-
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -19,7 +16,9 @@ public class NoteController {
     private final INoteCollectionRepository colRepo;
     private final INoteLinkRepository linkRepo;
 
-    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository, INoteLinkRepository linkRepo) {
+    public NoteController(INoteRepository repo,
+                          INoteCollectionRepository collectionRepository,
+                          INoteLinkRepository linkRepo) {
         this.repo = repo;
         this.colRepo = collectionRepository;
         this.linkRepo = linkRepo;

@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import server.database.INoteCollectionRepository;
-import server.database.INoteLinkRepository;
 
 import java.util.List;
 

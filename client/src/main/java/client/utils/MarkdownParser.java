@@ -1,8 +1,6 @@
 package client.utils;
 
 import client.scenes.NoteOverviewCtrl;
-import com.google.inject.Inject;
-import commons.NoteCollection;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import org.commonmark.parser.Parser;
