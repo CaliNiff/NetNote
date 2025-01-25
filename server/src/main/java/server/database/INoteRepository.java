@@ -14,6 +14,6 @@ public interface INoteRepository extends JpaRepository<Note, Long> {
             "FROM Note n " +
             "WHERE n.noteCollection.id = :collectionId")
     List<NoteSummary> getNoteSummariesOfCollection(@Param("collectionId") Long collectionId);
-    @Query("SELECT t.name FROM Tag t WHERE t.noteId = :noteId")
-    List<String> findTagsByNoteId(@Param("noteId") long noteId);
+    @Query("SELECT n.noteCollection.id FROM Note n WHERE n.id = :noteId")
+    long getCollectionId(@Param("noteId") long noteId);
 }

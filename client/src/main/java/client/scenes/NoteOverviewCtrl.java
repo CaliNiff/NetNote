@@ -8,7 +8,6 @@ import client.utils.misc.*;
 import com.google.inject.Inject;
 import commons.*;
 import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -23,14 +22,11 @@ import javafx.scene.web.WebView;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import org.yaml.snakeyaml.error.Mark;
 
 
 import java.io.File;
 import java.net.URL;
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
@@ -156,6 +152,18 @@ public class NoteOverviewCtrl implements Initializable {
         }
 
         displayUtils.initializeUI(noteListView, markdownPreview);
+        MarkdownParser.setOverviewCtrl(this);
+        markdownPreview.getEngine().setOnAlert(event -> {
+            String[] message = event.getData().split(":");
+            String type = message[0];
+            String title = message[1];
+            if(type.equals("tag")){
+                addSelectedTag(title);
+            } else{
+                System.out.println(title);
+            }
+
+        });
     }
 
     private void setupCollections(){
@@ -164,11 +172,6 @@ public class NoteOverviewCtrl implements Initializable {
             if (newScene != null) {
                 newScene.setOnKeyPressed(this::handleKeyPress);
             }
-        });
-        MarkdownParser.setOverviewCtrl(this);
-        markdownPreview.getEngine().setOnAlert(event -> {
-            String message = event.getData();
-            addSelectedTag(message);
         });
     }
 
@@ -218,7 +221,6 @@ public class NoteOverviewCtrl implements Initializable {
         List<Tag> tags = new ArrayList<>();
         for(NoteSummary sum : noteListView.getItems()){
             Note note = serverUtils.getNoteById(sum.getId());
-            note.setTags(MarkdownParser.getNoteTags(note.getContent()));
             for(String tag : note.getTags()){
                 tags.add(new Tag(tag, note.getId()));
             }
@@ -304,12 +306,6 @@ public class NoteOverviewCtrl implements Initializable {
         refresh();
     }
 
-    public void setNoteTags(List<String> tags){
-        if(selectedNote != null){
-            selectedNote.setTags(tags);
-        }
-    }
-
     //////////// NOTES
 
 
@@ -345,7 +341,6 @@ public class NoteOverviewCtrl implements Initializable {
             List<Note> filteredNotes = new ArrayList<>();
             for (NoteSummary summary : summaries) {
                 Note note = serverUtils.getNoteById(summary.getId());
-                note.setTags(MarkdownParser.getNoteTags(note.getContent()));
                 if (noteContainsAllSelectedTags(note)) {
                     filteredNotes.add(note);
                 }

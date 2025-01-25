@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import server.database.INoteCollectionRepository;
-import server.database.ITagRepository;
+import server.database.INoteLinkRepository;
 
 import java.util.List;
 
@@ -21,11 +21,9 @@ import java.util.List;
 public class NoteCollectionController {
 
     private final INoteCollectionRepository repo;
-    private final ITagRepository tagRepo;
 
-    public NoteCollectionController(INoteCollectionRepository repo, ITagRepository tagRepo) {
+    public NoteCollectionController(INoteCollectionRepository repo) {
         this.repo = repo;
-        this.tagRepo = tagRepo;
     }
 
     @GetMapping()

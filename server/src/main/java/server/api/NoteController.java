@@ -5,9 +5,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.INoteCollectionRepository;
 import server.database.INoteRepository;
-import server.database.ITagRepository;
+import server.database.INoteLinkRepository;
 
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -16,13 +17,12 @@ import java.util.List;
 public class NoteController {
     private final INoteRepository repo;
     private final INoteCollectionRepository colRepo;
-    private final ITagRepository tagRepo;
+    private final INoteLinkRepository linkRepo;
 
-    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository,
-                          ITagRepository tagRepo) {
+    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository, INoteLinkRepository linkRepo) {
         this.repo = repo;
         this.colRepo = collectionRepository;
-        this.tagRepo = tagRepo;
+        this.linkRepo = linkRepo;
     }
 
     @GetMapping("/summaries")
@@ -35,10 +35,6 @@ public class NoteController {
     @GetMapping("/{id}")
     public Note getNoteById(@PathVariable long id){
         Note note = repo.findById(id).orElse(null);
-        if(note != null){
-            note.setTags(tagRepo.findAllByNoteId(note.getId()));
-        }
-
         return note;
     }
 
@@ -72,6 +68,9 @@ public class NoteController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Note> updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
+        NoteCollection coll = colRepo.findById(repo.getCollectionId(updatedNote.getId())).stream().toList().getFirst();
+        linkRepo.updateNoteLinks(updatedNote,coll);
+
         return repo.findById(id)
                 .map(existingNote -> {
                     existingNote.setTitle(updatedNote.getTitle());

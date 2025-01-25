@@ -27,21 +27,11 @@ public class MarkdownParser {
     }
 
     public static String parseOutTagsAndLinks(String s){
-        overviewCtrl.setNoteTags(getNoteTags(s));
-        return s.replaceAll("#(\\w+)", "<a href=\"/tags/$1\" class=\"tag\" onclick=\"alert('$1')\">#$1</a>");
+        s = s.replaceAll("#(\\w+)", "<a href=\"/tags/$1\" class=\"tag\" onclick=\"alert('tag:$1')\">#$1</a>");
+        s = s.replaceAll("\\[\\[(.*?)\\]\\]", "<a href=\"/notes/$1\" class=\"note-link\" onclick=\"alert('link:$1')\">$1</a>");
+        return s;
     }
 
-    public static List<String> getNoteTags(String s){
-        List<String> tags = new ArrayList<>();
-
-        Pattern pattern = Pattern.compile("#(\\w+)");
-        Matcher matcher = pattern.matcher(s);
-
-        while (matcher.find()) {
-            tags.add(matcher.group(1));
-        }
-        return tags;
-    }
 
     public static void displayMarkdownPreview(WebView markdownPreview, String text) {
         String htmlText = MarkdownParser.parse(text);

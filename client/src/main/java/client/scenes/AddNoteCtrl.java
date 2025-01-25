@@ -122,7 +122,6 @@ public class AddNoteCtrl {
             alertUtils.duplicateTitleError();
             return;
         }
-        newNote.setTags(MarkdownParser.getNoteTags(newNote.getContent()));
         long id = serverUtils.addNote(newNote, collectionId).getId();
         mainCtrl.closeAddNote(id);
         mainCtrl.refreshOverview();
