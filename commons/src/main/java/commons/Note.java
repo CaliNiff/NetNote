@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
@@ -31,21 +33,9 @@ public class Note {
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
 
-    private List<String> tags;
-
-    public List<String> getTags() {
-        return tags;
-    }
-
-    public void setTags(List<String> tags) {
-        this.tags = tags;
-    }
-
     // Contains our attached files
     @OneToMany(fetch = FetchType.EAGER, cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
     private List<EmbeddedFile> attachedFiles;
-
-
 
     @SuppressWarnings("unused")
     public Note() {
@@ -204,5 +194,30 @@ public class Note {
     @Override
     public String toString() {
         return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
+    }
+
+    public List<String> getNoteLinks() {
+        List<String> links = new ArrayList<>();
+        if(content == null) return links;
+        Pattern pattern = Pattern.compile("\\[\\[(.*?)\\]\\]");
+        Matcher matcher = pattern.matcher(this.content);
+
+        while (matcher.find()) {
+            links.add(matcher.group(1));
+        }
+
+        return links;
+    }
+
+    public List<String> getTags(){
+        List<String> tags = new ArrayList<>();
+        if(this.content == null) return tags;
+        Pattern pattern = Pattern.compile("#(\\w+)");
+        Matcher matcher = pattern.matcher(this.content);
+
+        while (matcher.find()) {
+            tags.add(matcher.group(1));
+        }
+        return tags;
     }
 }

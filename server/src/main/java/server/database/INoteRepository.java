@@ -8,10 +8,12 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+//made with the help of generative AI
 public interface INoteRepository extends JpaRepository<Note, Long> {
     @Query("SELECT new commons.NoteSummary(n.id, n.title) " +
             "FROM Note n " +
             "WHERE n.noteCollection.id = :collectionId")
     List<NoteSummary> getNoteSummariesOfCollection(@Param("collectionId") Long collectionId);
-    //made with the help of generative AI
+    @Query("SELECT n.noteCollection.id FROM Note n WHERE n.id = :noteId")
+    long getCollectionId(@Param("noteId") long noteId);
 }

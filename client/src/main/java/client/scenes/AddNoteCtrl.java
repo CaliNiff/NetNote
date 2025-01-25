@@ -121,7 +121,6 @@ public class AddNoteCtrl {
             alertUtils.duplicateTitleError();
             return;
         }
-
         long id = serverUtils.addNote(newNote, collectionId).getId();
         mainCtrl.closeAddNote(id);
         mainCtrl.refreshOverview();

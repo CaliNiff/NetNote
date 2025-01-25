@@ -5,9 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import server.database.INoteCollectionRepository;
 import server.database.INoteRepository;
-import server.database.ITagRepository;
-
-
+import server.database.INoteLinkRepository;
 import java.util.List;
 
 
@@ -16,13 +14,14 @@ import java.util.List;
 public class NoteController {
     private final INoteRepository repo;
     private final INoteCollectionRepository colRepo;
-    private final ITagRepository tagRepo;
+    private final INoteLinkRepository linkRepo;
 
-    public NoteController(INoteRepository repo, INoteCollectionRepository collectionRepository,
-                          ITagRepository tagRepo) {
+    public NoteController(INoteRepository repo,
+                          INoteCollectionRepository collectionRepository,
+                          INoteLinkRepository linkRepo) {
         this.repo = repo;
         this.colRepo = collectionRepository;
-        this.tagRepo = tagRepo;
+        this.linkRepo = linkRepo;
     }
 
     @GetMapping("/summaries")
@@ -34,7 +33,8 @@ public class NoteController {
 
     @GetMapping("/{id}")
     public Note getNoteById(@PathVariable long id){
-        return repo.findById(id).orElse(null);
+        Note note = repo.findById(id).orElse(null);
+        return note;
     }
 
     @GetMapping("/col/{id}")
@@ -81,18 +81,8 @@ public class NoteController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Note> updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
-        if(tagRepo != null){
-            var tags = tagRepo.findAll();
-            tags = tags.stream().filter(tag -> tag.getNoteId() == updatedNote.getId()).toList();
-            tagRepo.deleteAll(tags);
-            if(updatedNote.getTags() != null){
-                for(String tag : updatedNote.getTags()){
-                    tagRepo.save(new Tag(tag, updatedNote.getId()));
-                }
-            }
-        }
-
-
+        NoteCollection coll = colRepo.findById(repo.getCollectionId(updatedNote.getId())).stream().toList().getFirst();
+        linkRepo.updateNoteLinks(updatedNote,coll);
 
         return repo.findById(id)
                 .map(existingNote -> {
@@ -128,8 +118,10 @@ public class NoteController {
         return ResponseEntity.ok(summaries);
     }
 
+
     @PutMapping("/{id}/title")
     public ResponseEntity<Note> updateNoteTitleById(@PathVariable long id, @RequestBody String updatedTitle) {
+        if(linkRepo != null) updateLinks(id,updatedTitle);
         return repo.findById(id)
                 .map(existingNote -> {
                     existingNote.setTitle(updatedTitle);
@@ -137,5 +129,16 @@ public class NoteController {
                     return ResponseEntity.ok(savedNote);
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private void updateLinks(long noteId, String updatedTitle){
+        String oldTitle = repo.findById(noteId).get().getTitle();
+        List<Note> notes = repo.findAllById(linkRepo.findSourceNoteIdsByTargetNoteId(noteId));
+        for (Note note : notes) {
+            String content = note.getContent();
+            String updatedContent = content.replace("[[" + oldTitle + "]]", "[[" + updatedTitle + "]]");
+            note.setContent(updatedContent);
+        }
+        repo.saveAll(notes);
     }
 }
