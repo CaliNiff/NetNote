@@ -30,34 +30,31 @@ public class CollectionUtils {
         displayUtils = new DisplayUtils(noteOverviewCtrl);
     }
 
-    public void setupCollections(String defaultCollectionName, ChoiceBox<String> collectionSelector,
-                                 ObservableList<String> collectionNames, WebView markdownPreview) {
+    public void setupCollections(String defaultCollectionName, ObservableList<String> collectionNames,
+                                 ChoiceBox<String> collectionSelector, ChoiceBox<String> collectionChanger,
+                                 WebView markdownPreview) {
+        collectionSelector.setOnAction(this.noteOverviewCtrl::handleCollectionSelect);
+        collectionChanger.setOnAction(this.noteOverviewCtrl::handleCollectionChange);
+
         List<NoteCollection> allCol = serverUtils.getAllCollections();
         if(allCol.isEmpty()){
             noteOverviewCtrl.setMainCollectionId(serverUtils.createCollection(defaultCollectionName));
         } else {
             noteOverviewCtrl.setMainCollectionId(allCol.getFirst().getId());
         }
-        collectionSelector.setOnAction(this.noteOverviewCtrl::handleCollectionSelect);
-        List<NoteCollection> allCollections = serverUtils.getAllCollections();
-        // Check if collections exist in the database
-        if (allCollections.isEmpty()) {
-            noteOverviewCtrl.setSelectedCollectionId(serverUtils.createCollection("Your First Collection!"));
-            Note hardCodedTestNote = serverUtils.addNote(new Note("Welcome to NetNote!",
-                            "You can begin by creating a new note by pressing \"Add Note\" in the bottom left!"),
-                    noteOverviewCtrl.getSelectedCollectionId());
-            displayUtils.displayNoteContent(hardCodedTestNote.getContent());
-            displayUtils.displayNoteTitle(hardCodedTestNote.getTitle());
-        } else {
-            noteOverviewCtrl.setSelectedCollectionId(allCollections.getFirst().getId());
-        }
 
-        collectionNames.addAll(allCollections.stream()
+        allCol = serverUtils.getAllCollections();
+        noteOverviewCtrl.setSelectedCollectionId(allCol.getFirst().getId());
+
+        collectionNames.addAll(allCol.stream()
                 .filter(collection -> collection.getCollectionName() != null
                         && !collection.getCollectionName().isEmpty())
                 .map(NoteCollection::getCollectionName)
                 .toList()
         );
+        ObservableList<String> collections = FXCollections.observableList(collectionNames.stream().toList());
+        // ^ feel free to change if there ia a better way to copy an observableList without linking them together
+        collectionChanger.setItems(collections);
         collectionNames.add("<View All>");
         collectionNames.add("<Edit Collections>");
         collectionSelector.setItems(collectionNames);
@@ -112,5 +109,22 @@ public class CollectionUtils {
             noteOverviewCtrl.getCollectionSelector().getSelectionModel().select(
                     serverUtils.getNoteCollectionById(noteOverviewCtrl.getSelectedCollectionId()).getCollectionName());
         } else { noteOverviewCtrl.getCollectionSelector().getSelectionModel().select("<View All>"); }
+        refreshCollectionChanger(noteOverviewCtrl.getCollectionChanger());
+    }
+
+    public void refreshCollectionChanger(ChoiceBox<String> collectionChanger) {
+        collectionChanger.setItems(FXCollections.observableList(
+                serverUtils.getAllCollections().stream().map(c -> c.getCollectionName()).toList()));
+        Note selectedNote = noteOverviewCtrl.getSelectedNote();
+        try {
+            if (selectedNote != null) {
+                collectionChanger.getSelectionModel().select(
+                        serverUtils.getNoteCollectionByNoteId(selectedNote.getId()).getCollectionName());
+            }
+        } catch (Exception e) {
+            //TODO
+            // This still throws errors on the server because the Note Class' getCollection() method
+            // always returns null, i dont know what to do about that
+        }
     }
 }

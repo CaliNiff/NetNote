@@ -65,6 +65,20 @@ public class NoteController {
         return ResponseEntity.created(null).body(savedNote);
     }
 
+    @PutMapping("/{noteId}/changeCollection")
+    public ResponseEntity<Note> updateNoteCollection(@PathVariable long noteId, @RequestBody long collectionId) {
+        if (!colRepo.existsById(collectionId) || !repo.existsById(noteId)) {
+            return ResponseEntity.notFound().build();
+        }
+        return repo.findById(noteId)
+                .map(existingNote -> {
+                    existingNote.setNoteCollection(colRepo.getReferenceById(collectionId));
+                    Note savedNote = repo.save(existingNote);
+                    return ResponseEntity.ok(savedNote);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Note> updateNoteById(@PathVariable long id, @RequestBody Note updatedNote){
         if(tagRepo != null){
