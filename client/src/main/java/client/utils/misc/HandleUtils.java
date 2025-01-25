@@ -2,18 +2,10 @@ package client.utils.misc;
 
 import client.scenes.NoteOverviewCtrl;
 import client.utils.FileUtils;
-import commons.EmbeddedFile;
-import commons.Note;
 import commons.NoteSummary;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
 
 public class HandleUtils {
     private NoteOverviewCtrl noteOverviewCtrl;

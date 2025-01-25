@@ -20,7 +20,8 @@ public class DynamicResourceResolver implements ResourceResolver {
     private final String staticDir = "src/main/resources/static/";
 
     @Override
-    public Resource resolveResource(HttpServletRequest request, String requestPath, List<? extends Resource> locations, ResourceResolverChain chain) {
+    public Resource resolveResource(HttpServletRequest request, String requestPath,
+                                    List<? extends Resource> locations, ResourceResolverChain chain) {
         try {
             Path filePath = Paths.get(staticDir, requestPath);
             return new UrlResource(filePath.toUri());
