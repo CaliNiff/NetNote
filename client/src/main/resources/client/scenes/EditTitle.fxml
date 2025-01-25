@@ -10,7 +10,7 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="200.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.EditTitleCtrl">
     <center>
-        <VBox alignment="CENTER" prefHeight="150.0" prefWidth="400.0" spacing="10.0" style="-fx-background-color: #2b93cc;" BorderPane.alignment="CENTER">
+        <VBox alignment="CENTER" prefHeight="150.0" prefWidth="400.0" spacing="10.0" style="-fx-background-color: #8ec9eb;" BorderPane.alignment="CENTER">
             <children>
                 <Label text="Edit Title">
                <font>
@@ -24,7 +24,7 @@
         </VBox>
     </center>
     <bottom>
-        <HBox alignment="CENTER" prefHeight="50.0" prefWidth="400.0" spacing="20.0" style="-fx-background-color: #2b93cc;" BorderPane.alignment="CENTER">
+        <HBox alignment="CENTER" prefHeight="50.0" prefWidth="400.0" spacing="20.0" style="-fx-background-color: #8ec9eb;" BorderPane.alignment="CENTER">
             <children>
                 <Button fx:id="cancelBtn" alignment="CENTER" mnemonicParsing="false" onAction="#cancel" text="Cancel" />
                 <Button alignment="CENTER" mnemonicParsing="false" onAction="#edit" text="Edit" />

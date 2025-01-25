@@ -2,7 +2,6 @@ package client.utils;
 
 import commons.NoteCollection;
 import commons.NoteSummary;
-import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.StageStyle;
@@ -99,7 +98,7 @@ public class AlertUtils {
 
     public void duplicateTitleError() {
         showErrorAlert("Title already exists",
-                "The selected title already exists in the collection. Please choose a valid collection.");
+                "The selected title already exists in the collection.\nPlease choose another title.");
     }
 
     public void blacklistedCollectionName() {
