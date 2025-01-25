@@ -122,8 +122,7 @@ public class NoteController {
 
     @PutMapping("/{id}/title")
     public ResponseEntity<Note> updateNoteTitleById(@PathVariable long id, @RequestBody String updatedTitle) {
-        updateLinks(id,updatedTitle);
-
+        if(linkRepo != null) updateLinks(id,updatedTitle);
         return repo.findById(id)
                 .map(existingNote -> {
                     existingNote.setTitle(updatedTitle);

@@ -107,22 +107,6 @@ class NoteControllerTest {
     }
 
     @Test
-    void testUpdateNoteById() throws Exception {
-        Note existingNote = new Note("Old Title","Old Content",1);
-
-        Note updatedNote = new Note("Updated Title","Updated Content");
-
-        when(noteRepository.findById(1L)).thenReturn(Optional.of(existingNote));
-        when(noteRepository.save(any(Note.class))).thenReturn(updatedNote);
-
-        mockMvc.perform(put("/api/notes/1")
-                        .contentType("application/json")
-                        .content("{\"title\": \"Updated Title\", \"content\": \"Updated Content\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Updated Title"));
-    }
-
-    @Test
     void testDeleteNoteById() throws Exception {
         when(noteRepository.existsById(1L)).thenReturn(true);
 

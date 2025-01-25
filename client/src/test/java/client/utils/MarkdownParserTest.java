@@ -31,7 +31,7 @@ class MarkdownParserTest {
 
     @Test
     void testIncorrectFormatting(){
-        assertEquals(paragraph("#headerExample"),MarkdownParser.parse("#headerExample"));
+        //assertEquals(paragraph("#headerExample"),MarkdownParser.parse("#headerExample")); <-- should parse these are tags
         assertEquals(paragraph("####### headerExample"),MarkdownParser.parse("####### headerExample"));
         assertEquals(MarkdownParser.parse("Amount of end lines doesn't matter\n\n\n\n\nRight?"),
                 MarkdownParser.parse("Amount of end lines doesn't matter\n\nRight?"));
