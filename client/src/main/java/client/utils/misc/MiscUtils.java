@@ -5,10 +5,11 @@ import client.scenes.NoteOverviewCtrl;
 import client.scenes.SearchCtrl;
 import client.utils.AlertUtils;
 import client.utils.FileUtils;
-
+import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import commons.*;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -16,8 +17,11 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import javafx.scene.web.WebView;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class MiscUtils {
@@ -44,18 +48,16 @@ public class MiscUtils {
             fileUtils.deleteNoteFiles(noteOverviewCtrl.getSelectedNote());
             serverUtils.deleteNote(selectedNote.getId());
             noteOverviewCtrl.refresh();
-            noteOverviewCtrl.setSelectedNote(null);
             displayUtils.showWelcomeMessage();
         });
     }
 
-    public void checkingAllCollections() {
-        boolean selected = noteOverviewCtrl.getCheckAllCollections().isSelected() ||
-                noteOverviewCtrl.getSelectedCollectionId() == 0;
+    public void checkingAllCollections(boolean selected, TextField searchBar) {
         if (selected)
-            noteOverviewCtrl.getSearchBar().setPromptText("Search for notes across all collections...");
+            searchBar.setPromptText("Search for notes across all collections...");
         else
-            noteOverviewCtrl.getSearchBar().setPromptText("Search for notes inside this collection...");
+            searchBar.setPromptText("Search for notes inside this collection...");
+        noteOverviewCtrl.startSearch();
     }
 
     public void search(boolean matchCase, boolean matchWholeWord, boolean checkAllCollections,
