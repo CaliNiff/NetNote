@@ -45,11 +45,8 @@ public class SearchCtrl {
             int matches = searchUtils.search(note.getTitle(), searchBar) +
                     searchUtils.search(note.getContent(), searchBar);
             if (matches > 0) {
-                String title = note.getTitle();
-                note.setTitle(note.getTitle() + " (" + matches + " found)");
-                NoteSummary noteSummary = new NoteSummary(note);
-                note.setTitle(title);
-                searchList.add(noteSummary);
+                NoteSummary noteSummaryToAdd = new NoteSummary(note.getId(),note.getTitle() + " (" + matches + " found)");
+                searchList.add(noteSummaryToAdd);
             }
         }
     }
