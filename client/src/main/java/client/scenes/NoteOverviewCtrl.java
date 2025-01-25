@@ -120,7 +120,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     private void setupCollections(){
-        collectionUtils.setupCollections(defaultCollectionName, collectionSelector, collectionNames, markdownPreview);
+        collectionUtils.setupCollections(defaultCollectionName, collectionNames, collectionSelector, collectionChanger, markdownPreview);
         noteListView.sceneProperty().addListener((_, _, newScene) -> {
             if (newScene != null) {
                 newScene.setOnKeyPressed(this::handleKeyPress);
@@ -160,6 +160,23 @@ public class NoteOverviewCtrl implements Initializable {
     public void handleCollectionSelect(ActionEvent event) {
         refresh();
     }
+
+    public void handleCollectionChange(ActionEvent event) {
+        String selectedCollection= collectionSelector.getSelectionModel().getSelectedItem();
+        String targetCollection = collectionChanger.getSelectionModel().getSelectedItem();
+        if (getSelectedNote() == null || targetCollection == null || selectedCollection.equals(targetCollection)) {
+            return;
+        }
+        serverUtils.updateNoteCollection(getSelectedNote().getId(),
+                serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
+        refresh();
+        if (selectedCollection.equals("<View All>")) {
+            return;
+        }
+        collectionSelector.getSelectionModel().select(targetCollection);
+        refresh();
+    }
+
 
     /**
      * NOTE LIST BUTTONS
@@ -327,16 +344,16 @@ public class NoteOverviewCtrl implements Initializable {
     public void handleListClick() {
         NoteSummary selectedItem = noteListView.getSelectionModel().getSelectedItem();
         if (selectedItem != null){
+            setSelectedNote(serverUtils.getNoteById(selectedItem.getId()));
             showNoteClicked(selectedItem.getId());
         }
     }
 
     public void showNoteClicked(long noteId) {
         saveSelectedNoteContent();
+        collectionChanger.getSelectionModel().select(serverUtils.getNoteCollectionByNoteId(noteId).getCollectionName());
         selectedNote = serverUtils.getNoteById(noteId);
-
         displayUtils.showNoteClicked(selectedNote);
-
     }
 
     //////////// FILES
