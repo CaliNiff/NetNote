@@ -204,7 +204,7 @@ public class NoteOverviewCtrl implements Initializable {
         collectionUtils.refreshCollections();
         collectionUtils.refreshCollectionChanger();
         miscUtils.checkingAllCollections();
-        startSearch();
+        searchBar.setText("");
     }
 
     private void refreshTags(){
@@ -441,8 +441,7 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void startSearch() {
         if (searchBar.getCharacters().toString().isEmpty()) {
-            collectionUtils.refreshCollections();
-            collectionUtils.refreshCollectionChanger();
+            refresh();
         } else
             miscUtils.search(matchCase.isSelected(),matchWholeWord.isSelected(), checkAllCollections.isSelected(),
                     selectedCollectionId, searchBar.getCharacters().toString());

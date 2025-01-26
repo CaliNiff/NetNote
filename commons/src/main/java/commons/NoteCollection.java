@@ -9,7 +9,7 @@ import java.util.Objects;
 
 
 @Entity
-public class NoteCollection {
+public class  NoteCollection {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
