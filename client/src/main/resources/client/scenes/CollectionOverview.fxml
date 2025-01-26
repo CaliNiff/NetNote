@@ -106,7 +106,7 @@
                   </VBox>
                   <HBox alignment="CENTER" prefHeight="99.0" prefWidth="108.0">
                      <children>
-                        <Button contentDisplay="CENTER" mnemonicParsing="false" onAction="#makeDefault" text="Make Default">
+                        <Button fx:id="makeDefaultButton" contentDisplay="CENTER" mnemonicParsing="false" onAction="#makeDefault" text="Make Default">
                            <HBox.margin>
                               <Insets right="5.0" />
                            </HBox.margin>
@@ -114,7 +114,7 @@
                               <Font name="System Bold" size="17.0" />
                            </font>
                         </Button>
-                        <Button fx:id="saveBtn" contentDisplay="CENTER" disable="true" mnemonicParsing="false" onAction="#save" opacity="0.25" text="Save">
+                        <Button fx:id="saveButton" contentDisplay="CENTER" disable="true" mnemonicParsing="false" onAction="#save" opacity="0.25" text="Save">
                            <HBox.margin>
                               <Insets left="5.0" />
                            </HBox.margin>

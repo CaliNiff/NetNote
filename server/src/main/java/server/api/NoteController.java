@@ -39,8 +39,12 @@ public class NoteController {
 
     @GetMapping("/col/{id}")
     public NoteCollection getNoteCollectionByNoteId(@PathVariable long id){
-        String collectionName = repo.findById(id).get().getNoteCollection().getCollectionName();
-        return colRepo.findAllByCollectionName(collectionName).getFirst();
+        try {
+            String collectionName = repo.findById(id).get().getNoteCollection().getCollectionName();
+            return colRepo.findAllByCollectionName(collectionName).getFirst();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**
