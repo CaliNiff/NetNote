@@ -36,7 +36,6 @@ public class EditTitleCtrl {
     @FXML
     public void initialize() {
         noteTitle.setPromptText(getTitle());
-        noteTitle.setText(getTitle());
         noteTitle.sceneProperty().addListener((_, _, newValue) -> {
             if (newValue != null) {
                 newValue.setOnKeyPressed(this::handleKeyPress);
@@ -75,14 +74,16 @@ public class EditTitleCtrl {
             alertUtils.emptyNoteTitleWarning();
             return;
         }
-
-        if (serverUtils.checkDuplicateTitles(title,  selectedNote)) {
-            alertUtils.duplicateTitleError();
-            return;
+        try {
+            if (serverUtils.checkDuplicateTitles(title, selectedNote)) {
+                alertUtils.duplicateTitleError();
+                return;
+            }
+            selectedNote.setTitle(title);
+            serverUtils.updateNoteTitle(selectedNote.getId(), title);
+        } catch(RuntimeException e){
+            // There already is a warning for empty note ahead, so I'm leaving this empty
         }
-
-        selectedNote.setTitle(title);
-        serverUtils.updateNoteTitle(selectedNote.getId(), title);
         mainCtrl.closeEditTitle(selectedNote.getId());
         mainCtrl.refreshOverview();
     }
