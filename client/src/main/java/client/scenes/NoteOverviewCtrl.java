@@ -179,7 +179,8 @@ public class NoteOverviewCtrl implements Initializable {
     public void handleCollectionChange(ActionEvent event) {
         String selectedCollection= collectionSelector.getSelectionModel().getSelectedItem();
         String targetCollection = collectionChanger.getSelectionModel().getSelectedItem();
-        if (getSelectedNote() == null || targetCollection == null || selectedCollection == null || targetCollection.equals(selectedCollection)) {
+        if (getSelectedNote() == null || targetCollection == null ||
+                selectedCollection == null || targetCollection.equals(selectedCollection)) {
             return;
         }
         serverUtils.updateNoteCollection(

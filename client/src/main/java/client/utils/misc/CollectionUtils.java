@@ -77,12 +77,7 @@ public class CollectionUtils {
                     serverUtils.getAllNoteSummaries());
             noteOverviewCtrl.setNoteListViewItems(notes);
             noteOverviewCtrl.setSelectedCollectionId(0);
-            List<Note> allNotes = serverUtils.getAllNotes();
-            if (!allNotes.isEmpty()) {
-                noteOverviewCtrl.showNoteClicked(allNotes.getFirst().getId());
-            }else {
-                displayUtils.showWelcomeMessage();
-            }
+            displayUtils.showWelcomeMessage();
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
             mainCtrl.showCollectionOverview();
         } else {
