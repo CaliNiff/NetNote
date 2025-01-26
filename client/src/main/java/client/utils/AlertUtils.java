@@ -102,7 +102,7 @@ public class AlertUtils {
     }
 
     public void collectionNotFoundError(){
-        showErrorAlert("Error", "The selected collection does not exist. Please choose a valid collection.");
+        showErrorAlert("Error", "The selected collection does not exist.\nPlease choose a valid collection.");
     }
 
     public void duplicateTitleError() {

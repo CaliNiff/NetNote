@@ -184,12 +184,16 @@ public class NoteOverviewCtrl implements Initializable {
                 selectedCollection == null || targetCollection.equals(selectedCollection)) {
             return;
         }
-        serverUtils.updateNoteCollection(
-                getSelectedNote().getId(), serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
-        if (selectedCollection.equals("<View All>")) {
-            return;
+        try {
+            serverUtils.updateNoteCollection(
+                    getSelectedNote().getId(), serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
+            if (selectedCollection.equals("<View All>")) {
+                return;
+            }
+            setSelectedCollectionId(serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
+        }catch(NoSuchElementException e){
+            alertUtils.collectionNotFoundError();
         }
-        setSelectedCollectionId(serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
         refresh();
     }
 
