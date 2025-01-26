@@ -186,7 +186,8 @@ public class NoteOverviewCtrl implements Initializable {
         }
         try {
             serverUtils.updateNoteCollection(
-                    getSelectedNote().getId(), serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
+                    getSelectedNote().getId(),
+                    serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
             if (selectedCollection.equals("<View All>")) {
                 return;
             }
