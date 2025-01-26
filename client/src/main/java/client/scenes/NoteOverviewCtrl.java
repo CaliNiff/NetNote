@@ -382,7 +382,11 @@ public class NoteOverviewCtrl implements Initializable {
 
     public void showNoteClicked(long noteId) {
         saveSelectedNoteContent();
-        collectionChanger.getSelectionModel().select(serverUtils.getNoteCollectionByNoteId(noteId).getCollectionName());
+        try {
+            collectionChanger.getSelectionModel().select(serverUtils.getNoteCollectionByNoteId(noteId).getCollectionName());
+        } catch (RuntimeException e){
+            // the next lines are already checking for deleted note
+        }
         selectedNote = serverUtils.getNoteById(noteId);
         displayUtils.showNoteClicked(selectedNote);
     }
