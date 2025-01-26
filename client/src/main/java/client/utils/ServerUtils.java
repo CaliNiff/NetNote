@@ -19,6 +19,7 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -52,9 +53,19 @@ public class ServerUtils {
 				.request(APPLICATION_JSON)
 				.get(Note.class);
 	}
+	public NoteCollection getNoteCollectionById(long collectionId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
+				.request(APPLICATION_JSON)
+				.get(NoteCollection.class);
+	}
+
 	public List<Note> getNotesByCollectionId(long collectionId) {
 		return getNoteCollectionById(collectionId).getNotes();
 	}
+
 	public Note addNote(Note note, long collectionId) {
 		if (!collectionExists(collectionId)) {
 			throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
@@ -71,6 +82,33 @@ public class ServerUtils {
 		Note serverNote = getNoteById(id);
 		if (serverNote != null) {
 			if (serverNote.getDate().before(note.getDate())) {
+				return ClientBuilder.newClient(new ClientConfig())
+						.target(SERVER)
+						.path("api/notes/{id}")
+						.resolveTemplate("id", id)
+						.request(APPLICATION_JSON)
+						.put(Entity.entity(note, APPLICATION_JSON), Note.class);
+			}
+		}
+		return serverNote;
+	}
+
+	public void updateNoteTitle(long id, String title) {
+		ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/{id}/title")
+				.resolveTemplate("id", id)
+				.request(MediaType.APPLICATION_JSON)
+				.put(Entity.entity(title, MediaType.APPLICATION_JSON), Note.class);
+	}
+
+	public Note updateNoteContent(long id, Note note){
+		Note serverNote = getNoteById(id);
+		if (serverNote != null) {
+			Date serverDate = serverNote.getDate();
+			if (serverDate.before(note.getDate())) {
+				serverNote.setContent(note.getContent());
+				note = serverNote;
 				return ClientBuilder.newClient(new ClientConfig())
 						.target(SERVER)
 						.path("api/notes/{id}")
@@ -109,15 +147,6 @@ public class ServerUtils {
 		return null;
 	}
 
-
-	public void updateNoteTitle(long id, String title) {
-		ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER)
-				.path("api/notes/{id}/title")
-				.resolveTemplate("id", id)
-				.request(MediaType.APPLICATION_JSON)
-				.put(Entity.entity(title, MediaType.APPLICATION_JSON), Note.class);
-	}
 
 
 	public boolean deleteNote(long id) {
@@ -199,13 +228,18 @@ public class ServerUtils {
 				.get(Boolean.class);
 	}
 
-	public NoteCollection getNoteCollectionById(long collectionId) {
-		return ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER)
-				.path("api/collection/{collectionId}")
-				.resolveTemplate("collectionId", collectionId)
-				.request(APPLICATION_JSON)
-				.get(NoteCollection.class);
+	public boolean isServerAvailable() {
+		try {
+			ClientBuilder.newClient(new ClientConfig()) //
+					.target(SERVER) //
+					.request(APPLICATION_JSON) //
+					.get();
+		} catch (ProcessingException e) {
+			if (e.getCause() instanceof ConnectException) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public Tag addTag(Tag tag){
@@ -241,20 +275,6 @@ public class ServerUtils {
 				.path("api/tags")
 				.request(APPLICATION_JSON)
 				.get(new GenericType<List<Tag>>() {});
-	}
-
-	public boolean isServerAvailable() {
-		try {
-			ClientBuilder.newClient(new ClientConfig()) //
-					.target(SERVER) //
-					.request(APPLICATION_JSON) //
-					.get();
-		} catch (ProcessingException e) {
-			if (e.getCause() instanceof ConnectException) {
-				return false;
-			}
-		}
-		return true;
 	}
 
 	public void uploadFile(String name, EmbeddedFile file, long id){
@@ -298,6 +318,6 @@ public class ServerUtils {
 	}
 
 	public List<Note> getAllNotes() {
-		return new ArrayList<>();
+		return getAllCollections().stream().flatMap(b -> b.getNotes().stream()).toList();
 	}
 }

@@ -246,7 +246,7 @@ public class NoteOverviewCtrl implements Initializable {
         if(selectedNote == null) return;
 
         selectedNote.setContent(noteContentField.getText());
-        selectedNote = serverUtils.updateNote(selectedNote.getId(),selectedNote);
+        selectedNote = serverUtils.updateNoteContent(selectedNote.getId(),selectedNote);
     }
 
 
@@ -370,7 +370,6 @@ public class NoteOverviewCtrl implements Initializable {
     public void handleListClick() {
         NoteSummary selectedItem = noteListView.getSelectionModel().getSelectedItem();
         if (selectedItem != null){
-            setSelectedNote(serverUtils.getNoteById(selectedItem.getId()));
             showNoteClicked(selectedItem.getId());
         }
     }
