@@ -156,6 +156,11 @@ public class Note {
         }
     }
 
+    public void setAttachedFiles(List<EmbeddedFile> attachedFiles) {
+        this.attachedFiles = attachedFiles;
+    }
+
+
     /**
      * change content if this modification out-dates the last one
      * @param content the content in question

@@ -129,4 +129,27 @@ public class NoteCollectionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string("Note Collection with id 1 deleted"));
     }
+
+    @Test
+    void testGetAllCollections_EmptyList() throws Exception {
+        when(repo.findAll()).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/api/collection"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("[]"));
+
+        verify(repo).findAll();
+    }
+
+    @Test
+    void testGetCollectionsByName_EmptyQuery() throws Exception {
+        when(repo.findAllByCollectionName("")).thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get("/api/collection/search")
+                        .param("query", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string("[]"));
+
+        verify(repo).findAllByCollectionName("");
+    }
 }
