@@ -36,7 +36,9 @@ public class CollectionOverviewCtrl implements Initializable {
     @FXML
     private Text collectionStatus;
     @FXML
-    private Button saveBtn;
+    private Button saveButton;
+    @FXML
+    private Button makeDefaultButton;
 
     @Inject
     public CollectionOverviewCtrl(NoteOverviewCtrl noteOverviewCtrl, MainCtrl mainCtrl,
@@ -113,6 +115,7 @@ public class CollectionOverviewCtrl implements Initializable {
             collectionName.setText(selectedCollection.getCollectionName());
             collectionID.setText(String.valueOf(selectedCollection.getId()));
             enableDisableSaving();
+            makeDefaultButton.setDisable(selectedCollection.getCollectionName().equals(noteOverviewCtrl.getDefaultCollectionName()));
             // TODO: Servers???
             serverName.setText("Local server :("); // Placeholder for server name
             collectionStatus.setText(
@@ -131,9 +134,9 @@ public class CollectionOverviewCtrl implements Initializable {
         if (!collectionName.getText().trim().isEmpty() &&
                 !collectionName.getText().trim().
                 equals(collectionList.getSelectionModel().getSelectedItem().getCollectionName())) {
-            saveBtn.setOpacity(1); saveBtn.setDisable(false);
-        } else if (saveBtn.getOpacity() == 1) {
-            saveBtn.setOpacity(0.25); saveBtn.setDisable(true);
+            saveButton.setOpacity(1); saveButton.setDisable(false);
+        } else if (saveButton.getOpacity() == 1) {
+            saveButton.setOpacity(0.25); saveButton.setDisable(true);
         }
     }
 
