@@ -338,6 +338,7 @@ public class NoteOverviewCtrl implements Initializable {
      * NOTE DISPLAY FUNCTIONS
      */
     public void edit(){
+        if(selectedNote == null) return;
         selectedNote = serverUtils.getNoteById(selectedNote.getId());
         if (selectedNote == null){
             displayUtils.noteDeleted();

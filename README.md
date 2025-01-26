@@ -22,7 +22,8 @@ With the server open and running the client, you are prompted to the default not
 
 ### 1. Collections
 
-- You can select the note collection<sup>1</sup> you want to use by clicking on the dropdown menu in front of "Collection: "
+- You can select the note collection<sup>1</sup> you want to use by clicking on the collection selector: the dropdown menu in front of "Collection: "
+- You can change which collection your note belongs to by clicking on the collection changer: the dropdown menu next to your "Edit" button
 - "\<view all\>" allows you to see all the notes across all note collections
 - The "\<default\>" collection is the one you're initially in when you open the app
 - "\<edit collections\>" brings you to a menu which allows you to:
@@ -54,16 +55,19 @@ With the server open and running the client, you are prompted to the default not
 - Use the text area in the middle of the screen to change the contents of your note
   - Note contents are dynamically parsed to markdown language in the box on the right
 - Press the "Edit" button to change the title
+- Open the dropdown next to the "Edit" button to move your note to another collection
 - Use the search bar to filter the notes by sequences contained
   - Use the check-boxes for a more precise search
 
 ## Shortcuts
-| Shortcut       | Purpose |
-|----------------|----------|
-| CTRL + N       | add note |
-| CTRL + R       | refresh  |
-| CTRL + DELETE  | remove note|
-| ESC            | search or cancel|
-| ALT+C          | open the collections dropdown|
-| CTRL + E       | edit selected note|
-| ⬆️⬇️⬅️➡️ ENTER | can be used to navigate the app|
+| Shortcut       | Purpose                                                        |
+|----------------|----------------------------------------------------------------|
+| CTRL + N       | add note OR add collection                                     |
+| CTRL + R       | refresh                                                        |
+| CTRL + DELETE  | remove note OR remove collection                               |
+| ESC            | search or cancel                                               |
+| ALT+C          | open the collection selector OR the collection picker dropdown |
+| CTRL + E       | edit selected note                                             |
+| CTRL + T       | open the tags dropdown                                         |
+| CTRL + ALT + T | clear tags                                                     |
+| ⬆️⬇️⬅️➡️ ENTER | can be used to navigate the app                                |

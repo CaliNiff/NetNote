@@ -50,8 +50,9 @@ public class HandleUtils {
         if (noteListView.getSelectionModel().getSelectedItem() != null &&
                 (event.getCode() == KeyCode.DOWN || event.getCode() == KeyCode.UP)) {
             noteOverviewCtrl.showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+            event.consume();
         }
-        if (event.getCode() == KeyCode.ESCAPE) {searchBar.requestFocus();}
+        if (event.getCode() == KeyCode.ESCAPE) {searchBar.requestFocus(); event.consume();}
     }
 
     public void noteContentKeyPress(KeyEvent event, TextArea noteContentField,
@@ -64,8 +65,10 @@ public class HandleUtils {
             } else if (code == KeyCode.LEFT) {
                 noteListView.requestFocus();
             }
-        }else if (noteContentField.getCaretPosition() == noteContentField.getLength() && code == KeyCode.DOWN) {
+            event.consume();
+        }if (noteContentField.getCaretPosition() == noteContentField.getLength() && code == KeyCode.DOWN) {
             addFileButton.requestFocus();
+            event.consume();
         }else if (event.isAltDown() && code == KeyCode.C) {
             collectionChanger.show();
             event.consume();
