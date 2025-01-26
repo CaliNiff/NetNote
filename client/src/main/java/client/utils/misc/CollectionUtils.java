@@ -21,6 +21,8 @@ public class CollectionUtils {
     private NoteOverviewCtrl noteOverviewCtrl;
     private ServerUtils serverUtils;
     private DisplayUtils displayUtils;
+    private int refreshCount = 0;
+    private static final int MAX_REFRESH_ATTEMPTS = 5;
 
     public CollectionUtils(MainCtrl mainctrl, NoteOverviewCtrl noteOverviewCtrl, ServerUtils serverUtils) {
         this.mainCtrl = mainctrl;
@@ -69,9 +71,11 @@ public class CollectionUtils {
         noteOverviewCtrl.refresh();
     }
 
-    public void refreshCollections(){
+    public void refreshCollections() {
         String selectedCollection = noteOverviewCtrl.getCollectionSelector().getSelectionModel().getSelectedItem();
-        if (selectedCollection == null || selectedCollection.isEmpty()) { return; }
+        if (selectedCollection == null || selectedCollection.isEmpty()) {
+            return;
+        }
         if (selectedCollection.equals("<View All>")) {
             ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
                     serverUtils.getAllNoteSummaries());
@@ -80,28 +84,7 @@ public class CollectionUtils {
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
             mainCtrl.showCollectionOverview();
         } else {
-            try {
-                noteOverviewCtrl.setSelectedCollectionId(
-                        serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId());
-                ObservableList<NoteSummary> items = FXCollections.observableArrayList(
-                        serverUtils.getNoteSummaries(noteOverviewCtrl.getSelectedCollectionId()));
-                noteOverviewCtrl.setNoteListViewItems(items);
-                List<Note> notes = serverUtils.getNotesByCollectionId(noteOverviewCtrl.getSelectedCollectionId());
-                if(!notes.isEmpty()) {
-                    noteOverviewCtrl.showNoteClicked(notes.getFirst().getId());
-                }else {
-                    displayUtils.showWelcomeMessage();
-                }
-            } catch (NullPointerException | NoSuchElementException e ) {
-                try {
-                    noteOverviewCtrl.getCollectionSelector().getSelectionModel()
-                            .select(serverUtils.getAllCollections().getFirst().getCollectionName());
-                    noteOverviewCtrl.refresh();
-                } catch (NullPointerException | NoSuchElementException ne) {
-                    serverUtils.createCollection("<default>");
-                    noteOverviewCtrl.refresh();
-                }
-            }
+            refreshWithExceptions(selectedCollection);
         }
         noteOverviewCtrl.getCollectionNames().clear();
         noteOverviewCtrl.getCollectionNames().addAll(serverUtils.getAllCollections().stream()
@@ -114,13 +97,56 @@ public class CollectionUtils {
                 serverUtils.collectionExists(noteOverviewCtrl.getSelectedCollectionId())) {
             noteOverviewCtrl.getCollectionSelector().getSelectionModel().select(
                     serverUtils.getNoteCollectionById(noteOverviewCtrl.getSelectedCollectionId()).getCollectionName());
-        } else { noteOverviewCtrl.getCollectionSelector().getSelectionModel().select("<View All>"); }
+        } else {
+            noteOverviewCtrl.getCollectionSelector().getSelectionModel().select("<View All>");
+        }
+
+        refreshCount = 0;
+    }
+
+    private void refreshWithExceptions(String selectedCollection) {
+        try {
+            noteOverviewCtrl.setSelectedCollectionId(
+                    serverUtils.getAllCollectionsByName(selectedCollection).getFirst().getId());
+            ObservableList<NoteSummary> items = FXCollections.observableArrayList(
+                    serverUtils.getNoteSummaries(noteOverviewCtrl.getSelectedCollectionId()));
+            noteOverviewCtrl.setNoteListViewItems(items);
+            List<Note> notes = serverUtils.getNotesByCollectionId(noteOverviewCtrl.getSelectedCollectionId());
+            if (!notes.isEmpty()) {
+                noteOverviewCtrl.showNoteClicked(notes.getFirst().getId());
+            } else {
+                displayUtils.showWelcomeMessage();
+            }
+        } catch (NullPointerException | NoSuchElementException e) {
+            if (refreshCount < MAX_REFRESH_ATTEMPTS) {
+                refreshCount++;
+                try {
+                    noteOverviewCtrl.getCollectionSelector().getSelectionModel()
+                            .select(serverUtils.getAllCollections().getFirst().getCollectionName());
+                    noteOverviewCtrl.refresh();
+                } catch (NullPointerException | NoSuchElementException ne) {
+                    if (refreshCount < MAX_REFRESH_ATTEMPTS) {
+                        refreshCount++;
+                        serverUtils.createCollection("<default>");
+                        noteOverviewCtrl.refresh();
+                    } else {
+                        System.err.println("Congratulations! You found an easter egg! " +
+                                "Here's an egg for you \uD83E\uDD5A" +
+                                "Maximum refresh attempts reached. Aborting further refresh calls.");
+                    }
+                }
+            } else {
+                System.err.println("Congratulations! You found an easter egg! " +
+                        "Here's an egg for you \uD83E\uDD5A" +
+                        "Maximum refresh attempts reached. Aborting further refresh calls.");
+            }
+        }
     }
 
     public void refreshCollectionChanger() {
         ChoiceBox<String> collectionChanger = noteOverviewCtrl.getCollectionChanger();
         collectionChanger.setItems(FXCollections.observableList(
-                serverUtils.getAllCollections().stream().map(c -> c.getCollectionName()).toList()));
+                serverUtils.getAllCollections().stream().map(NoteCollection::getCollectionName).toList()));
         Note selectedNote = noteOverviewCtrl.getSelectedNote();
         try {
             if (selectedNote != null) {
