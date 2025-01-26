@@ -155,4 +155,49 @@ class NoteControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated Title"));
     }
+
+    @Test
+    void testGetAllNoteSummaries_EmptyList() throws Exception {
+        when(noteRepository.findAll()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/notes/summaries"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0))
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void testCreateNote_InvalidCollection() throws Exception {
+        when(collectionRepository.existsById(99L)).thenReturn(false);
+
+        mockMvc.perform(post("/api/notes/99")
+                        .contentType("application/json")
+                        .content("{\"title\": \"New Note\", \"content\": \"Content for invalid collection\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testDeleteNonexistentNote() throws Exception {
+        when(noteRepository.existsById(99L)).thenReturn(false);
+
+        mockMvc.perform(delete("/api/notes/99"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testCollectionExists_False() throws Exception {
+        when(collectionRepository.existsById(99L)).thenReturn(false);
+
+        mockMvc.perform(get("/api/notes/collectionExists/99"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("false"));
+    }
+
+    @Test
+    void testGetNoteSummaries_NoNotesInCollection() throws Exception {
+        when(noteRepository.getNoteSummariesOfCollection(99L)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/notes/titles_and_ids/99"))
+                .andExpect(status().isNoContent());
+    }
 }
