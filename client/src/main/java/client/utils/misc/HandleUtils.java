@@ -3,9 +3,13 @@ package client.utils.misc;
 import client.scenes.NoteOverviewCtrl;
 import client.utils.FileUtils;
 import commons.NoteSummary;
+import javafx.collections.ObservableList;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+
+import java.util.Optional;
 
 public class HandleUtils {
     private NoteOverviewCtrl noteOverviewCtrl;
@@ -25,7 +29,7 @@ public class HandleUtils {
     }
 
     public void noteContentKeyPress(KeyEvent event, TextArea noteContentField,
-                                    Button editButton, ListView<NoteSummary> noteListView) {
+                                    Button editButton, ListView<NoteSummary> noteListView, Button addFileButton, ChoiceBox<String> collectionChanger) {
         KeyCode code = event.getCode();
         if (noteContentField.getCaretPosition() == 0) {
             if (code == KeyCode.UP) {
@@ -33,6 +37,11 @@ public class HandleUtils {
             } else if (code == KeyCode.LEFT) {
                 noteListView.requestFocus();
             }
+        }else if (noteContentField.getCaretPosition() == noteContentField.getLength() && code == KeyCode.DOWN) {
+            addFileButton.requestFocus();
+        }else if (event.isAltDown() && code == KeyCode.C) {
+            collectionChanger.show();
+            event.consume();
         }
     }
 
@@ -47,6 +56,22 @@ public class HandleUtils {
             event.consume();
         } else if ((noteListView.isFocused() || noteContentField.isFocused()) && code == KeyCode.E) {
             noteOverviewCtrl.edit();
+            event.consume();
+        }
+        else if (code == KeyCode.T) {tagKeyPress(event);}
+    }
+    public void tagKeyPress(KeyEvent event){
+        KeyCode code = event.getCode();
+        if (code == KeyCode.T && !event.isAltDown()) {
+            ObservableList<Node> childrenList = noteOverviewCtrl.tagBox.getChildren();
+            Optional<Node> comboNode = childrenList.stream()
+                    .filter(node -> node instanceof ComboBox)
+                    .findFirst();
+            comboNode.ifPresent(node -> ((ComboBox<?>) node).show());
+            event.consume();
+        }
+        else if (code == KeyCode.T && !noteOverviewCtrl.tagBox.getChildren().isEmpty()) {
+            noteOverviewCtrl.clearTags();
             event.consume();
         }
     }
@@ -74,6 +99,8 @@ public class HandleUtils {
                 event.consume();
             } else if (event.getCode() == KeyCode.DOWN) {
                 noteListView.requestFocus();
+                if (noteListView.getSelectionModel().getSelectedItem() != null){
+                noteOverviewCtrl.showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());}
                 event.consume();
             }
         }

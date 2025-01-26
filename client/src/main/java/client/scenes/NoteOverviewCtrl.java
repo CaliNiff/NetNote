@@ -78,7 +78,7 @@ public class NoteOverviewCtrl implements Initializable {
     private ObservableList<String> collectionNames;
 
     @FXML
-    private HBox tagBox;
+    public HBox tagBox;
     private List<String> tagsAvailable;
     private List<String> tagsSelected;
 
@@ -169,7 +169,7 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void handleNoteContentKeyPress(KeyEvent event) {
-        handleUtils.noteContentKeyPress(event,noteContentField,editButton,noteListView);
+        handleUtils.noteContentKeyPress(event,noteContentField,editButton,noteListView, addFileButton, collectionChanger);
     }
 
     public void handleCollectionSelect(ActionEvent event) {

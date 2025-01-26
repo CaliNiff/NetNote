@@ -54,6 +54,7 @@ public class AddNoteCtrl {
 
         if (code == KeyCode.ESCAPE) {
             cancel();
+            keyEvent.consume();
             return;
         }
         if (noteContent.isFocused()) {
