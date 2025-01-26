@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
+import client.utils.misc.HandleUtils;
 import commons.NoteCollection;
 import jakarta.inject.Inject;
 import javafx.collections.FXCollections;
@@ -24,6 +25,7 @@ public class CollectionOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
     private final AlertUtils alertUtils;
+    private final HandleUtils handleUtils;
 
     private NoteCollection selectedCollection;
     private boolean isRefreshing = false;
@@ -50,6 +52,7 @@ public class CollectionOverviewCtrl implements Initializable {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
         this.alertUtils = alertUtils;
+        this.handleUtils = new HandleUtils(this);
     }
 
     public void initialize(URL location, ResourceBundle resources) {
@@ -69,26 +72,9 @@ public class CollectionOverviewCtrl implements Initializable {
         refresh();
     }
     public void handleKeyPress(KeyEvent keyEvent) {
-        KeyCode code = keyEvent.getCode();
-        if(code == KeyCode.DOWN && collectionName.isFocused() &&
-                collectionName.getCaretPosition() == collectionName.getText().length()) {
-            makeDefaultButton.requestFocus();
-        }
-        if (collectionList.isFocused()) {handleCollectionListKeyPress(keyEvent);}
-        if (code == KeyCode.ESCAPE) {cancel(); keyEvent.consume();}
-    }
+        handleUtils.collectionOverviewKeyPress(keyEvent, collectionName,
+                makeDefaultButton,collectionList );}
 
-    private void handleCollectionListKeyPress(KeyEvent keyEvent) {
-        KeyCode code = keyEvent.getCode();
-        if (keyEvent.isControlDown() && code == KeyCode.N) {
-            addCollection();
-            keyEvent.consume();
-        }
-        if (keyEvent.isControlDown() && code == KeyCode.DELETE) {
-            removeCollection();
-            keyEvent.consume();
-        }
-    }
 
     public void addCollection() {
         mainCtrl.showAddCollection();
@@ -204,8 +190,7 @@ public class CollectionOverviewCtrl implements Initializable {
         }
     }
 
-
     public void cancel() {
-        noteOverviewCtrl.refresh();
+        alertUtils.exitCollectionOverview(mainCtrl::closeCollectionOverview);
     }
 }

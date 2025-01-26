@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
+import client.utils.misc.HandleUtils;
 import commons.Note;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
@@ -15,6 +16,7 @@ public class EditTitleCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
     private final AlertUtils alertUtils;
+    private final HandleUtils handleUtils;
     private Note selectedNote;
 
     @FXML
@@ -31,6 +33,7 @@ public class EditTitleCtrl {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
         this.alertUtils = alerts;
+        this.handleUtils = new HandleUtils(this);
     }
 
     @FXML
@@ -45,22 +48,7 @@ public class EditTitleCtrl {
     }
 
     public void handleKeyPress(KeyEvent keyEvent) {
-        if(keyEvent.getCode() == KeyCode.ESCAPE){
-            cancel();
-            keyEvent.consume();
-        }
-        else if(noteTitle.isFocused() &&
-                noteTitle.getCaretPosition() == noteTitle.getText().length()){
-            noteTitle.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                if(event.getCode() == KeyCode.DOWN){
-                    if (noteTitle.getCaretPosition() == noteTitle.getText().length()) {
-                        event.consume();
-                        cancelBtn.requestFocus();
-                    }
-                }
-            });
-        }
-    }
+        handleUtils.editTitleKeyPress(keyEvent, noteTitle, cancelBtn);}
 
     public void cancel() {
         alertUtils.cancelEditTitle(() -> {

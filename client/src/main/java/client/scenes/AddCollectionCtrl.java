@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
+import client.utils.misc.HandleUtils;
 import jakarta.inject.Inject;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -14,6 +15,7 @@ public class AddCollectionCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
     private final AlertUtils alertUtils;
+    private final HandleUtils handleUtils;
     @FXML
     private Button addBtn;
     @FXML
@@ -24,6 +26,7 @@ public class AddCollectionCtrl {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
         this.alertUtils = alertUtils;
+        this.handleUtils = new HandleUtils(this);
     }
 
     public void add() {
@@ -47,13 +50,7 @@ public class AddCollectionCtrl {
         }
     }
     public void handleKeyPress(KeyEvent keyEvent) {
-        if (keyEvent.getCode()== KeyCode.ESCAPE){cancel(null);}
-        keyEvent.consume();
-        if (keyEvent.getCode() == KeyCode.DOWN && noteCollectionTitle.isFocused() &&
-                noteCollectionTitle.getCaretPosition() == noteCollectionTitle.getText().length()) {
-            keyEvent.consume();
-            addBtn.requestFocus();
-        }
+        handleUtils.handleAddCollectionKeyPress(keyEvent, noteCollectionTitle, addBtn);
     }
 
     public void cancel(ActionEvent actionEvent) {

@@ -78,7 +78,7 @@ public class NoteOverviewCtrl implements Initializable {
     private ObservableList<String> collectionNames;
 
     @FXML
-    public HBox tagBox;
+    private HBox tagBox;
     private List<String> tagsAvailable;
     private List<String> tagsSelected;
 
@@ -98,7 +98,7 @@ public class NoteOverviewCtrl implements Initializable {
 
         displayUtils = new DisplayUtils(this);
         miscUtils = new MiscUtils(mainCtrl, this, serverUtils, alertUtils, fileUtils);
-        handleUtils = new HandleUtils(this, fileUtils);
+        handleUtils = new HandleUtils(this);
         collectionUtils = new CollectionUtils(mainCtrl, this,serverUtils);
     }
 
@@ -155,13 +155,13 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     public void handleKeyPress(KeyEvent event) {
-        handleUtils.keyPress(event,searchBar,collectionSelector,matchCase);
+        handleUtils.noteOverviewKeyPress(event,searchBar,collectionSelector,matchCase);
     }
     public void handleSearchBarKeyPress(KeyEvent event) {
         handleUtils.searchBarKeyPress(event, searchBar,matchCase,noteListView);
     }
     public void handleControlKeyPress(KeyEvent event) {
-        handleUtils.controlKeyPress(event,noteListView,noteContentField);
+        handleUtils.noteOverviewCtrlKeyPress(event,noteListView,noteContentField,tagBox);
     }
 
     public void handleNoteListKeyPress(KeyEvent event) {
@@ -169,7 +169,8 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void handleNoteContentKeyPress(KeyEvent event) {
-        handleUtils.noteContentKeyPress(event,noteContentField,editButton,noteListView, addFileButton, collectionChanger);
+        handleUtils.noteContentKeyPress(event,noteContentField,editButton,
+                noteListView, addFileButton, collectionChanger);
     }
 
     public void handleCollectionSelect(ActionEvent event) {

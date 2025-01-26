@@ -2,6 +2,7 @@ package client.scenes;
 
 import client.utils.AlertUtils;
 import client.utils.ServerUtils;
+import client.utils.misc.HandleUtils;
 import commons.Note;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
@@ -15,6 +16,7 @@ public class AddNoteCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
     private final AlertUtils alertUtils;
+    private final HandleUtils handleUtils;
     private long collectionId;
 
 
@@ -32,6 +34,7 @@ public class AddNoteCtrl {
         this.mainCtrl = mainCtrl;
         this.serverUtils = serverUtils;
         this.alertUtils = alertUtils;
+        this.handleUtils = new HandleUtils(this);
     }
 
     public void setCollectionTitle(String title, long collectionId){
@@ -50,50 +53,9 @@ public class AddNoteCtrl {
         });
     }
     public void handleKeyPress(KeyEvent keyEvent) {
-        KeyCode code = keyEvent.getCode();
-
-        if (code == KeyCode.ESCAPE) {
-            cancel();
-            keyEvent.consume();
-            return;
-        }
-        if (noteContent.isFocused()) {
-            handleNoteContentKeyPress(keyEvent, code);
-        } else if (noteTitle.isFocused()) {
-            handleNoteTitleKeyPress(keyEvent, code);
-        }
+        handleUtils.addNoteKeyPress( keyEvent, noteContent, noteTitle,addBtn);
     }
 
-    private void handleNoteContentKeyPress(KeyEvent keyEvent, KeyCode code) {
-        int caretPosition = noteContent.getCaretPosition();
-        int textLength = noteContent.getText().length();
-
-        if (caretPosition == 0 && code == KeyCode.UP) {
-            noteTitle.requestFocus();
-        } else if (caretPosition == textLength) {
-            addEventFilterForKey(noteContent, code, () -> addBtn.requestFocus());
-        }
-    }
-
-    private void handleNoteTitleKeyPress(KeyEvent keyEvent, KeyCode code) {
-        int caretPosition = noteTitle.getCaretPosition();
-        int textLength = noteTitle.getText().length();
-
-        if (caretPosition == textLength) {
-            addEventFilterForKey(noteTitle, code, () -> noteContent.requestFocus());
-        }
-    }
-
-    private void addEventFilterForKey(Node node, KeyCode eventCode, Runnable action) {
-        if (eventCode == KeyCode.DOWN) {
-            node.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                if (event.getCode() == KeyCode.DOWN) {
-                    event.consume();
-                    action.run();
-                }
-            });
-        }
-    }
 
     public void add(){
         String title = this.noteTitle.getText();
