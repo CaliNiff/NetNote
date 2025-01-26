@@ -30,6 +30,7 @@ public class DisplayUtils {
         displayNoteTitle(hardCodedTestNote.getTitle());
         noteOverviewCtrl.getEditButton().setVisible(false);
         noteOverviewCtrl.getNoteContentField().setEditable(false);
+        noteOverviewCtrl.getNoteContentField().setFocusTraversable(false);
         noteOverviewCtrl.getAddFileButton().setVisible(false);
         noteOverviewCtrl.getCollectionChanger().setVisible(false);
         noteOverviewCtrl.setSelectedNote(null);
