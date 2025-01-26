@@ -83,7 +83,7 @@ class FileControllerTest {
     void testDeleteFile_Success() throws Exception {
         Note note = new Note();
         note.setId(1L);
-        note.setAttachedFiles(new ArrayList<>()); // Initialize the attachedFiles list
+        note.setAttachedFiles(new ArrayList<>());
 
         EmbeddedFile file = new EmbeddedFile("testFile", "txt");
         file.setId(2L);
@@ -112,14 +112,13 @@ class FileControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string("Test content"));
 
-        // Clean up: Ensure the file and its parent directory are deleted
-        deleteDirectoryRecursively(filePath.getParent()); // Delete the directory and all its contents
+        deleteDirectoryRecursively(filePath.getParent());
     }
 
     private void deleteDirectoryRecursively(Path path) throws IOException {
         if (Files.isDirectory(path)) {
             try (var paths = Files.walk(path)) {
-                paths.sorted((p1, p2) -> p2.compareTo(p1)) // Sort in reverse order to delete subdirectories first
+                paths.sorted((p1, p2) -> p2.compareTo(p1))
                         .forEach(p -> {
                             try {
                                 Files.deleteIfExists(p);
@@ -148,7 +147,7 @@ class FileControllerTest {
     void testUpdateName_Success() throws Exception {
         Note note = new Note();
         note.setId(1L);
-        note.setAttachedFiles(new ArrayList<>()); // Initialize the attachedFiles list
+        note.setAttachedFiles(new ArrayList<>());
 
         EmbeddedFile file = new EmbeddedFile("oldName", "txt");
         file.setId(2L);
