@@ -8,9 +8,12 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.text.Text;
 
 import java.net.URL;
@@ -64,6 +67,27 @@ public class CollectionOverviewCtrl implements Initializable {
         }
         noteOverviewCtrl.refresh();
         refresh();
+    }
+    public void handleKeyPress(KeyEvent keyEvent) {
+        KeyCode code = keyEvent.getCode();
+        if(code == KeyCode.DOWN && collectionName.isFocused() &&
+                collectionName.getCaretPosition() == collectionName.getText().length()) {
+            makeDefaultButton.requestFocus();
+        }
+        if (collectionList.isFocused()) {handleCollectionListKeyPress(keyEvent);}
+        if (code == KeyCode.ESCAPE) {cancel(); keyEvent.consume();}
+    }
+
+    private void handleCollectionListKeyPress(KeyEvent keyEvent) {
+        KeyCode code = keyEvent.getCode();
+        if (keyEvent.isControlDown() && code == KeyCode.N) {
+            addCollection();
+            keyEvent.consume();
+        }
+        if (keyEvent.isControlDown() && code == KeyCode.DELETE) {
+            removeCollection();
+            keyEvent.consume();
+        }
     }
 
     public void addCollection() {

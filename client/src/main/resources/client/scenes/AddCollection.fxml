@@ -10,14 +10,14 @@
 
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="133.0" prefWidth="463.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="client.scenes.AddCollectionCtrl">
     <bottom>
-        <HBox alignment="CENTER" prefHeight="52.0" prefWidth="600.0" BorderPane.alignment="CENTER">
+        <HBox alignment="CENTER" onKeyPressed="#handleKeyPress" prefHeight="52.0" prefWidth="600.0" BorderPane.alignment="CENTER">
             <children>
-                <Button alignment="CENTER" mnemonicParsing="false" onAction="#add" text="Add">
+                <Button fx:id="addBtn" alignment="CENTER" mnemonicParsing="false" onAction="#add" onKeyPressed="#handleKeyPress" text="Add">
                     <HBox.margin>
                         <Insets right="50.0" />
                     </HBox.margin>
                 </Button>
-                <Button alignment="CENTER" mnemonicParsing="false" onAction="#cancel" text="Cancel">
+                <Button alignment="CENTER" mnemonicParsing="false" onAction="#cancel" onKeyPressed="#handleKeyPress" text="Cancel">
                     <HBox.margin>
                         <Insets left="50.0" />
                     </HBox.margin>
@@ -44,7 +44,7 @@
                                 <Insets right="10.0" />
                             </HBox.margin>
                         </Label>
-                        <TextField fx:id="noteCollectionTitle" />
+                        <TextField fx:id="noteCollectionTitle" onKeyPressed="#handleKeyPress" />
                     </children>
                 </HBox>
             </children>

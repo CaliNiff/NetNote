@@ -5,13 +5,17 @@ import client.utils.ServerUtils;
 import jakarta.inject.Inject;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 
 public class AddCollectionCtrl {
     private final MainCtrl mainCtrl;
     private final ServerUtils serverUtils;
     private final AlertUtils alertUtils;
-
+    @FXML
+    private Button addBtn;
     @FXML
     private TextField noteCollectionTitle;
 
@@ -40,6 +44,15 @@ public class AddCollectionCtrl {
             mainCtrl.refreshCollectionOverview();
             mainCtrl.closeAddCollection(serverUtils.getAllCollectionsByName(title).getFirst().getId());
             mainCtrl.refreshOverview();
+        }
+    }
+    public void handleKeyPress(KeyEvent keyEvent) {
+        if (keyEvent.getCode()== KeyCode.ESCAPE){cancel(null);}
+        keyEvent.consume();
+        if (keyEvent.getCode() == KeyCode.DOWN && noteCollectionTitle.isFocused() &&
+                noteCollectionTitle.getCaretPosition() == noteCollectionTitle.getText().length()) {
+            keyEvent.consume();
+            addBtn.requestFocus();
         }
     }
 
