@@ -27,6 +27,15 @@ public class AlertUtils {
     public void cancelEditTitle(Runnable onConformation){
         cancelConformation("Cancel changing title", onConformation);
     }
+    public void exitCollectionOverview(Runnable onConformation){
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Exit Collection Overview");
+        alert.setHeaderText("Are you sure you want to exit?");
+        alert.setContentText("Any unsaved changes will be lost.");
+        alert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {onConformation.run();}
+        });
+    }
 
     public void cancelAddNoteCollection(Runnable onConformation){
         cancelConformation("Cancel Adding Note Collection", onConformation);
