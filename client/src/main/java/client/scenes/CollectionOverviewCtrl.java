@@ -115,7 +115,8 @@ public class CollectionOverviewCtrl implements Initializable {
             collectionName.setText(selectedCollection.getCollectionName());
             collectionID.setText(String.valueOf(selectedCollection.getId()));
             enableDisableSaving();
-            makeDefaultButton.setDisable(selectedCollection.getCollectionName().equals(noteOverviewCtrl.getDefaultCollectionName()));
+            makeDefaultButton.setDisable(
+                    selectedCollection.getCollectionName().equals(noteOverviewCtrl.getDefaultCollectionName()));
             // TODO: Servers???
             serverName.setText("Local server :("); // Placeholder for server name
             collectionStatus.setText(
