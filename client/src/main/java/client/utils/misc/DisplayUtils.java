@@ -31,6 +31,8 @@ public class DisplayUtils {
         noteOverviewCtrl.getEditButton().setVisible(false);
         noteOverviewCtrl.getNoteContentField().setEditable(false);
         noteOverviewCtrl.getAddFileButton().setVisible(false);
+        noteOverviewCtrl.getCollectionChanger().setVisible(false);
+        noteOverviewCtrl.setSelectedNote(null);
     }
 
     public void noteDeleted(){
@@ -42,6 +44,7 @@ public class DisplayUtils {
     public void showNoteClicked(Note selectedNote) {
         noteOverviewCtrl.getEditButton() .setVisible(true);
         noteOverviewCtrl.getNoteContentField().setEditable(true);
+        noteOverviewCtrl.getCollectionChanger().setVisible(true);
 
         if (selectedNote != null) {
             displayNoteContent(selectedNote.getContent());

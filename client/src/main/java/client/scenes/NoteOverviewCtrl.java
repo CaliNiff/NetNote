@@ -179,16 +179,15 @@ public class NoteOverviewCtrl implements Initializable {
     public void handleCollectionChange(ActionEvent event) {
         String selectedCollection= collectionSelector.getSelectionModel().getSelectedItem();
         String targetCollection = collectionChanger.getSelectionModel().getSelectedItem();
-        if (getSelectedNote() == null || targetCollection == null || selectedCollection.equals(targetCollection)) {
+        if (getSelectedNote() == null || targetCollection == null || selectedCollection == null || targetCollection.equals(selectedCollection)) {
             return;
         }
-
-        serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId();
-        refresh();
+        serverUtils.updateNoteCollection(
+                getSelectedNote().getId(), serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
         if (selectedCollection.equals("<View All>")) {
             return;
         }
-        collectionSelector.getSelectionModel().select(targetCollection);
+        setSelectedCollectionId(serverUtils.getAllCollectionsByName(targetCollection).getFirst().getId());
         refresh();
     }
 
@@ -198,6 +197,7 @@ public class NoteOverviewCtrl implements Initializable {
      */
     public void refresh() {
         collectionUtils.refreshCollections();
+        collectionUtils.refreshCollectionChanger();
         miscUtils.checkingAllCollections();
         startSearch();
     }
@@ -238,7 +238,10 @@ public class NoteOverviewCtrl implements Initializable {
     }
 
     public void saveSelectedNoteContent(){
-        if (!serverUtils.collectionExists(selectedCollectionId))    collectionUtils.refreshCollections();
+        if (!serverUtils.collectionExists(selectedCollectionId)) {
+            collectionUtils.refreshCollections();
+            collectionUtils.refreshCollectionChanger();
+        }
         if(selectedNote == null) return;
 
         selectedNote.setContent(noteContentField.getText());
@@ -429,9 +432,10 @@ public class NoteOverviewCtrl implements Initializable {
      * changes the title to also contain the amount of matches found
      */
     public void startSearch() {
-        if (searchBar.getCharacters().toString().isEmpty())
+        if (searchBar.getCharacters().toString().isEmpty()) {
             collectionUtils.refreshCollections();
-        else
+            collectionUtils.refreshCollectionChanger();
+        } else
             miscUtils.search(matchCase.isSelected(),matchWholeWord.isSelected(), checkAllCollections.isSelected(),
                     selectedCollectionId, searchBar.getCharacters().toString());
     }

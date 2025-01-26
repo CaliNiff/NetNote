@@ -92,6 +92,24 @@ public class ServerUtils {
 				.put(Entity.entity(newName, APPLICATION_JSON), NoteCollection.class);
 	}
 
+	/**
+	 * Updates the collection to which a note belongs
+	 */
+	public Note updateNoteCollection(long noteId, long collectionId) {
+		Note serverNote = getNoteById(noteId);
+		if (serverNote != null) {
+			serverNote.setNoteCollection(getNoteCollectionById(collectionId));
+			return ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{noteId}/changeCollection")
+					.resolveTemplate("noteId", noteId)
+					.request(APPLICATION_JSON)
+					.put(Entity.entity(collectionId, APPLICATION_JSON), Note.class);
+		}
+		return null;
+	}
+
+
 	public void updateNoteTitle(long id, String title) {
 		ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)

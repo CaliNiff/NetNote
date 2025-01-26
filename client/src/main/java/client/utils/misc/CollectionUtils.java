@@ -77,6 +77,12 @@ public class CollectionUtils {
                     serverUtils.getAllNoteSummaries());
             noteOverviewCtrl.setNoteListViewItems(notes);
             noteOverviewCtrl.setSelectedCollectionId(0);
+            List<Note> allNotes = serverUtils.getAllNotes();
+            if (!allNotes.isEmpty()) {
+                noteOverviewCtrl.showNoteClicked(allNotes.getFirst().getId());
+            }else {
+                displayUtils.showWelcomeMessage();
+            }
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
             mainCtrl.showCollectionOverview();
         } else {
@@ -86,6 +92,12 @@ public class CollectionUtils {
                 ObservableList<NoteSummary> items = FXCollections.observableArrayList(
                         serverUtils.getNoteSummaries(noteOverviewCtrl.getSelectedCollectionId()));
                 noteOverviewCtrl.setNoteListViewItems(items);
+                List<Note> notes = serverUtils.getNotesByCollectionId(noteOverviewCtrl.getSelectedCollectionId());
+                if(!notes.isEmpty()) {
+                    noteOverviewCtrl.showNoteClicked(notes.getFirst().getId());
+                }else {
+                    displayUtils.showWelcomeMessage();
+                }
             } catch (NullPointerException | NoSuchElementException e ) {
                 try {
                     noteOverviewCtrl.getCollectionSelector().getSelectionModel()
@@ -109,10 +121,10 @@ public class CollectionUtils {
             noteOverviewCtrl.getCollectionSelector().getSelectionModel().select(
                     serverUtils.getNoteCollectionById(noteOverviewCtrl.getSelectedCollectionId()).getCollectionName());
         } else { noteOverviewCtrl.getCollectionSelector().getSelectionModel().select("<View All>"); }
-        refreshCollectionChanger(noteOverviewCtrl.getCollectionChanger());
     }
 
-    public void refreshCollectionChanger(ChoiceBox<String> collectionChanger) {
+    public void refreshCollectionChanger() {
+        ChoiceBox<String> collectionChanger = noteOverviewCtrl.getCollectionChanger();
         collectionChanger.setItems(FXCollections.observableList(
                 serverUtils.getAllCollections().stream().map(c -> c.getCollectionName()).toList()));
         Note selectedNote = noteOverviewCtrl.getSelectedNote();
