@@ -6,9 +6,7 @@ import client.utils.misc.HandleUtils;
 import commons.Note;
 import jakarta.inject.Inject;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 
