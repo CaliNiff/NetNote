@@ -76,7 +76,6 @@ public class CollectionUtils {
             ObservableList<NoteSummary> notes = FXCollections.observableArrayList(
                     serverUtils.getAllNoteSummaries());
             noteOverviewCtrl.setNoteListViewItems(notes);
-            noteOverviewCtrl.setSelectedCollectionId(0);
             displayUtils.showWelcomeMessage();
         } else if (Objects.equals(selectedCollection, "<Edit Collections>")) {
             mainCtrl.showCollectionOverview();
