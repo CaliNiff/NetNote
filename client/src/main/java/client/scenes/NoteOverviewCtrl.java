@@ -1,29 +1,41 @@
 package client.scenes;
 
+import client.utils.MarkdownParser;
 import client.utils.ServerUtils;
 import com.google.inject.Inject;
+import commons.NoteCollection;
 import commons.NoteSummary;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.input.MouseEvent;
-import javafx.scene.control.TextArea;
-import javafx.scene.web.WebEngine;
+import javafx.scene.control.*;
 import javafx.scene.web.WebView;
-
+import java.util.*;
 
 import java.net.URL;
 import java.util.ResourceBundle;
 
 public class NoteOverviewCtrl implements Initializable {
     private final MainCtrl mainCtrl;
-    private ServerUtils utils;
+    private final ServerUtils serverUtils;
+    // TODO remove this when collection behavior is implemented
+    private long mainCollectionId;
+
+    @FXML
+    private WebView markdownPreview;
+
     @FXML
     private WebView webView;
-    private WebEngine engine;
+
+    @FXML
+    private TextField searchBar;
+
+    @FXML
+    private CheckBox matchCase;
+
+    @FXML
+    private CheckBox matchWholeWord;
     @FXML
     private ListView<NoteSummary> noteListView;
     @FXML
@@ -33,57 +45,83 @@ public class NoteOverviewCtrl implements Initializable {
 
 
     @Inject
-    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils utils) {
+    public NoteOverviewCtrl(MainCtrl mainCtrl, ServerUtils serverUtils) {
         this.mainCtrl = mainCtrl;
-        this.utils = utils;
+        this.serverUtils = serverUtils;
     }
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        // TODO add values that need to be loaded on startup
-        engine = webView.getEngine();
-        engine.load("https://streamable.com/zxxayc");
-        ObservableList<NoteSummary> items = FXCollections.observableArrayList(new NoteSummary(1, "test"),
-                new NoteSummary(2, "test"));
-        noteListView.setItems(items);
-    }
-
-    public void handleListClick(MouseEvent event) {
-        NoteSummary selectedNote = noteListView.getSelectionModel().getSelectedItem();
-        if (selectedNote == null) {
-            return;
-        }
-        System.out.println(selectedNote);
-        System.out.println("Now you have access to the id: " + selectedNote.getId() + " it should be useful");
+        // TODO add actual collection behavior -> non basic requirement
+        this. mainCollectionId = serverUtils.createCollection("MainCollection");
+        noteContentField.textProperty().addListener((observable, prevText, currentText) -> {
+            displayMarkdownPreview(currentText);
+        });
+        refresh();
     }
 
     public void refresh() {
-        // TODO read server refresh listview
-
-        //you can uncomment these, but it will delete the hardcoded notes
-        //ObservableList<NoteSummary> items = FXCollections.observableArrayList(utils.getNoteSummaries());
-        //noteListView.setItems(items);
-        System.out.println("refresh");
+        List<NoteCollection> noteCols = serverUtils.getAllCollections();
+        ObservableList<NoteSummary> items = FXCollections.observableArrayList(
+                // TODO add functionality that gets the id of the collection selected and pass that as a param
+                serverUtils.getNoteSummaries(this.mainCollectionId));
+        noteListView.setItems(items);
     }
 
-    public void addNote() {
-        System.out.println("addNote");
+    public void addNote(){
+        mainCtrl.showAddNote("Test collection", this.mainCollectionId);
     }
 
-    public void removeNote() {
-        System.out.println("removeNote");
+    public void removeNote(){
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirm Deletion");
+        alert.setHeaderText("Are you sure you want to delete: " +
+                noteListView.getSelectionModel().getSelectedItem().getTitle());
+        alert.setContentText("This action cannot be undone.");
+        alert.showAndWait().ifPresent(response -> {
+            if (response != ButtonType.OK) return;
+            serverUtils.deleteNote(noteListView.getSelectionModel().getSelectedItem().getId());
+            refresh();
+        });
     }
 
-    public void edit() {
+    public void edit(){
         System.out.println("Edit note title");
+
+        refresh();
     }
 
     public void displayNoteContent(String content) {
         noteContentField.setText(content);
     }
-
     public void displayNoteTitle(String title) {
         noteTitleField.setText(title);
     }
-}
+    public void displayMarkdownPreview(String text) {
+        String htmlText = MarkdownParser.parse(text);
+        markdownPreview.getEngine().loadContent(htmlText, "text/html");
+    }
 
+
+    public void startSearch() {
+        refresh();
+        if (searchBar.getCharacters().toString().isEmpty()) {
+            return;
+        }
+        SearchCtrl searchCtrl = new SearchCtrl(mainCtrl, serverUtils,noteListView);
+        searchCtrl.search(searchBar.getCharacters().toString(),matchCase.isSelected(),matchWholeWord.isSelected());
+    }
+
+    public void handleListClick() {
+        if (noteListView.getSelectionModel().getSelectedItem() != null) {
+            showNoteClicked(noteListView.getSelectionModel().getSelectedItem().getId());
+        }
+    }
+    public void showNoteClicked(long noteId){
+        String noteTitle = serverUtils.getNote(noteId).getTitle();
+        String noteContent = serverUtils.getNote(noteId).getContent();
+        displayNoteContent(noteContent);
+        displayNoteTitle(noteTitle);
+        displayMarkdownPreview(noteContent);
+    }
+}
