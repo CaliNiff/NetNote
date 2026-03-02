@@ -20,10 +20,10 @@ import static com.google.inject.Guice.createInjector;
 import java.io.IOException;
 import java.net.URISyntaxException;
 
-import client.scenes.NoteOverviewCtrl;
+import client.scenes.*;
+import client.utils.AlertUtils;
 import com.google.inject.Injector;
 
-import client.scenes.MainCtrl;
 import client.utils.ServerUtils;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -41,6 +41,7 @@ public class Main extends Application {
 	public void start(Stage primaryStage) throws Exception {
 
 		var serverUtils = INJECTOR.getInstance(ServerUtils.class);
+		var alertUtils = INJECTOR.getInstance(AlertUtils.class);
 		if (!serverUtils.isServerAvailable()) {
 			var msg = "Server needs to be started before the client," +
 					" but it does not seem to be available. Shutting down.";
@@ -49,8 +50,14 @@ public class Main extends Application {
 		}
 
 		var noteOverview = FXML.load(NoteOverviewCtrl.class,"client","scenes","NoteOverview.fxml");
+		var addNote = FXML.load(AddNoteCtrl.class, "client","scenes","AddNote.fxml");
+		var editTitle = FXML.load(EditTitleCtrl.class, "client","scenes","EditTitle.fxml");
+		var collectionOverview = FXML.load(CollectionOverviewCtrl.class,
+				"client","scenes","CollectionOverview.fxml");
+		var addCollection = FXML.load(AddCollectionCtrl.class,"client", "scenes","AddCollection.fxml");
 
 		var mainCtrl = INJECTOR.getInstance(MainCtrl.class);
-		mainCtrl.initialize(primaryStage, noteOverview);
+		mainCtrl.initialize(primaryStage,serverUtils ,
+				noteOverview, addNote, editTitle, collectionOverview, addCollection);
 	}
 }
