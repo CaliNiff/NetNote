@@ -1,9 +1,12 @@
 package commons;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
@@ -15,17 +18,29 @@ public class NoteCollection {
     private long id;
 
     private String collectionName;
+    @JsonManagedReference
     @OneToMany(mappedBy = "noteCollection", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Note> notes;
 
     @SuppressWarnings("unused")
-    private NoteCollection() {
+    public NoteCollection() {
         // for object mapper
+    }
+
+    public NoteCollection(String collectionName) {
+        this.collectionName = collectionName;
+        this.notes = new ArrayList<>();
     }
 
     public NoteCollection(String collectionName, List<Note> notes) {
         this.collectionName = collectionName;
         this.notes = notes;
+    }
+
+    public NoteCollection(String collectionName, long id){
+        this.collectionName = collectionName;
+        this.id = id;
+        this.notes = new ArrayList<>();
     }
 
     public void setCollectionName(String collectionName){
@@ -64,6 +79,13 @@ public class NoteCollection {
 
     @Override
     public String toString() {
-        return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
+        return getCollectionName();
+    }
+
+    public Note getNoteById(long id) {
+        return notes.stream()
+                .filter(b -> b.getId() == id)
+                .findFirst()
+                .orElse(null);
     }
 }
