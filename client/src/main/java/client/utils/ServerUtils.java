@@ -43,9 +43,14 @@ public class ServerUtils {
 				.get(Note.class);
 	}
 
-	public Note addNote(Note note){
+	public Note addNote(Note note, long collectionId) {
+		if (!collectionExists(collectionId)) {
+			throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
+		}
 		return ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER).path("api/notes")
+				.target(SERVER)
+				.path("api/notes/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
@@ -77,6 +82,14 @@ public class ServerUtils {
 				.get(new GenericType<List<NoteSummary>>() {});
 	}
 
+	public List<NoteCollection> getAllCollections() {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteCollection>>() {});
+	}
+
 	public List<NoteCollection> searchCollections(String query) {
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
@@ -86,11 +99,38 @@ public class ServerUtils {
 				.get(new GenericType<List<NoteCollection>>() {});
 	}
 
-	// TODO change for multiple collections -> non basic
-	public NoteCollection getCollection() {
+	public long createCollection(String collectionTitle) {
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
-				.path("api/collection")
+				.path("api/collection/{title}")
+				.resolveTemplate("title", collectionTitle)
+				.request(APPLICATION_JSON)
+				.post(Entity.text(""), Long.class);
+	}
+
+	public String deleteNoteCollection(long id) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{id}")
+				.resolveTemplate("id", id)
+				.request(APPLICATION_JSON)
+				.delete(String.class);
+	}
+
+	public boolean collectionExists(long collectionId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/collectionExists/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
+				.request(APPLICATION_JSON)
+				.get(Boolean.class);
+	}
+
+	public NoteCollection getNoteCollectionById(long collectionId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.get(NoteCollection.class);
 	}
