@@ -1,0 +1,87 @@
+/* made using chatgpt */
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+    margin: 20px;
+    color: #333;
+    background-color: #f4f7fa;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    font-size: 2.5em;
+    margin-bottom: 15px;
+    color: #2c3e50;
+    text-align: center;
+    text-transform: uppercase;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 5px;
+}
+
+h2 {
+    font-size: 2em;
+    margin-top: 30px;
+    margin-bottom: 15px;
+    color: #34495e;
+}
+
+.fileScrollBar .scroll-bar {
+    -fx-pref-height: 4px;
+}
+
+.tag {
+    color: #007BFF;
+    background-color: #E9F7FF;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+/* General styles for tags */
+a.tag {
+    color: #007BFF; /* Blue color for tags */
+    text-decoration: none;
+    padding: 2px 6px;
+    border: 1px solid #007BFF;
+    border-radius: 12px;
+    font-size: 0.9em;
+    font-weight: bold;
+    margin-right: 5px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+a.tag:hover {
+    background-color: #007BFF;
+    color: white;
+}
+
+/* General styles for note links */
+a.note-link {
+    color: #28a745; /* Green color for valid note links */
+    text-decoration: none;
+    padding: 2px 6px;
+    border-bottom: 2px dashed #28a745;
+    font-size: 1em;
+    font-weight: normal;
+    margin-right: 5px;
+    transition: color 0.3s, border-bottom-color 0.3s;
+}
+
+a.note-link:hover {
+    color: #218838; /* Darker green */
+    border-bottom-color: #218838;
+}
+
+/* Styles for missing note links */
+a.note-link.missing {
+    color: red; /* Red color for missing links */
+    border-bottom-color: red; /* Red underline for missing links */
+}
+
+a.note-link.missing:hover {
+    color: #cc0000; /* Darker red on hover for missing links */
+    border-bottom-color: #cc0000;
+}
