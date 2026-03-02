@@ -1,9 +1,12 @@
 package commons;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
@@ -15,12 +18,18 @@ public class NoteCollection {
     private long id;
 
     private String collectionName;
+    @JsonManagedReference
     @OneToMany(mappedBy = "noteCollection", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Note> notes;
 
     @SuppressWarnings("unused")
-    private NoteCollection() {
+    public NoteCollection() {
         // for object mapper
+    }
+
+    public NoteCollection(String collectionName) {
+        this.collectionName = collectionName;
+        this.notes = new ArrayList<>();
     }
 
     public NoteCollection(String collectionName, List<Note> notes) {
@@ -65,5 +74,14 @@ public class NoteCollection {
     @Override
     public String toString() {
         return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
+    }
+
+    public Note getNoteById(long id) {
+        for (Note note : notes) {
+            if (note.getId() == id) {
+                return note;
+            }
+        }
+        return null;
     }
 }
