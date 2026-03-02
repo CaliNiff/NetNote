@@ -2,64 +2,168 @@ package client.utils;
 
 import commons.Note;
 import commons.NoteCollection;
+import commons.NoteSummary;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ServerUtilsTest {
     private ServerUtils serverUtils;
+    private Note testNote;
+    private long collectionId;
+
+    // Flag to skip cleanup in cases where note and/or collection is being deleted within the test itself
+    private boolean skipCleanup = false;
+
+    // Flag to skip test in the case where server is not running.
+    private boolean skipTesting = false;
 
     @BeforeEach
-    public void setup() {serverUtils = new ServerUtils();}
+    public void setup() {
+        serverUtils = new ServerUtils();
 
+        //check if the server is running, skip testing if not
+        if (!serverUtils.isServerAvailable() && !skipTesting) {
+            System.out.println("Server is not available. Skipping testing.");
+            skipTesting = true;
+        }
+    }
+
+    @AfterEach
+    public void databaseCleanup() {
+        if (skipCleanup) {
+            skipCleanup = false;
+        }else {
+            if (testNote != null && testNote.getId() != 0) {
+                Note existingNote = serverUtils.getNote(testNote.getId());
+                assertNotNull(existingNote, "Note should exist before deletion");
+                boolean isDeleted = serverUtils.deleteNote(testNote.getId());
+                assertTrue(isDeleted, "Note should be deleted successfully");
+            }
+            if (collectionId > 0) {
+                String deleteMessage = serverUtils.deleteNoteCollection(collectionId);
+                assertEquals(deleteMessage, "Note Collection with id " + collectionId + " deleted");
+            }
+
+        }
+    }
+
+    // generated with the help of chatgpt for writing comments
     @Test
     public void testCreateReadUpdateDeleteNote() {
-        if (!serverUtils.isServerAvailable()) {
-            return;
-        }
-        // add note
+
+        if (skipTesting) return;
+
+        // Step 1: Create a collection and check if it was successful
+        long collectionId = serverUtils.createCollection("Test Collection");
+        assertTrue(collectionId > 0, "Collection should be created successfully");
+
+        // Step 2: Add a note to the collection
         Note testNote = new Note("test note", "this is a test note");
-        testNote = serverUtils.addNote(testNote);
-        assertNotNull(testNote.getId());
+        testNote = serverUtils.addNote(testNote, collectionId);
+        assertNotNull(testNote.getId(), "Note ID should be assigned after creation");
 
-        // get note
+        // Step 3: Retrieve the note and check if the content is correct
         Note retrievedNote = serverUtils.getNote(testNote.getId());
-        assertNotNull(retrievedNote, "Note should be retrieved successfully");
-        assertEquals("test note", retrievedNote.getTitle());
+        assertNotNull(retrievedNote, "Retrieved note should not be null");
+        assertEquals("test note", retrievedNote.getTitle(), "Note title should match");
 
-        // update note
+        // Step 4: Update the note's title
         testNote.setTitle("Updated Title");
         Note updatedNote = serverUtils.updateNote(testNote.getId(), testNote);
         assertNotNull(updatedNote, "Updated note should not be null");
         assertEquals("Updated Title", updatedNote.getTitle(), "Note title should be updated");
 
+        // Step 5: Get the note collection and ensure it's not empty
+        List<NoteCollection> collections = serverUtils.getAllCollections();
+        assertNotNull(collections, "Note collections should not be null");
+        assertFalse(collections.isEmpty(), "Collections list should not be empty");
 
-        // get note collection
-        NoteCollection collection = serverUtils.getCollection();
-        assertNotNull(collection, "Note collection should not be null");
-        assertTrue(collection.getNotes().size() > 0);
-
-        // delete note
+        // Step 6: Delete the note
         boolean isDeleted = serverUtils.deleteNote(testNote.getId());
-        assertTrue(isDeleted);
+        assertTrue(isDeleted, "Note should be deleted successfully");
 
-        // see if note is gone
+        // Step 7: Attempt to retrieve the deleted note and ensure it's not found
         Note deletedNote = serverUtils.getNote(testNote.getId());
-        assertNull(deletedNote);
+        assertNull(deletedNote, "Deleted note should return null");
+
+        // Step 8: Finally, delete the collection
+        String isCollectionDeleted = serverUtils.deleteNoteCollection(collectionId);
+        assertEquals(isCollectionDeleted, "Note Collection with id " + collectionId + " deleted");
     }
+
     @Test
     public void testGetNoteSummaries() {
-        if (!serverUtils.isServerAvailable()) {
-            return;
-        }
-        Note testNote = new Note("test note", "this is a test note");
-        testNote = serverUtils.addNote(testNote);
-        assertNotNull(serverUtils.getNoteSummaries(), "Note summaries should not be null");
-        assertEquals(serverUtils.getNoteSummaries().getFirst().getId(), testNote.getId());
-        assertEquals(serverUtils.getNoteSummaries().getFirst().getTitle(), testNote.getTitle());
-        serverUtils.deleteNote(testNote.getId());
+
+        if (skipTesting) return;
+
+        long collectionId = serverUtils.createCollection("Test Collection");
+        assertTrue(collectionId > 0, "Collection should be created successfully");
+
+        testNote = new Note("test note", "this is a test note");
+        testNote = serverUtils.addNote(testNote, collectionId);
+
+        assertNotNull(testNote, "Note should be added successfully");
+        assertNotNull(testNote.getId(), "Note ID should be assigned after creation");
+
+        List<NoteSummary> noteSummaries = serverUtils.getNoteSummaries();
+        assertNotNull(noteSummaries, "Note summaries should not be null");
+        assertFalse(noteSummaries.isEmpty(), "Note summaries list should not be empty");
+
+        boolean noteFound = noteSummaries.stream()
+                .anyMatch(summary -> summary.getId() == testNote.getId() && summary.getTitle().equals(testNote.getTitle()));
+        assertTrue(noteFound, "The added note should be present in the note summaries");
+
+        boolean isDeleted = serverUtils.deleteNote(testNote.getId());
+        assertTrue(isDeleted, "Note should be deleted successfully");
+        skipCleanup = true;
+
+        noteSummaries = serverUtils.getNoteSummaries();
+        assertFalse(noteSummaries.stream()
+                .anyMatch(summary -> summary.getId() == testNote.getId()), "The deleted note should not be in the summaries");
+    }
+
+    @Test
+    public void testCreateCollection() {
+
+        if (skipTesting) return;
+
+        String collectionName = "New Test Collection";
+        long collectionId = serverUtils.createCollection(collectionName);
+        assertTrue(collectionId > 0, "Collection should be created successfully");
+
+        NoteCollection collection = serverUtils.getNoteCollectionById(collectionId);
+        assertNotNull(collection, "Collection should be retrieved successfully");
+        assertEquals(collectionName, collection.getCollectionName(), "Collection title should match");
+
+        String isCollectionDeleted = serverUtils.deleteNoteCollection(collectionId);
+        assertEquals(isCollectionDeleted, "Note Collection with id " + collectionId + " deleted");
+    }
+
+    @Test
+    public void testSearchCollections() {
+
+        if (skipTesting) return;
+
+        String collectionName = "Test Collection to Search";
+        long collectionId = serverUtils.createCollection(collectionName);
+        assertTrue(collectionId > 0, "Collection should be created successfully");
+
+        List<NoteCollection> searchResults = serverUtils.getAllCollectionsByName(collectionName);
+        assertNotNull(searchResults, "Search results should not be null");
+        assertFalse(searchResults.isEmpty(), "Search results should not be empty");
+
+        boolean collectionFound = searchResults.stream()
+                .anyMatch(collection -> collection.getId() == collectionId && collection.getCollectionName().equals(collectionName));
+        assertTrue(collectionFound, "The created collection should be found in search results");
+
+        String isCollectionDeleted = serverUtils.deleteNoteCollection(collectionId);
+        assertEquals(isCollectionDeleted, "Note Collection with id " + collectionId + " deleted");
     }
 
 }
