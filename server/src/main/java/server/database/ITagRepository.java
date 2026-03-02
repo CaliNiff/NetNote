@@ -1,7 +1,7 @@
 package server.database;
 
-import commons.Note;
+import commons.Tag;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface NoteRepository extends JpaRepository<Note, Long> {
+public interface ITagRepository extends JpaRepository<Tag, String> {
 }
