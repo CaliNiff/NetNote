@@ -18,11 +18,15 @@ package client.utils;
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 import java.net.ConnectException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
+import commons.EmbeddedFile;
 import commons.Note;
 import commons.NoteCollection;
 import commons.NoteSummary;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.glassfish.jersey.client.ClientConfig;
 import jakarta.ws.rs.ProcessingException;
@@ -34,7 +38,15 @@ public class ServerUtils {
 
 	private static final String SERVER = "http://localhost:8080/";
 
-	public Note getNote(long id){
+	public List<NoteSummary> getAllNoteSummaries() {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/summaries")
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteSummary>>() {});
+	}
+
+	public Note getNoteById(long id){
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
 				.path("api/notes/{id}")
@@ -43,9 +55,14 @@ public class ServerUtils {
 				.get(Note.class);
 	}
 
-	public Note addNote(Note note){
+	public Note addNote(Note note, long collectionId) {
+		if (!collectionExists(collectionId)) {
+			throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
+		}
 		return ClientBuilder.newClient(new ClientConfig())
-				.target(SERVER).path("api/notes")
+				.target(SERVER)
+				.path("api/notes/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.post(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
@@ -58,6 +75,15 @@ public class ServerUtils {
 				.request(APPLICATION_JSON)
 				.put(Entity.entity(note, APPLICATION_JSON), Note.class);
 	}
+	public void updateNoteTitle(long id, String title) {
+		ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/{id}/title")
+				.resolveTemplate("id", id)
+				.request(MediaType.APPLICATION_JSON)
+				.put(Entity.entity(title, MediaType.APPLICATION_JSON), Note.class);
+	}
+
 
 	public boolean deleteNote(long id) {
 		Response response = ClientBuilder.newClient(new ClientConfig())
@@ -69,28 +95,77 @@ public class ServerUtils {
 
 		return response.getStatus() == 200; // 200 OK means successful deletion
 	}
-	public List<NoteSummary> getNoteSummaries() {
-		return ClientBuilder.newClient()
+	public List<NoteSummary> getNoteSummaries(long collectionId) {
+		List<NoteSummary> summaries = ClientBuilder.newClient()
 				.target(SERVER)
-				.path("api/notes/titles_and_ids")
+				.path("api/notes/titles_and_ids/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.get(new GenericType<List<NoteSummary>>() {});
+		if (summaries == null) {
+			return new ArrayList<>();
+		}
+		return summaries;
 	}
 
-	public List<NoteCollection> searchCollections(String query) {
+	public NoteCollection getNoteCollectionByNoteId(long noteId){
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
-				.path("api/collection/{query}")
-				.resolveTemplate("query", query)
+				.path("api/notes/col/{noteId}")
+				.resolveTemplate("noteId", noteId)
+				.request(APPLICATION_JSON)
+				.get(NoteCollection.class);
+	}
+
+	public List<NoteCollection> getAllCollections() {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection")
 				.request(APPLICATION_JSON)
 				.get(new GenericType<List<NoteCollection>>() {});
 	}
 
-	// TODO change for multiple collections -> non basic
-	public NoteCollection getCollection() {
+	public List<NoteCollection> getAllCollectionsByName(String query) {
 		return ClientBuilder.newClient(new ClientConfig())
 				.target(SERVER)
-				.path("api/collection")
+				.path("api/collection/search")
+				.queryParam("query", query)
+				.request(APPLICATION_JSON)
+				.get(new GenericType<List<NoteCollection>>() {});
+	}
+
+	public long createCollection(String collectionTitle) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{title}")
+				.resolveTemplate("title", collectionTitle)
+				.request(APPLICATION_JSON)
+				.post(Entity.text(""), Long.class);
+	}
+
+	public String deleteNoteCollection(long id) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{id}")
+				.resolveTemplate("id", id)
+				.request(APPLICATION_JSON)
+				.delete(String.class);
+	}
+
+	public boolean collectionExists(long collectionId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/notes/collectionExists/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
+				.request(APPLICATION_JSON)
+				.get(Boolean.class);
+	}
+
+	public NoteCollection getNoteCollectionById(long collectionId) {
+		return ClientBuilder.newClient(new ClientConfig())
+				.target(SERVER)
+				.path("api/collection/{collectionId}")
+				.resolveTemplate("collectionId", collectionId)
 				.request(APPLICATION_JSON)
 				.get(NoteCollection.class);
 	}
@@ -107,5 +182,44 @@ public class ServerUtils {
 			}
 		}
 		return true;
+	}
+
+	public void uploadFile(String name, EmbeddedFile file, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files")
+					.request(APPLICATION_JSON)
+					.post(Entity.entity(file, MediaType.APPLICATION_JSON), EmbeddedFile.class);
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't upload file");
+		}
+	}
+
+	public void deleteFile(long fileID, long id){
+		try {
+			ClientBuilder.newClient(new ClientConfig())
+					.target(SERVER)
+					.path("api/notes/{id}/files/{fileID}")
+					.resolveTemplate("id", id)
+					.resolveTemplate("fileID", fileID)
+					.request(APPLICATION_JSON)
+					.delete();
+		} catch (Exception e){
+			System.out.println("Sorry, couldn't delete file");
+		}
+	}
+
+	public boolean checkDuplicateTitles (String title, NoteCollection collection){
+		List<Note> noteList = collection.getNotes();
+		return noteList.stream().anyMatch(note -> note.getTitle().equals(title));
+	}
+
+	public boolean syncNotesMetadata(List<Map<String, String>> notesMetadata) {
+		return true;
+	}
+
+	public List<Note> getAllNotes() {
+		return new ArrayList<>();
 	}
 }

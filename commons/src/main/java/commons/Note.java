@@ -1,11 +1,17 @@
 package commons;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.*;
-import org.commonmark.parser.Parser;
-import org.commonmark.renderer.html.HtmlRenderer;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
+
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.apache.commons.lang3.builder.ToStringStyle.MULTI_LINE_STYLE;
 
@@ -15,29 +21,49 @@ public class Note {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private long id;
 
+    @JsonProperty("title")
     private String title;
-    private String markdownContent;
-    private String rawContent;
+    @JsonProperty("content")
+    private String content;
+    @JsonBackReference
     @ManyToOne
     @JoinColumn(name = "note_collection_id")
     private NoteCollection noteCollection;
 
+    // Contains our attached files
+    @OneToMany(fetch = FetchType.EAGER, cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true)
+    private List<EmbeddedFile> attachedFiles;
+
     @SuppressWarnings("unused")
-    private Note() {
+    public Note() {
         // for object mapper
     }
 
-    public Note(String title, String rawContent) {
+    public Note(String title, String content) {
         this.title = title;
-        this.rawContent = rawContent;
-        this.markdownContent = parseInput(rawContent);
+        this.content = content;
+        attachedFiles = new ArrayList<>();
     }
 
-    private String parseInput(String s){
-        /// Code written with the help of the commonmark documentation - https://github.com/commonmark/commonmark-java/blob/main/commonmark/src/main/java/org/commonmark/parser/Parser.java
-        Parser parser = Parser.builder().build();
-        HtmlRenderer renderer = HtmlRenderer.builder().build();
-        return renderer.render(parser.parse(s));
+    public Note(String title, String content, NoteCollection noteCollection){
+        this.title = title;
+        this.content = content;
+        this.noteCollection = noteCollection;
+        attachedFiles = new ArrayList<>();
+    }
+
+
+    //These next constructors are made solely for testing
+    //Feel free to remove these comments if you ever use them anywhere else
+    public Note(String title, String content, long id) {
+        this.title = title;
+        this.content = content;
+        this.id = id;
+        attachedFiles = new ArrayList<>();
+    }
+
+    public Note(long id){
+        this.id = id;
     }
 
     public void setTitle(String title){
@@ -48,13 +74,12 @@ public class Note {
         return title;
     }
 
-    public void setContent(String rawContent){
-        this.rawContent = rawContent;
-        this.markdownContent = parseInput(rawContent);
+    public void setContent(String content){
+        this.content = content;
     }
 
     public String getContent() {
-        return rawContent; /// To be changed and extended after Mees' branch is merged
+        return content; // To be changed and extended after Mees' branch is merged
     }
 
     public void setId(long id){
@@ -63,6 +88,27 @@ public class Note {
 
     public long getId() {
         return id;
+    }
+
+    public void setNoteCollection(NoteCollection noteCollection) {
+        this.noteCollection = noteCollection;
+    }
+
+    public NoteCollection getNoteCollection() {
+        return this.noteCollection;
+    }
+
+    public List<EmbeddedFile> getAttachedFiles(){
+        return attachedFiles;
+    }
+
+    public void removeFile(Long idFileToRemove) {
+        for(EmbeddedFile file : attachedFiles){
+            if(file.getId() == idFileToRemove){
+                attachedFiles.remove(file);
+                return;
+            }
+        }
     }
 
     @Override
@@ -79,4 +125,8 @@ public class Note {
     public String toString() {
         return ToStringBuilder.reflectionToString(this, MULTI_LINE_STYLE);
     }
+
+
+
+
 }
